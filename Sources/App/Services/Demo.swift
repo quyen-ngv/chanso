@@ -13,7 +13,7 @@ enum Demo {
     }
 
     static let patterns = ["0241234xxx", "02871xxxxx", "1900xxxx"]
-    static let numbers = ["0938123456", "0912888777", "0587334410"]
+    static let numbers = ["0115123456", "0116888777", "0117334410"]
 
     static let communityInstalled = InstalledCommunityList(
         id: "demo-hn", name: "Telesale Hà Nội", countryCode: "VN", version: 3,
@@ -32,10 +32,10 @@ enum Demo {
     ]
 
     static let ocrNumbers: [OCRNumber] = [
-        OCRNumber(typed: "0258899123", count: 2), OCRNumber(typed: "0258899456", count: 1), OCRNumber(typed: "0258899789", count: 1),
-        OCRNumber(typed: "0246123456", count: 2), OCRNumber(typed: "0246123789", count: 1),
-        OCRNumber(typed: "0968123456", count: 2),
-        OCRNumber(typed: "0903555777", count: 1), OCRNumber(typed: "0978111222", count: 1),
+        OCRNumber(typed: "0111899123", count: 2), OCRNumber(typed: "0111899456", count: 1), OCRNumber(typed: "0111899789", count: 1),
+        OCRNumber(typed: "0112123456", count: 2), OCRNumber(typed: "0112123789", count: 1),
+        OCRNumber(typed: "0111123456", count: 2),
+        OCRNumber(typed: "0113555777", count: 1), OCRNumber(typed: "0114111222", count: 1),
     ]
 
     @MainActor

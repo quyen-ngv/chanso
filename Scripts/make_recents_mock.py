@@ -15,15 +15,15 @@ BLUE = (0x0B, 0x63, 0xCE)
 
 TEXT = {
     "vi": {"title": "Gần đây", "all": "Tất cả", "missed": "Cuộc gọi nhỡ", "edit": "Sửa", "today": "Hôm nay",
-           "rows": [("0258 899 123 (2)", "Việt Nam", "09:12"), ("0246 123 456 (2)", "Việt Nam", "08:40"),
-                    ("0258 899 456", "Việt Nam", "Hôm qua"), ("0968 123 456 (2)", "Việt Nam", "Hôm qua"),
-                    ("0246 123 789", "Việt Nam", "Thứ Ba"), ("0258 899 789", "Việt Nam", "Thứ Ba"),
-                    ("0903 555 777", "Việt Nam", "Thứ Hai"), ("0978 111 222", "Việt Nam", "Thứ Hai")]},
+           "rows": [("0111 899 123 (2)", "Việt Nam", "09:12"), ("0112 123 456 (2)", "Việt Nam", "08:40"),
+                    ("0111 899 456", "Việt Nam", "Hôm qua"), ("0111 123 456 (2)", "Việt Nam", "Hôm qua"),
+                    ("0112 123 789", "Việt Nam", "Thứ Ba"), ("0111 899 789", "Việt Nam", "Thứ Ba"),
+                    ("0113 555 777", "Việt Nam", "Thứ Hai"), ("0114 111 222", "Việt Nam", "Thứ Hai")]},
     "en": {"title": "Recents", "all": "All", "missed": "Missed", "edit": "Edit", "today": "Today",
-           "rows": [("0258 899 123 (2)", "Vietnam", "9:12 AM"), ("0246 123 456 (2)", "Vietnam", "8:40 AM"),
-                    ("0258 899 456", "Vietnam", "Yesterday"), ("0968 123 456 (2)", "Vietnam", "Yesterday"),
-                    ("0246 123 789", "Vietnam", "Tuesday"), ("0258 899 789", "Vietnam", "Tuesday"),
-                    ("0903 555 777", "Vietnam", "Monday"), ("0978 111 222", "Vietnam", "Monday")]},
+           "rows": [("0111 899 123 (2)", "Vietnam", "9:12 AM"), ("0112 123 456 (2)", "Vietnam", "8:40 AM"),
+                    ("0111 899 456", "Vietnam", "Yesterday"), ("0111 123 456 (2)", "Vietnam", "Yesterday"),
+                    ("0112 123 789", "Vietnam", "Tuesday"), ("0111 899 789", "Vietnam", "Tuesday"),
+                    ("0113 555 777", "Vietnam", "Monday"), ("0114 111 222", "Vietnam", "Monday")]},
 }
 
 def recents(lang):

@@ -11,8 +11,26 @@
         }
       }
     },
-    "%@\nCác số này sẽ gọi được đến bạn trở lại.": {},
-    "%@\nCác số trong danh sách này sẽ gọi được đến bạn trở lại.": {},
+    "%@\nCác số này sẽ gọi được đến bạn trở lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\nThese numbers will be able to call you again."
+          }
+        }
+      }
+    },
+    "%@\nCác số trong danh sách này sẽ gọi được đến bạn trở lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\nNumbers in this list will be able to call you again."
+          }
+        }
+      }
+    },
     "%@ số": {
       "localizations": {
         "en": {
