@@ -91,11 +91,11 @@ struct ReloadView: View {
             Image(systemName: "checkmark").font(.system(size: 80, weight: .bold)).foregroundStyle(Color.csGreen)
                 .frame(width: 160, height: 160).background(Color.csGreenTint).clipShape(Circle())
                 .frame(maxWidth: .infinity)
-            Text("Đã chặn xong").font(CSFont.title).foregroundStyle(Color.csGreen)
+            Text(job.isRemoval ? "Đã cập nhật xong" : "Đã chặn xong").font(CSFont.title).foregroundStyle(Color.csGreen)
                 .frame(maxWidth: .infinity).padding(.top, 20)
-            Text("\(job.summary) đã vào danh sách chặn của iPhone.").font(CSFont.body)
+            Text(job.isRemoval ? "Đã bỏ chặn \(job.summary). Danh sách trong iPhone đã được cập nhật." : "\(job.summary) đã vào danh sách chặn của iPhone.").font(CSFont.body)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-            Text("Từ giờ các số này gọi đến sẽ không đổ chuông.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+            Text(job.isRemoval ? "Các số đó gọi đến sẽ đổ chuông trở lại." : "Từ giờ các số này gọi đến sẽ không đổ chuông.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
             HStack {
                 Text("Tổng số đang chặn").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
@@ -128,7 +128,7 @@ struct ReloadView: View {
             VStack(alignment: .leading, spacing: 8) {
                 step(1, "Vào **Cài đặt** → **Điện thoại**")
                 step(2, "Chọn **Chặn cuộc gọi & Nhận dạng**")
-                step(3, "Gạt công tắc **chanso** sang màu xanh, rồi quay lại đây bấm Thử lại")
+                step(3, "Gạt công tắc **Chanso** sang màu xanh, rồi quay lại đây bấm Thử lại")
             }
             .csCard()
         } footer: {

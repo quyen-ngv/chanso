@@ -17,7 +17,7 @@ struct SettingsView: View {
                     StatusIcon(systemName: "checkmark.shield.fill", color: .csGreen, tint: .csGreenTint)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Đã bật chặn cuộc gọi").font(CSFont.subheading).foregroundStyle(Color.csGreen)
-                        Text("chanso đang hoạt động trong iPhone.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                        Text("Chanso đang hoạt động trong iPhone.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
                     }
                 }
                 .csCard()
@@ -33,14 +33,6 @@ struct SettingsView: View {
                             languageButton(lang)
                         }
                     }
-                }
-                .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
-                Divider().overlay(Color.csLine)
-
-                HStack {
-                    Text("Chữ to hơn nữa").font(CSFont.body)
-                    Spacer()
-                    Toggle("", isOn: $settings.bigText).labelsHidden().tint(.csGreen)
                 }
                 .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
                 Divider().overlay(Color.csLine)
@@ -92,7 +84,7 @@ struct SettingsView: View {
             }
             .csCard(padding: 0)
 
-            Text("chanso \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · Mọi dữ liệu ở trên máy bạn.")
+            Text("Chanso \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · Mọi dữ liệu ở trên máy bạn.")
                 .font(CSFont.small).foregroundStyle(Color.csTextSecondary).frame(maxWidth: .infinity)
         }
         .task { await callDirectory.refreshStatus() }
@@ -107,14 +99,14 @@ struct SettingsView: View {
                 StatusIcon(systemName: "exclamationmark.circle.fill", color: .csRed, tint: .csRedTint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Chưa bật chặn cuộc gọi").font(CSFont.subheading).foregroundStyle(Color.csRed)
-                    Text("iPhone cần bạn bật chanso một lần.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                    Text("iPhone cần bạn bật Chanso một lần.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
                 step(1, "Bấm nút **Mở Cài đặt** bên dưới")
                 step(2, "Chọn **Điện thoại**")
                 step(3, "Chọn **Chặn cuộc gọi & Nhận dạng**")
-                step(4, "Gạt công tắc **chanso** sang màu xanh")
+                step(4, "Gạt công tắc **Chanso** sang màu xanh")
             }
             Button("Mở Cài đặt") { callDirectory.openSettings() }.buttonStyle(LargeButtonStyle(tone: .red))
         }

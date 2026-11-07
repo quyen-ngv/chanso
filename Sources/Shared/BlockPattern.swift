@@ -35,8 +35,8 @@ struct BlockPattern: Identifiable, Codable, Hashable {
 
     /// Giới hạn an toàn cho một dãy số (6 chữ `x` = 1.000.000 số).
     static let maxWildcards = 6
-    /// Tổng số tối đa toàn danh sách để extension nạp được chắc chắn.
-    static let maxTotalNumbers = 1_500_000
+    /// Tổng số tối đa toàn danh sách. iOS nạp được khoảng 6 triệu số (48 MB), các app khác đang dùng mức này.
+    static let maxTotalNumbers = 6_000_000
 
     var country: Country { Country.byCode(countryCode) ?? .vietnam }
 
@@ -80,24 +80,29 @@ struct BlockPattern: Identifiable, Codable, Hashable {
     }
 
     /// Mọi số mà mục này đại diện, ở dạng Int64 của chuỗi chữ số quốc tế (84xxxxxxxxx).
-    /// Sinh theo thứ tự tăng dần vì mọi số cùng độ dài.
+    /// Tính bằng số học nên 1 triệu số sinh trong vài chục mili giây; sinh theo thứ tự tăng dần.
     func expand() -> [Int64] {
-        let e164 = country.e164Digits(fromTyped: raw)
-        var result: [Int64] = []
-        result.reserveCapacity(expandedCount)
-        var chars = Array(e164)
-        let slots = chars.indices.filter { chars[$0] == "x" }
-        func fill(_ i: Int) {
-            if i == slots.count {
-                if let v = Int64(String(chars)) { result.append(v) }
-                return
-            }
-            for d in "0123456789" {
-                chars[slots[i]] = d
-                fill(i + 1)
-            }
+        let digits = Array(country.e164Digits(fromTyped: raw))
+        var base: Int64 = 0
+        var places: [Int64] = []          // giá trị hàng của từng chữ x, trái sang phải
+        for ch in digits {
+            base = base * 10 + Int64(ch.wholeNumberValue ?? 0)
+            for i in places.indices { places[i] *= 10 }
+            if ch == "x" { places.append(1) }
         }
-        fill(0)
+        let count = expandedCount
+        var result = [Int64](repeating: 0, count: count)
+        // k đếm từ 0: chữ x bên trái là chữ số lớn nhất của k, nên kết quả tăng dần.
+        var divisors: [Int] = []
+        var d = 1
+        for _ in places.indices { divisors.insert(d, at: 0); d *= 10 }
+        for k in 0..<count {
+            var v = base
+            for (j, place) in places.enumerated() {
+                v += Int64((k / divisors[j]) % 10) * place
+            }
+            result[k] = v
+        }
         return result
     }
 

@@ -64,29 +64,25 @@ struct BlockListView: View {
                 .buttonStyle(LargeButtonStyle())
                 .padding(.top, 8)
         }
-        .confirmationDialog(
-            toRemove.map { L("Bỏ chặn \($0.display)?") } ?? "",
-            isPresented: Binding(get: { toRemove != nil }, set: { if !$0 { toRemove = nil } }),
-            titleVisibility: .visible
-        ) {
+        .alert(L("Bỏ chặn số này?"), isPresented: Binding(get: { toRemove != nil }, set: { if !$0 { toRemove = nil } }), presenting: toRemove) { p in
             Button("Bỏ chặn", role: .destructive) {
-                if let p = toRemove { store.remove(id: p.id) }
+                store.remove(id: p.id)
                 toRemove = nil
+                router.push(.reload(ReloadJob(summary: p.display, isRemoval: true)))
             }
             Button("Giữ nguyên", role: .cancel) { toRemove = nil }
-        } message: {
-            Text("Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.")
+        } message: { p in
+            Text("\(p.display)\nCác số này sẽ gọi được đến bạn trở lại.")
         }
-        .confirmationDialog(
-            listToRemove.map { L("Gỡ danh sách \($0.name)?") } ?? "",
-            isPresented: Binding(get: { listToRemove != nil }, set: { if !$0 { listToRemove = nil } }),
-            titleVisibility: .visible
-        ) {
+        .alert(L("Gỡ danh sách này?"), isPresented: Binding(get: { listToRemove != nil }, set: { if !$0 { listToRemove = nil } }), presenting: listToRemove) { l in
             Button("Gỡ", role: .destructive) {
-                if let l = listToRemove { store.removeCommunity(id: l.id) }
+                store.removeCommunity(id: l.id)
                 listToRemove = nil
+                router.push(.reload(ReloadJob(summary: l.name, isRemoval: true)))
             }
             Button("Giữ nguyên", role: .cancel) { listToRemove = nil }
+        } message: { l in
+            Text("\(l.name)\nCác số trong danh sách này sẽ gọi được đến bạn trở lại.")
         }
     }
 

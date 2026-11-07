@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { randomBytes } from 'node:crypto';
 import { openDb } from './db.js';
 import { seedIfEmpty, upgradeSamples } from './seed.js';
+import { runMigrations } from './migrations.js';
 import { createApp } from './app.js';
 import { PIN_RE } from './admin.js';
 
@@ -19,6 +20,7 @@ if (!PIN_RE.test(adminPin)) {
 const store = openDb(dbPath);
 if (env.SEED !== 'false') seedIfEmpty(store);
 upgradeSamples(store);
+runMigrations(store);
 
 const app = createApp(store, {
   adminPin,

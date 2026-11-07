@@ -8,12 +8,34 @@ struct RootView: View {
 
     private var isLocked: Bool { !storeKit.isPurchased && !trial.isActive }
 
+    @EnvironmentObject private var store: BlockStore
+
     var body: some View {
         Group {
             if settings.hasOnboarded {
                 MainTabView()
             } else {
                 WelcomeView()
+            }
+        }
+        .onAppear {
+            guard Demo.isEnabled else { return }
+            Demo.seed(store)
+            if let route = Demo.route {
+                settings.hasOnboarded = true
+                switch route {
+                case "welcome": settings.hasOnboarded = false
+                case "addBlock": router.push(.addBlock)
+                case "scan": router.push(.scanGuide)
+                case "suggestions": router.push(.suggestions(Demo.ocrNumbers))
+                case "loading", "done": router.push(.reload(ReloadJob(summary: L("\(1_000.formatted()) số bắt đầu bằng 0241 234"))))
+                case "community": router.push(.community)
+                case "share": router.push(.community); router.push(.share)
+                case "list": router.go(to: .list)
+                case "settings": router.go(to: .settings)
+                case "paywall": router.showPaywall = true
+                default: break
+                }
             }
         }
         .fullScreenCover(isPresented: Binding(

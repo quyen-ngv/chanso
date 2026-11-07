@@ -13,7 +13,7 @@ struct WelcomeView: View {
                     .frame(width: 104, height: 104)
                     .background(Color.csBlue)
                     .clipShape(RoundedRectangle(cornerRadius: 26))
-                Text("chanso").font(CSFont.size(40, .heavy)).foregroundStyle(Color.csText)
+                Text("Chanso").font(CSFont.size(40, .heavy)).foregroundStyle(Color.csText)
                 Text("Chặn cuộc gọi làm phiền").font(CSFont.size(22, .medium)).foregroundStyle(Color.csTextSecondary)
             }
             .frame(maxWidth: .infinity)
@@ -22,7 +22,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 22) {
                 step(1, "Nhập số hoặc dãy số bạn muốn chặn.")
                 step(2, "Chụp màn hình danh sách cuộc gọi, app tự tìm số gọi lặp lại cho bạn.")
-                step(3, "Bật chanso trong Cài đặt của iPhone một lần duy nhất.")
+                step(3, "Bật Chanso trong Cài đặt của iPhone một lần duy nhất.")
             }
             .padding(.top, 40)
         } footer: {

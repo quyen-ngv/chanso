@@ -1,6 +1,7 @@
 // Dữ liệu mẫu cho Việt Nam, nạp khi cơ sở dữ liệu còn trống (tắt bằng SEED=false).
 // Đây là ví dụ để thử app; quản trị viên nên rà lại trước khi mở cho người dùng thật.
-// Mỗi danh sách nở ra dưới MAX_NUMBERS_PER_LIST (1.000.000) số; mỗi dãy 5 chữ x = 100.000 số.
+// Mỗi danh sách mẫu nở ra vài trăm nghìn số (mỗi dãy 5 chữ x = 100.000 số), dưới xa MAX_NUMBERS_PER_LIST,
+// để người dùng còn chỗ cho danh sách khác trong giới hạn 6.000.000 số của app.
 import { cleanPatterns, numberLimitError } from './patterns.js';
 
 export const SAMPLE_LISTS = [
@@ -9,7 +10,7 @@ export const SAMPLE_LISTS = [
     name: 'Telesale Hà Nội',
     countryCode: 'VN',
     patterns: ['024221xxxxx', '024399xxxxx', '024712xxxxx', '024730xxxxx'], // 400.000 số
-    // Bản mẫu đầu tiên (5.000.000 số, quá lớn cho iPhone): nếu còn nguyên thì được thay.
+    // Bản mẫu đầu tiên (5.000.000 số, chiếm gần hết giới hạn của app): nếu còn nguyên thì được thay.
     previous: ['02412xxxxxx', '02422xxxxxx', '02471xxxxxx', '02473xxxxxx', '02499xxxxxx'],
   },
   {

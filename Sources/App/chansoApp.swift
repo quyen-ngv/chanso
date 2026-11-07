@@ -25,23 +25,11 @@ struct ChansoApp: App {
                 .environmentObject(router)
                 .environmentObject(settings)
                 .preferredColorScheme(.light)
-                .modifier(TextSizeModifier(bigText: settings.bigText))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .task {
                     await storeKit.load()
                     await callDirectory.refreshStatus()
                 }
-        }
-    }
-}
-
-/// Giới hạn Dynamic Type ở AX2; bật "Chữ to hơn nữa" thì cố định ở AX1.
-struct TextSizeModifier: ViewModifier {
-    var bigText: Bool
-    func body(content: Content) -> some View {
-        if bigText {
-            content.dynamicTypeSize(.accessibility1)
-        } else {
-            content.dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
     }
 }
@@ -52,16 +40,12 @@ final class AppSettings: ObservableObject {
     @Published var hasOnboarded: Bool {
         didSet { UserDefaults.standard.set(hasOnboarded, forKey: "chanso.hasOnboarded") }
     }
-    @Published var bigText: Bool {
-        didSet { UserDefaults.standard.set(bigText, forKey: "chanso.bigText") }
-    }
     @Published var language: AppLanguage {
         didSet { LanguageManager.current = language }
     }
 
     init() {
         hasOnboarded = UserDefaults.standard.bool(forKey: "chanso.hasOnboarded")
-        bigText = UserDefaults.standard.bool(forKey: "chanso.bigText")
         language = LanguageManager.current
     }
 }
@@ -73,6 +57,8 @@ enum Tab: Hashable { case home, list, settings }
 struct ReloadJob: Hashable {
     /// Câu tóm tắt cho màn "Đã chặn xong", ví dụ "1.000 số bắt đầu bằng 0241 234".
     var summary: String
+    /// Đúng khi là bỏ chặn hoặc gỡ danh sách: màn xong đổi lời.
+    var isRemoval: Bool = false
 }
 
 enum Route: Hashable {

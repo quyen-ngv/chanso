@@ -11,6 +11,8 @@
         }
       }
     },
+    "%@\nCác số này sẽ gọi được đến bạn trở lại.": {},
+    "%@\nCác số trong danh sách này sẽ gọi được đến bạn trở lại.": {},
     "%@ số": {
       "localizations": {
         "en": {
@@ -31,6 +33,7 @@
         }
       }
     },
+    "%@ số bắt đầu bằng 0241 234": {},
     "%@ đã vào danh sách chặn của iPhone.": {
       "localizations": {
         "en": {
@@ -231,16 +234,17 @@
         }
       }
     },
-    "Bật chanso trong Cài đặt của iPhone một lần duy nhất.": {
+    "Bật Chanso trong Cài đặt của iPhone một lần duy nhất.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on chanso in iPhone Settings, just once."
+            "value": "Turn on Chanso in iPhone Settings, just once."
           }
         }
       }
     },
+    "Bật chanso trong Cài đặt của iPhone một lần duy nhất.": {},
     "Bật trong Cài đặt": {
       "localizations": {
         "en": {
@@ -271,12 +275,13 @@
         }
       }
     },
-    "Bỏ chặn %@?": {
+    "Bỏ chặn %@?": {},
+    "Bỏ chặn số này?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unblock %@?"
+            "value": "Unblock this number?"
           }
         }
       }
@@ -287,6 +292,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Skip"
+          }
+        }
+      }
+    },
+    "Chanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chanso"
+          }
+        }
+      }
+    },
+    "Chanso %@ · Mọi dữ liệu ở trên máy bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chanso %@ · All data stays on your phone."
+          }
+        }
+      }
+    },
+    "Chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chanso isn't turned on in Settings → Phone → Call Blocking & Identification."
+          }
+        }
+      }
+    },
+    "Chanso đang hoạt động trong iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chanso is active on your iPhone."
           }
         }
       }
@@ -591,16 +636,7 @@
         }
       }
     },
-    "Chữ to hơn nữa": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Even larger text"
-          }
-        }
-      }
-    },
+    "Chữ to hơn nữa": {},
     "Cuộc gọi từ %@ sẽ không đổ chuông.": {
       "localizations": {
         "en": {
@@ -621,22 +657,23 @@
         }
       }
     },
-    "Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "These numbers can call you again once you push the change to iPhone."
-          }
-        }
-      }
-    },
+    "Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.": {},
     "Các số đã chặn vẫn được giữ nguyên.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Everything you blocked stays blocked."
+          }
+        }
+      }
+    },
+    "Các số đó gọi đến sẽ đổ chuông trở lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls from those numbers will ring again."
           }
         }
       }
@@ -941,26 +978,28 @@
         }
       }
     },
-    "Gạt công tắc **chanso** sang màu xanh": {
+    "Gạt công tắc **Chanso** sang màu xanh": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch **chanso** on (green)"
+            "value": "Switch **Chanso** on (green)"
           }
         }
       }
     },
-    "Gạt công tắc **chanso** sang màu xanh, rồi quay lại đây bấm Thử lại": {
+    "Gạt công tắc **Chanso** sang màu xanh, rồi quay lại đây bấm Thử lại": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch **chanso** on (green), then come back and tap Try again"
+            "value": "Switch **Chanso** on (green), then come back and tap Try again"
           }
         }
       }
     },
+    "Gạt công tắc **chanso** sang màu xanh": {},
+    "Gạt công tắc **chanso** sang màu xanh, rồi quay lại đây bấm Thử lại": {},
     "Gọi %lld lần": {
       "localizations": {
         "en": {
@@ -981,12 +1020,13 @@
         }
       }
     },
-    "Gỡ danh sách %@?": {
+    "Gỡ danh sách %@?": {},
+    "Gỡ danh sách này?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove list %@?"
+            "value": "Remove this list?"
           }
         }
       }
@@ -1101,16 +1141,17 @@
         }
       }
     },
-    "Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.": {
+    "Không tìm thấy phần chặn cuộc gọi của Chanso. Hãy cài lại app.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "chanso's call blocking component wasn't found. Please reinstall the app."
+            "value": "Chanso's call blocking component wasn't found. Please reinstall the app."
           }
         }
       }
     },
+    "Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.": {},
     "Không tải được": {
       "localizations": {
         "en": {
@@ -1661,66 +1702,32 @@
         }
       }
     },
-    "chanso": {
+    "chanso": {},
+    "chanso %@ · Mọi dữ liệu ở trên máy bạn.": {},
+    "chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.": {},
+    "chanso đang hoạt động trong iPhone.": {},
+    "iPhone chưa chạy được phần chặn cuộc gọi của Chanso. Hãy bật Chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "chanso"
+            "value": "iPhone couldn't run Chanso's call blocking component. Turn Chanso on in Settings and try again. (This does not work in the Simulator.)"
           }
         }
       }
     },
-    "chanso %@ · Mọi dữ liệu ở trên máy bạn.": {
+    "iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)": {},
+    "iPhone chưa nạp xong. Hãy kiểm tra Chanso đã bật trong Cài đặt rồi thử lại.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "chanso %@ · All data stays on your phone."
+            "value": "iPhone hasn't finished loading. Check that Chanso is on in Settings and try again."
           }
         }
       }
     },
-    "chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "chanso isn't turned on in Settings → Phone → Call Blocking & Identification."
-          }
-        }
-      }
-    },
-    "chanso đang hoạt động trong iPhone.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "chanso is active on your iPhone."
-          }
-        }
-      }
-    },
-    "iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone couldn't run chanso's call blocking component. Turn chanso on in Settings and try again. (This does not work in the Simulator.)"
-          }
-        }
-      }
-    },
-    "iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone hasn't finished loading. Check that chanso is on in Settings and try again."
-          }
-        }
-      }
-    },
+    "iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.": {},
     "iPhone chỉ còn nạp được %@ số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần.": {
       "localizations": {
         "en": {
@@ -1731,16 +1738,17 @@
         }
       }
     },
-    "iPhone cần bạn bật chanso một lần.": {
+    "iPhone cần bạn bật Chanso một lần.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone needs you to turn chanso on once."
+            "value": "iPhone needs you to turn Chanso on once."
           }
         }
       }
     },
+    "iPhone cần bạn bật chanso một lần.": {},
     "iPhone không cho app xem cuộc gọi. Bạn chụp màn hình, app đọc số từ ảnh.": {
       "localizations": {
         "en": {
@@ -1861,6 +1869,16 @@
         }
       }
     },
+    "Đã bỏ chặn %@. Danh sách trong iPhone đã được cập nhật.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is unblocked. Your iPhone's block list has been updated."
+          }
+        }
+      }
+    },
     "Đã chặn": {
       "localizations": {
         "en": {
@@ -1887,6 +1905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All blocked"
+          }
+        }
+      }
+    },
+    "Đã cập nhật xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
           }
         }
       }

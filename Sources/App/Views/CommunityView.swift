@@ -126,6 +126,7 @@ struct CommunityView: View {
         isLoading = true
         error = nil
         defer { isLoading = false }
+        if Demo.isEnabled { lists = Demo.communitySummaries; return }
         do {
             lists = try await CommunityAPI.shared.lists(country: country.code)
         } catch {

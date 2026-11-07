@@ -36,6 +36,12 @@ CREATE TABLE IF NOT EXISTS submissions (
   created_on   TEXT NOT NULL              -- YYYY-MM-DD
 );
 CREATE INDEX IF NOT EXISTS submissions_fp ON submissions (fingerprint);
+
+-- Các bước sửa dữ liệu một lần (src/migrations.js) đã chạy.
+CREATE TABLE IF NOT EXISTS migrations (
+  id         TEXT PRIMARY KEY,
+  applied_at TEXT NOT NULL
+);
 `;
 
 export function openDb(path) {
@@ -206,6 +212,27 @@ export class Store {
 
   deleteList(id) {
     return this.db.prepare('DELETE FROM lists WHERE id = ?').run(id).changes > 0;
+  }
+
+  /** Danh sách cùng nước có tên trùng (không phân biệt hoa thường). */
+  findListByName(countryCode, name) {
+    return rowToList(
+      this.db
+        .prepare('SELECT * FROM lists WHERE country_code = ? AND name = ? COLLATE NOCASE ORDER BY created_at LIMIT 1')
+        .get(countryCode, name),
+    );
+  }
+
+  // ---- Bước sửa dữ liệu một lần ----
+
+  /** Chạy fn đúng một lần cho mỗi id (ghi lại trong bảng migrations). Trả về true nếu vừa chạy. */
+  runOnce(id, fn) {
+    return this.tx(() => {
+      if (this.db.prepare('SELECT 1 FROM migrations WHERE id = ?').get(id)) return false;
+      fn();
+      this.db.prepare('INSERT INTO migrations (id, applied_at) VALUES (?, ?)').run(id, isoNow());
+      return true;
+    });
   }
 
   // ---- Hàng chờ ----

@@ -9,17 +9,17 @@
       "localizations" : [
         {
           "description" : "Chặn không giới hạn, trả một lần",
-          "displayName" : "chanso bản đầy đủ",
+          "displayName" : "Chanso bản đầy đủ",
           "locale" : "vi"
         },
         {
           "description" : "Unlimited blocking, one-time purchase",
-          "displayName" : "chanso Full",
+          "displayName" : "Chanso Full",
           "locale" : "en_US"
         }
       ],
       "productID" : "buzz.livyatan.chanso.full",
-      "referenceName" : "chanso Full",
+      "referenceName" : "Chanso Full",
       "type" : "NonConsumable"
     }
   ],

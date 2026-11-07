@@ -116,6 +116,6 @@ final class BlockStore: ObservableObject {
 
     private func persist(dirty: Bool = true) {
         isDirty = dirty
-        do { try data.save() } catch { print("chanso: không lưu được store: \(error)") }
+        do { try data.save() } catch { print("Chanso: không lưu được store: \(error)") }
     }
 }

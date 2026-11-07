@@ -28,14 +28,14 @@ targets:
     info:
       path: Sources/App/Info.plist
       properties:
-        CFBundleDisplayName: chanso
-        CFBundleName: chanso
+        CFBundleDisplayName: Chanso
+        CFBundleName: Chanso
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [vi, en]
         CFBundleDevelopmentRegion: vi
-        NSPhotoLibraryUsageDescription: "chanso đọc số điện thoại từ ảnh chụp màn hình bạn chọn. Ảnh chỉ được xử lý trên máy."
+        NSPhotoLibraryUsageDescription: "Chanso đọc số điện thoại từ ảnh chụp màn hình bạn chọn. Ảnh chỉ được xử lý trên máy."
     entitlements:
       path: Sources/App/chanso.entitlements
       properties:
@@ -58,7 +58,7 @@ targets:
     info:
       path: Sources/CallDirectory/Info.plist
       properties:
-        CFBundleDisplayName: chanso
+        CFBundleDisplayName: Chanso
         NSExtension:
           NSExtensionPointIdentifier: com.apple.callkit.call-directory
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CallDirectoryHandler

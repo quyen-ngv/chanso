@@ -29,7 +29,7 @@ struct CommunitySubmission: Codable {
     var appVersion: String
 }
 
-/// Máy chủ chanso: lấy danh sách đã duyệt theo nước, tải một danh sách, gửi danh sách lên để duyệt.
+/// Máy chủ Chanso: lấy danh sách đã duyệt theo nước, tải một danh sách, gửi danh sách lên để duyệt.
 /// Không gửi bất kỳ thông tin nào về người dùng ngoài mã nước và các số đang chặn.
 final class CommunityAPI {
     static let shared = CommunityAPI()

@@ -14,6 +14,7 @@ final class CallDirectoryService: ObservableObject {
     private let manager = CXCallDirectoryManager.sharedInstance
 
     func refreshStatus() async {
+        if Demo.isEnabled { status = .enabled; return }
         let result: Status = await withCheckedContinuation { cont in
             manager.getEnabledStatusForExtension(withIdentifier: AppGroup.callDirectoryExtensionID) { s, _ in
                 switch s {
@@ -37,7 +38,7 @@ final class CallDirectoryService: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .system(let m): return m
-            case .timeout: return L("iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.")
+            case .timeout: return L("iPhone chưa nạp xong. Hãy kiểm tra Chanso đã bật trong Cài đặt rồi thử lại.")
             }
         }
     }
@@ -46,6 +47,20 @@ final class CallDirectoryService: ObservableObject {
     func reload(expectedTotal: Int) async throws {
         isReloading = true
         defer { isReloading = false }
+        if Demo.isEnabled {
+            // Giả lập tiến độ để chụp ảnh: dừng ở 42% khi mở thẳng màn "loading", còn lại chạy tới xong.
+            let hold = Demo.route == "loading"
+            var added = 0
+            while added < expectedTotal {
+                added = min(expectedTotal, added + max(1, expectedTotal / 25))
+                progress = ReloadProgress(state: .loading, added: added, total: expectedTotal, updatedAt: Date())
+                if hold, Double(added) / Double(max(1, expectedTotal)) >= 0.42 { try await Task.sleep(nanoseconds: 60_000_000_000) }
+                try await Task.sleep(nanoseconds: 60_000_000)
+            }
+            progress = ReloadProgress(state: .done, added: expectedTotal, total: expectedTotal, updatedAt: Date())
+            status = .enabled
+            return
+        }
         ReloadProgress(state: .idle, added: 0, total: expectedTotal, updatedAt: Date()).write()
         progress = ReloadProgress.read()
 
@@ -79,15 +94,15 @@ final class CallDirectoryService: ObservableObject {
            let code = CXErrorCodeCallDirectoryManagerError.Code(rawValue: ns.code) {
             switch code {
             case .extensionDisabled:
-                return L("chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.")
+                return L("Chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.")
             case .maximumEntriesExceeded:
                 return L("Danh sách quá dài, iPhone không nạp hết. Hãy bỏ bớt dãy số có nhiều x.")
             case .noExtensionFound:
-                return L("Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.")
+                return L("Không tìm thấy phần chặn cuộc gọi của Chanso. Hãy cài lại app.")
             case .loadingInterrupted:
                 return L("Việc nạp bị gián đoạn. Hãy thử lại.")
             case .unknown:
-                return L("iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)")
+                return L("iPhone chưa chạy được phần chặn cuộc gọi của Chanso. Hãy bật Chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)")
             default: break
             }
         }

@@ -1,0 +1,42 @@
+import Foundation
+
+/// Chế độ demo để chụp ảnh cửa hàng: chỉ bật khi khởi chạy với tham số `-chansoDemo`.
+/// Dữ liệu mẫu, trạng thái "đang bảo vệ" giả lập, không gọi mạng. Người dùng thật không bao giờ vào được.
+enum Demo {
+    static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-chansoDemo") }
+
+    /// Màn mở thẳng khi khởi chạy: `-chansoDemoRoute suggestions|loading|done|addBlock|community|scan|share`.
+    static var route: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-chansoDemoRoute"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    static let patterns = ["0241234xxx", "02871xxxxx", "1900xxxx"]
+    static let numbers = ["0938123456", "0912888777", "0587334410"]
+
+    static let communityInstalled = InstalledCommunityList(
+        id: "demo-hn", name: "Telesale Hà Nội", countryCode: "VN", version: 3,
+        patterns: ["0241xxxxxx", "0242xxxxxx", "02435xxxxx"], updatedAt: Date().addingTimeInterval(-86_400))
+
+    static let communitySummaries: [CommunityListSummary] = [
+        CommunityListSummary(id: "demo-hn", name: "Telesale Hà Nội", countryCode: "VN", patternCount: 3, numberCount: 2_100_000 / 10, userCount: 1_280, version: 4, updatedAt: Date()),
+        CommunityListSummary(id: "demo-bh", name: "Bảo hiểm, chứng khoán", countryCode: "VN", patternCount: 12, numberCount: 340, userCount: 860, version: 2, updatedAt: Date().addingTimeInterval(-3 * 86_400)),
+        CommunityListSummary(id: "demo-1900", name: "Đầu số 1900, 024, 028", countryCode: "VN", patternCount: 6, numberCount: 410_000, userCount: 2_100, version: 5, updatedAt: Date().addingTimeInterval(-7 * 86_400)),
+    ]
+
+    static let ocrNumbers: [OCRNumber] = [
+        OCRNumber(typed: "0241234567", count: 2), OCRNumber(typed: "0241234890", count: 1), OCRNumber(typed: "0241234112", count: 1),
+        OCRNumber(typed: "0287123456", count: 2), OCRNumber(typed: "0287198765", count: 1),
+        OCRNumber(typed: "0968123456", count: 2),
+        OCRNumber(typed: "0903555777", count: 1), OCRNumber(typed: "0978111222", count: 1),
+    ]
+
+    @MainActor
+    static func seed(_ store: BlockStore) {
+        guard isEnabled, store.data.patterns.isEmpty else { return }
+        for raw in patterns + numbers { try? store.add(raw: raw) }
+        try? store.install(list: communityInstalled)
+        store.markReloaded(count: store.totalCount)
+    }
+}
