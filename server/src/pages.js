@@ -1,0 +1,280 @@
+// Trang tĩnh cho App Store: /privacy (Chính sách quyền riêng tư) và /support (Hỗ trợ).
+// Mỗi trang có tiếng Việt và tiếng Anh. Nội dung về máy chủ phải khớp cấu hình thật:
+// - Hono không ghi nhật ký truy cập; cơ sở dữ liệu không có cột IP (src/db.js).
+// - Ra Internet qua Cloudflare Tunnel; cloudflared chỉ ghi lỗi và sự kiện kết nối, không ghi IP người dùng.
+// Đổi cấu hình (ví dụ bật access log ở proxy) thì phải sửa trang này.
+import { Hono } from 'hono';
+import { html, raw } from 'hono/html';
+import { MAX_NUMBERS_PER_LIST } from './patterns.js';
+
+export const CONTACT_EMAIL = 'ngquangdat13@gmail.com';
+const UPDATED = '2026-11-07';
+const MAX_VI = MAX_NUMBERS_PER_LIST.toLocaleString('vi-VN');
+const MAX_EN = MAX_NUMBERS_PER_LIST.toLocaleString('en-US');
+
+const CSS = `
+:root{--bg:#fbfbfc;--text:#1b1f24;--muted:#5f6b7a;--line:#e3e6ea;--accent:#0b6bcb;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--text:#e8eaed;--muted:#9aa4b2;--line:#2c323a;--accent:#5aa9ff;--card:#1a1e23}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
+a{color:var(--accent)}h1{font-size:28px;line-height:1.25;margin:16px 0 4px}h2{font-size:20px;margin:28px 0 8px}
+.muted{color:var(--muted);font-size:15px}section{border-top:1px solid var(--line);margin-top:32px;padding-top:8px}
+li{margin:6px 0}code{font-size:15px}
+`;
+
+function page(title, body) {
+  return html`<!doctype html>
+    <html lang="vi">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>${title}</title>
+        <style>
+          ${raw(CSS)}
+        </style>
+      </head>
+      <body>
+        <main>
+          <nav>
+            <a href="/privacy">Quyền riêng tư · Privacy</a><a href="/support">Hỗ trợ · Support</a>
+            <a href="#vi">Tiếng Việt</a><a href="#en">English</a>
+          </nav>
+          ${body}
+        </main>
+      </body>
+    </html>`;
+}
+
+const mail = html`<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+
+export function privacyPage() {
+  return page(
+    'Chanso: Quyền riêng tư · Privacy Policy',
+    html`<section id="vi" style="border:0;margin:0">
+        <h1>Chính sách quyền riêng tư</h1>
+        <p class="muted">Ứng dụng Chanso (chặn cuộc gọi theo dãy số). Cập nhật ${UPDATED}.</p>
+
+        <h2>Tóm tắt</h2>
+        <ul>
+          <li>Không có tài khoản, không quảng cáo, không công cụ phân tích hay theo dõi.</li>
+          <li>Danh sách số bạn chặn chỉ lưu trên iPhone của bạn.</li>
+          <li>Ảnh chụp màn hình được đọc ngay trên máy, không tải lên đâu cả.</li>
+          <li>Chỉ khi bạn dùng tính năng cộng đồng, app mới kết nối máy chủ Chanso.</li>
+        </ul>
+
+        <h2>Dữ liệu trên iPhone của bạn</h2>
+        <p>
+          Các số và dãy số bạn chặn được lưu trong app và trong phần chặn cuộc gọi của iOS trên máy của bạn. Chanso
+          không đọc danh bạ, không đọc lịch sử cuộc gọi và không gửi các danh sách này đi, trừ khi bạn tự chọn chia sẻ
+          (xem bên dưới).
+        </p>
+        <p>
+          Khi bạn chọn một ảnh chụp màn hình (ví dụ màn Gần đây của ứng dụng Điện thoại), app dùng công nghệ nhận dạng
+          chữ Vision của Apple ngay trên iPhone để tìm số điện thoại. Ảnh không được tải lên máy chủ nào.
+        </p>
+        <p>
+          Mua app và ngày bắt đầu dùng thử do Apple xử lý: giao dịch qua App Store; ngày dùng thử lưu trong Keychain và
+          iCloud của bạn (nếu bật) để không bị đặt lại. Chanso không nhận thông tin thanh toán của bạn.
+        </p>
+
+        <h2>Tính năng cộng đồng</h2>
+        <p>Khi bạn xem hoặc tải danh sách cộng đồng, app gửi mã nước (ví dụ <code>VN</code>) để lấy danh sách của nước đó.</p>
+        <p>Khi bạn chọn chia sẻ danh sách của mình, app gửi:</p>
+        <ul>
+          <li>tên danh sách bạn đặt,</li>
+          <li>mã nước,</li>
+          <li>các dãy số chặn (ví dụ <code>0241234xxx</code>),</li>
+          <li>số phiên bản app (máy chủ nhận nhưng không lưu).</li>
+        </ul>
+        <p>
+          App <strong>không</strong> gửi tên của bạn, số điện thoại của bạn, danh bạ hay mã định danh thiết bị. Máy chủ
+          lưu bản chia sẻ cùng ngày gửi (không có giờ) để người quản trị duyệt; duyệt hoặc từ chối xong thì bản gửi bị
+          xoá, danh sách được duyệt trở thành danh sách công khai cho người dùng cùng nước. Mỗi lần tải một danh sách,
+          máy chủ chỉ tăng một bộ đếm lượt tải, không ghi ai tải.
+        </p>
+
+        <h2>Địa chỉ IP và nhật ký máy chủ</h2>
+        <p>
+          Máy chủ Chanso (<code>chanso.livyatan.buzz</code>, đặt trên Google Cloud) <strong>không ghi địa chỉ IP</strong>
+          của người dùng app vào nhật ký hay cơ sở dữ liệu: phần mềm máy chủ không bật nhật ký truy cập, và đường hầm
+          Cloudflare nối tới máy chủ chỉ ghi lỗi và sự kiện kết nối, không ghi IP người gửi yêu cầu.
+        </p>
+        <p>
+          Kết nối đi qua mạng Cloudflare (cung cấp HTTPS và chống tấn công). Như mọi nhà mạng trung gian, Cloudflare
+          phải thấy địa chỉ IP để chuyển kết nối và xử lý theo
+          <a href="https://www.cloudflare.com/privacypolicy/">chính sách của Cloudflare</a>.
+        </p>
+        <p>
+          Riêng trang quản trị (không dành cho người dùng app), máy chủ giữ IP của lần đăng nhập sai trong bộ nhớ tối đa
+          15 phút để chặn dò mã PIN, không ghi ra đĩa.
+        </p>
+
+        <h2>Trẻ em</h2>
+        <p>Chanso không thu thập thông tin cá nhân của bất kỳ ai, kể cả trẻ em.</p>
+
+        <h2>Liên hệ</h2>
+        <p>Câu hỏi về quyền riêng tư, hoặc muốn gỡ một danh sách bạn đã chia sẻ: ${mail}.</p>
+      </section>
+
+      <section id="en">
+        <h1>Privacy Policy</h1>
+        <p class="muted">Chanso app (call blocking by number pattern). Updated ${UPDATED}.</p>
+
+        <h2>Summary</h2>
+        <ul>
+          <li>No accounts, no ads, no analytics or tracking.</li>
+          <li>The numbers you block are stored only on your iPhone.</li>
+          <li>Screenshots are read on your device and never uploaded.</li>
+          <li>The app contacts the Chanso server only when you use the community feature.</li>
+        </ul>
+
+        <h2>Data on your iPhone</h2>
+        <p>
+          The numbers and patterns you block are stored in the app and in iOS call blocking on your device. Chanso does
+          not read your contacts or your call history, and does not send these lists anywhere unless you choose to share
+          one (see below).
+        </p>
+        <p>
+          When you pick a screenshot (for example of the Phone app's Recents), the app uses Apple's on-device Vision text
+          recognition to find phone numbers. The image is not uploaded to any server.
+        </p>
+        <p>
+          Purchases and the trial start date are handled by Apple: payment goes through the App Store; the trial date is
+          kept in your Keychain and iCloud (if enabled) so it is not reset. Chanso never receives your payment details.
+        </p>
+
+        <h2>Community feature</h2>
+        <p>When you browse or download community lists, the app sends a country code (for example <code>VN</code>).</p>
+        <p>When you choose to share your list, the app sends:</p>
+        <ul>
+          <li>the list name you type,</li>
+          <li>the country code,</li>
+          <li>the blocked number patterns (for example <code>0241234xxx</code>),</li>
+          <li>the app version (received but not stored).</li>
+        </ul>
+        <p>
+          The app does <strong>not</strong> send your name, your phone number, your contacts or any device identifier.
+          The server keeps the shared list with the date (no time) for an administrator to review; after approval or
+          rejection the submission is deleted, and an approved list becomes public for users in the same country. Each
+          download only increments an anonymous download counter.
+        </p>
+
+        <h2>IP addresses and server logs</h2>
+        <p>
+          The Chanso server (<code>chanso.livyatan.buzz</code>, hosted on Google Cloud) <strong>does not log app users'
+          IP addresses</strong> or store them in its database: the server software has no access log, and the Cloudflare
+          tunnel to the server logs only errors and connection events, not the IP of whoever made a request.
+        </p>
+        <p>
+          Connections pass through Cloudflare's network (HTTPS and attack protection). Like any network provider in the
+          middle, Cloudflare sees IP addresses to route traffic and handles them under the
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.
+        </p>
+        <p>
+          For the admin page only (not used by app users), the server keeps the IP of failed sign-in attempts in memory
+          for up to 15 minutes to stop PIN guessing; it is never written to disk.
+        </p>
+
+        <h2>Children</h2>
+        <p>Chanso does not collect personal information from anyone, including children.</p>
+
+        <h2>Contact</h2>
+        <p>Privacy questions, or to remove a list you shared: ${mail}.</p>
+      </section>`,
+  );
+}
+
+export function supportPage() {
+  return page(
+    'Chanso: Hỗ trợ · Support',
+    html`<section id="vi" style="border:0;margin:0">
+        <h1>Hỗ trợ Chanso</h1>
+        <p class="muted">Chanso chặn cuộc gọi làm phiền theo số hoặc theo dãy số (<code>x</code> = một chữ số bất kỳ).</p>
+
+        <h2>1. Bật Chanso trong Cài đặt (làm một lần)</h2>
+        <ol>
+          <li>Mở <strong>Cài đặt</strong> → <strong>Điện thoại</strong>. Trên iOS 18 trở lên: <strong>Cài đặt</strong> → <strong>Ứng dụng</strong> → <strong>Điện thoại</strong>.</li>
+          <li>Chọn <strong>Chặn cuộc gọi &amp; Nhận dạng</strong>.</li>
+          <li>Bật công tắc cạnh <strong>Chanso</strong>.</li>
+        </ol>
+        <p>Trong app cũng có nút <strong>Mở Cài đặt</strong> để tới nhanh. Nếu chưa bật, iPhone sẽ không chặn số nào.</p>
+
+        <h2>2. Tìm số từ ảnh chụp màn hình Gần đây</h2>
+        <p>iPhone không cho app nào đọc lịch sử cuộc gọi, nên Chanso đọc số từ ảnh chụp:</p>
+        <ol>
+          <li>Mở ứng dụng <strong>Điện thoại</strong>, bấm <strong>Gần đây</strong>.</li>
+          <li>Chụp màn hình: bấm cùng lúc nút sườn và nút tăng âm lượng (máy có nút Home: nút sườn và nút Home).</li>
+          <li>Trong Chanso, chọn <strong>Từ ảnh chụp màn hình cuộc gọi</strong> rồi chọn ảnh vừa chụp.</li>
+          <li>App gợi ý các số và dãy số tìm thấy; bạn chọn số muốn chặn. Ảnh được đọc ngay trên máy, không tải lên.</li>
+        </ol>
+
+        <h2>3. Giới hạn ${MAX_VI} số</h2>
+        <p>
+          Mỗi chữ <code>x</code> nhân số lượng lên 10 lần: <code>0241234xxx</code> là 1.000 số,
+          <code>02412xxxxxx</code> là 1.000.000 số. Tổng mọi danh sách chặn tối đa ${MAX_VI} số, mỗi dãy tối đa 6 chữ
+          <code>x</code>. Nạp nhiều số vào iPhone mất thời gian (10 triệu số khoảng một phút rưỡi), hãy giữ app mở tới khi
+          xong.
+        </p>
+
+        <h2>4. Số có trong Danh bạ có thể không bị chặn</h2>
+        <p>
+          Đây là giới hạn của iOS: cuộc gọi từ số đã lưu trong Danh bạ có thể vẫn đổ chuông dù số đó nằm trong dãy bị
+          chặn. Muốn chặn số đó, hãy xoá nó khỏi Danh bạ hoặc chặn trực tiếp trong ứng dụng Điện thoại.
+        </p>
+
+        <h2>Liên hệ</h2>
+        <p>Gửi email tới ${mail}. Nên kèm đời iPhone, phiên bản iOS và mô tả lỗi (có thể kèm ảnh chụp).</p>
+      </section>
+
+      <section id="en">
+        <h1>Chanso Support</h1>
+        <p class="muted">Chanso blocks nuisance calls by number or number pattern (<code>x</code> = any digit).</p>
+
+        <h2>1. Turn on Chanso in Settings (once)</h2>
+        <ol>
+          <li>Open <strong>Settings</strong> → <strong>Phone</strong>. On iOS 18 and later: <strong>Settings</strong> → <strong>Apps</strong> → <strong>Phone</strong>.</li>
+          <li>Choose <strong>Call Blocking &amp; Identification</strong>.</li>
+          <li>Turn on the switch next to <strong>Chanso</strong>.</li>
+        </ol>
+        <p>The app also has an <strong>Open Settings</strong> button. Until Chanso is on, your iPhone blocks nothing.</p>
+
+        <h2>2. Find numbers from a Recents screenshot</h2>
+        <p>iPhone doesn't let any app read your call history, so Chanso reads numbers from a screenshot:</p>
+        <ol>
+          <li>Open the <strong>Phone</strong> app and tap <strong>Recents</strong>.</li>
+          <li>Take a screenshot: press the side button and volume up together (Home button models: side button and Home).</li>
+          <li>In Chanso, choose <strong>From a screenshot of your calls</strong> and pick the screenshot.</li>
+          <li>The app suggests the numbers and patterns it found; choose the ones to block. The image is read on your device and never uploaded.</li>
+        </ol>
+
+        <h2>3. The ${MAX_EN} number limit</h2>
+        <p>
+          Each <code>x</code> multiplies the count by 10: <code>0241234xxx</code> is 1,000 numbers,
+          <code>02412xxxxxx</code> is 1,000,000. All your block lists together can hold up to ${MAX_EN} numbers, with at
+          most 6 <code>x</code> per pattern. Loading many numbers into iPhone takes a while (10 million takes about a
+          minute and a half); keep the app open until it finishes.
+        </p>
+
+        <h2>4. Numbers in your Contacts may not be blocked</h2>
+        <p>
+          This is an iOS limitation: a call from a number saved in Contacts may still ring even if it matches a blocked
+          pattern. To block it, remove it from Contacts or block it directly in the Phone app.
+        </p>
+
+        <h2>Contact</h2>
+        <p>Email ${mail}. Please include your iPhone model, iOS version and a description of the problem (screenshots help).</p>
+      </section>`,
+  );
+}
+
+export function pageRoutes() {
+  const r = new Hono();
+  const send = (c, body) => {
+    c.header('Cache-Control', 'public, max-age=3600');
+    return c.html(body);
+  };
+  r.get('/privacy', (c) => send(c, privacyPage()));
+  r.get('/support', (c) => send(c, supportPage()));
+  return r;
+}

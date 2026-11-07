@@ -277,3 +277,20 @@ test('đổi mã chữ cũ sang mã số một lần', async () => {
   runMigrations(store, () => {});
   assert.equal(store.allLists().length, 3);
 });
+
+test('trang /privacy và /support song ngữ', async () => {
+  const { app } = setup();
+  const priv = await app.request('/privacy');
+  assert.equal(priv.status, 200);
+  assert.match(priv.headers.get('content-type'), /text\/html/);
+  const p = await priv.text();
+  for (const s of ['Chính sách quyền riêng tư', 'Privacy Policy', 'ngquangdat13@gmail.com', 'Vision', 'không ghi địa chỉ IP', 'does not log app users', 'id="vi"', 'id="en"']) {
+    assert.ok(p.includes(s), `privacy thiếu: ${s}`);
+  }
+  const sup = await app.request('/support');
+  assert.equal(sup.status, 200);
+  const t = await sup.text();
+  for (const s of ['Chặn cuộc gọi &amp; Nhận dạng', 'Call Blocking &amp; Identification', 'Gần đây', 'Recents', '10.000.000', '10,000,000', 'Danh bạ', 'Contacts', 'ngquangdat13@gmail.com']) {
+    assert.ok(t.includes(s), `support thiếu: ${s}`);
+  }
+});

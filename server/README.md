@@ -35,6 +35,15 @@ Mỗi danh sách nở ra **tối đa 10.000.000 số** (`MAX_NUMBERS_PER_LIST` t
 - Kiểm tra ở mọi chỗ ghi (vượt 10.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
 - Danh sách có từ trước khi có giới hạn mà vượt thì bị ẩn khỏi `GET /lists`, `GET /lists/{id}` trả `404`, trang quản trị đánh dấu "vượt giới hạn" cho tới khi bớt dãy.
 
+## Trang tĩnh cho App Store
+
+| Trang | Nội dung |
+|---|---|
+| `GET /privacy` | Chính sách quyền riêng tư, tiếng Việt và tiếng Anh (`#vi`, `#en`). Dùng làm Privacy Policy URL trong App Store Connect: `https://chanso.livyatan.buzz/privacy`. |
+| `GET /support` | Hỗ trợ: bật Chanso trong Cài đặt, tìm số từ ảnh chụp Gần đây, giới hạn số, số trong Danh bạ có thể không bị chặn, email liên hệ. Support URL: `https://chanso.livyatan.buzz/support`. |
+
+Nội dung ở `src/pages.js`. Trang quyền riêng tư nói máy chủ không ghi IP người dùng app, đúng với cấu hình hiện tại: Hono không có access log, cơ sở dữ liệu không có cột IP, cloudflared của tunnel chạy mức log mặc định chỉ ghi lỗi và sự kiện kết nối (không ghi IP người gửi yêu cầu). Nếu bật access log ở proxy (ví dụ dùng Caddy với `log`, hoặc cloudflared `--loglevel debug`) thì phải sửa trang này.
+
 ## Trang quản trị (`/admin`)
 
 Đăng nhập bằng mã PIN 8 chữ số đặt qua biến `ADMIN_PIN` (ô nhập là bàn phím số trên điện thoại). Thiếu `ADMIN_PIN` hoặc không đúng 8 chữ số thì máy chủ báo lỗi và không chạy.
@@ -202,6 +211,7 @@ Caddy tự xin và gia hạn chứng chỉ Let's Encrypt. Cập nhật: `git pul
 src/index.js     khởi động, đọc biến môi trường
 src/app.js       ghép API và trang quản trị
 src/api.js       /api/v1 cho app
+src/pages.js     /privacy, /support (song ngữ)
 src/admin.js     /admin: đăng nhập, hàng chờ, sửa danh sách (HTML dựng sẵn, không JS)
 src/db.js        SQLite: bảng lists, submissions
 src/patterns.js  chuẩn hoá và kiểm tra dãy số
