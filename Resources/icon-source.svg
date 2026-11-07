@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Lấy nguyên từ màn Chào mừng trên canvas: ô 104 bo 26 nền #0B63CE, biểu tượng khiên 60 nét 2 màu trắng. Tỉ lệ 1024/104. -->
+  <rect width="1024" height="1024" fill="#0B63CE"/>
+  <g transform="translate(216.6 216.6) scale(24.615)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    <path d="M9 12l2 2 4-4"/>
+  </g>
+</svg>
