@@ -24,7 +24,10 @@ export function apiRoutes(store, { maxPending = 5000 } = {}) {
 
   api.get('/lists/:id', (c) => {
     const list = store.getList(c.req.param('id'));
-    if (!list || list.hidden) return c.json({ error: 'Không có danh sách này.' }, 404);
+    // Danh sách vượt giới hạn (dữ liệu cũ) cũng không cho tải, để app không bị quá tải.
+    if (!list || list.hidden || list.numberCount > MAX_NUMBERS_PER_LIST) {
+      return c.json({ error: 'Không có danh sách này.' }, 404);
+    }
     store.countDownload(list.id);
     return c.json({
       id: list.id,

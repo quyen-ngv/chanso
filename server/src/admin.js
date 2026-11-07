@@ -3,7 +3,7 @@ import { html, raw } from 'hono/html';
 import { csrf } from 'hono/csrf';
 import { getSignedCookie, setSignedCookie, deleteCookie } from 'hono/cookie';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { cleanPatterns, numberCount, splitPatternText } from './patterns.js';
+import { cleanPatterns, numberCount, numberLimitError, splitPatternText, MAX_NUMBERS_PER_LIST } from './patterns.js';
 import { cleanName } from './api.js';
 
 const COOKIE = 'chanso_admin';
@@ -147,6 +147,8 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
 
     if (action === 'approve') {
       if (!name) return c.html(queuePage(store, { error: 'Cần tên danh sách.', draft }), 422);
+      const limitErr = numberLimitError(valid);
+      if (limitErr) return c.html(queuePage(store, { error: limitErr, draft }), 422);
       const list = store.tx(() => {
         const l = store.createList({ name, countryCode: sub.countryCode, patterns: valid });
         store.deleteSubmission(id);
@@ -159,6 +161,11 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
       const target = store.getList(String(form.target ?? ''));
       if (!target || target.countryCode !== sub.countryCode) {
         return c.html(queuePage(store, { error: 'Chọn danh sách cùng nước để gộp vào.', draft }), 422);
+      }
+      const merged = [...new Set([...target.patterns, ...valid])];
+      const limitErr = numberLimitError(merged);
+      if (limitErr) {
+        return c.html(queuePage(store, { error: `Gộp vào “${target.name}”: ${limitErr}`, draft }), 422);
       }
       const before = target.patternCount;
       const list = store.tx(() => {
@@ -203,6 +210,8 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
       return c.html(editPage(list, { error: err, draft }), 422);
     }
     if (!valid.length) return c.html(editPage(list, { error: 'Danh sách cần ít nhất một dãy số.', draft }), 422);
+    const limitErr = numberLimitError(valid);
+    if (limitErr) return c.html(editPage(list, { error: limitErr, draft }), 422);
     const updated = store.updateList(list.id, { name, patterns: valid, hidden: form.hidden === 'on' });
     const msg =
       updated.version !== list.version ? `Đã lưu, phiên bản ${updated.version}.` : 'Đã lưu (dãy số không đổi).';
@@ -312,6 +321,9 @@ function queuePage(store, { msg, error, draft } = {}) {
           <div class="muted">
             Gửi ngày ${s.createdOn} · ${s.patterns.length} dãy · ${fmt(numberCount(s.patterns))} số
           </div>
+          ${numberCount(s.patterns) > MAX_NUMBERS_PER_LIST
+            ? html`<div class="msg err">Vượt giới hạn ${fmt(MAX_NUMBERS_PER_LIST)} số: bớt dãy trước khi duyệt.</div>`
+            : ''}
           <label>Tên danh sách</label>
           <input type="text" name="name" maxlength="80" value="${d ? d.name : s.name}" />
           <label>Dãy số (mỗi dòng một dãy, có thể sửa trước khi duyệt)</label>
@@ -359,7 +371,7 @@ function listsPage(store, msg) {
               <td><a href="/admin/lists/${l.id}">${l.name}</a>${l.hidden ? html` <span class="tag">ẩn</span>` : ''}</td>
               <td>${l.countryCode}</td>
               <td>${l.patternCount}</td>
-              <td>${fmt(l.numberCount)}</td>
+              <td>${fmt(l.numberCount)}${l.numberCount > MAX_NUMBERS_PER_LIST ? html` <span class="tag">vượt giới hạn</span>` : ''}</td>
               <td>${fmt(l.userCount)}</td>
               <td>${l.version}</td>
               <td class="muted">${l.updatedAt.slice(0, 10)}</td>
@@ -380,9 +392,15 @@ function editPage(list, { msg, error, draft } = {}) {
           Mã <code>${list.id}</code> · phiên bản ${list.version} · ${list.patternCount} dãy ·
           ${fmt(list.numberCount)} số · ${fmt(list.userCount)} lượt tải · cập nhật ${list.updatedAt}
         </div>
+        ${list.numberCount > MAX_NUMBERS_PER_LIST
+          ? html`<div class="msg err">
+              Danh sách nở ra ${fmt(list.numberCount)} số, vượt giới hạn ${fmt(MAX_NUMBERS_PER_LIST)}: app đang không thấy
+              danh sách này cho tới khi bớt dãy.
+            </div>`
+          : ''}
         <label>Tên danh sách</label>
         <input type="text" name="name" maxlength="80" value="${draft ? draft.name : list.name}" required />
-        <label>Dãy số (mỗi dòng một dãy; đổi dãy số thì phiên bản tăng 1)</label>
+        <label>Dãy số (mỗi dòng một dãy; tối đa ${fmt(MAX_NUMBERS_PER_LIST)} số khi nở ra; đổi dãy số thì phiên bản tăng 1)</label>
         <textarea name="patterns" rows="${Math.min(20, list.patternCount + 2)}">
 ${draft ? draft.text : list.patterns.join('\n')}</textarea
         >

@@ -16,13 +16,20 @@ Ngày theo ISO 8601 dạng `2026-11-07T10:00:00Z`, không có phần mili giây,
 
 | Gọi | Kết quả |
 |---|---|
-| `GET /lists?country=VN` | `200` `[{id, name, countryCode, patternCount, numberCount, userCount, version, updatedAt}]`: các danh sách đã duyệt, không bị ẩn, của nước đó. Thiếu hoặc sai `country` thì `400`. |
-| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt}`. Không có hoặc bị ẩn thì `404`. |
-| `POST /submissions` | Nhận `{name, countryCode, patterns, appVersion}`, trả `202` `{status: "pending", duplicate, accepted, rejected}`. Sai dữ liệu thì `422`, hàng chờ đầy thì `503`. |
+| `GET /lists?country=VN` | `200` `[{id, name, countryCode, patternCount, numberCount, userCount, version, updatedAt}]`: các danh sách đã duyệt, không bị ẩn, trong giới hạn số, của nước đó. Thiếu hoặc sai `country` thì `400`. |
+| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt}`. Không có, bị ẩn hoặc vượt giới hạn số thì `404`. |
+| `POST /submissions` | Nhận `{name, countryCode, patterns, appVersion}`, trả `202` `{status: "pending", duplicate, accepted, rejected}`. Sai dữ liệu thì `422`; vượt giới hạn số thì `422` kèm `{error, code: "too_many_numbers", numberCount, maxNumberCount}`; hàng chờ đầy thì `503`. |
 
 Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ), dạng nội địa như người dùng gõ, dài 6–13 ký tự, tối đa 6 chữ `x`. Máy chủ bỏ khoảng trắng, dấu chấm, gạch, ngoặc; đổi `X * # ?` thành `x`; bỏ trùng rồi sắp xếp. Dãy sai bị bỏ, nếu không còn dãy nào hợp lệ thì trả `422`. Mỗi lần gửi tối đa 2000 dãy, thân yêu cầu tối đa 128 KB. Bản gửi giống hệt một bản đang chờ (cùng nước, cùng dãy số) thì không thêm lần nữa (`duplicate: true`).
 
-`numberCount` = tổng 10^(số chữ x) của từng dãy, không trừ phần trùng nhau giữa các dãy.
+### Giới hạn số mỗi danh sách
+
+Mỗi danh sách nở ra **tối đa 1.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`). iPhone chỉ nạp được khoảng 1.500.000 số cho mọi danh sách chặn cộng lại, nên một danh sách cộng đồng phải chừa chỗ cho phần còn lại.
+
+- Số nở ra của một dãy = 10^(số chữ `x`): `0241234xxx` là 1.000 số, `024712xxxxx` là 100.000 số, 6 chữ `x` là 1.000.000 số.
+- `numberCount` = tổng số nở ra của các dãy trong danh sách, không trừ phần trùng nhau giữa các dãy. Đây là cận trên của số app thực sự nạp, nên app có thể so trực tiếp với giới hạn của iPhone trước khi tải. `GET /lists` trả đúng con số này.
+- Kiểm tra ở mọi chỗ ghi: `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
+- Danh sách có từ trước khi có giới hạn mà vượt thì bị ẩn khỏi `GET /lists`, `GET /lists/{id}` trả `404`, trang quản trị đánh dấu "vượt giới hạn" cho tới khi bớt dãy.
 
 ## Trang quản trị (`/admin`)
 
@@ -58,7 +65,15 @@ Cookie đăng nhập ký HMAC (đổi PIN thì mọi phiên cũ mất hiệu l�
 
 ## Dữ liệu mẫu
 
-Khi cơ sở dữ liệu còn trống, máy chủ nạp 3 danh sách VN để thử app: "Telesale Hà Nội", "Telesale TP.HCM", "Đầu số 1900, 024, 028" (xem `src/seed.js`). Đây là ví dụ, nên rà lại hoặc ẩn trước khi mở cho người dùng thật.
+Khi cơ sở dữ liệu còn trống, máy chủ nạp 3 danh sách VN để thử app (xem `src/seed.js`), mỗi dãy 5 chữ `x` (100.000 số):
+
+| Danh sách | Dãy | Số |
+|---|---|---|
+| Telesale Hà Nội | `024221xxxxx`, `024399xxxxx`, `024712xxxxx`, `024730xxxxx` | 400.000 |
+| Telesale TP.HCM | `028710xxxxx`, `028730xxxxx`, `028999xxxxx` | 300.000 |
+| Đầu số 1900, 024, 028 | `1900xxxx`, `19001xxxxx`, `19006xxxxx`, `024700xxxxx`, `028700xxxxx` | 410.000 |
+
+Bản mẫu đầu tiên nở ra 3–5 triệu số mỗi danh sách, quá lớn cho iPhone. Mỗi lần khởi động, máy chủ thay bản cũ bằng bản trên nếu dãy số còn đúng như bản cũ (quản trị chưa sửa), và tăng `version` để app biết có bản mới. Đây là ví dụ, nên rà lại hoặc ẩn trước khi mở cho người dùng thật.
 
 ## Chạy local
 
