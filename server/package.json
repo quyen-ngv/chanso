@@ -1,0 +1,17 @@
+{
+  "name": "chanso-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Máy chủ danh sách cộng đồng cho app chanso",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "hono": "^4.7.0"
+  }
+}
