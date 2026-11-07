@@ -18,7 +18,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 echo "== Đóng gói mã (không kèm data, .env, node_modules)"
-COPYFILE_DISABLE=1 tar czf "$TMP/chanso-server.tgz" src package.json package-lock.json deploy/chanso-server.service
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$TMP/chanso-server.tgz" src package.json package-lock.json deploy/chanso-server.service
 
 echo "== Chép lên VM"
 "${SCP[@]}" "$TMP/chanso-server.tgz" "$VM:/tmp/chanso-server.tgz"
