@@ -1,0 +1,39 @@
+{
+  "identifier" : "chanso",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "50000",
+      "familyShareable" : false,
+      "internalID" : "CHANSO_FULL",
+      "localizations" : [
+        {
+          "description" : "Chặn không giới hạn, trả một lần",
+          "displayName" : "chanso bản đầy đủ",
+          "locale" : "vi"
+        },
+        {
+          "description" : "Unlimited blocking, one-time purchase",
+          "displayName" : "chanso Full",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "buzz.livyatan.chanso.full",
+      "referenceName" : "chanso Full",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "0",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "vi_VN",
+    "_storefront" : "VNM",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

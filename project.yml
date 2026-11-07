@@ -1,0 +1,78 @@
+name: chanso
+options:
+  bundleIdPrefix: buzz.livyatan
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: vi
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+targets:
+  chanso:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+      - path: Sources/Shared
+      - path: Resources
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: chanso
+        CFBundleName: chanso
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleLocalizations: [vi, en]
+        CFBundleDevelopmentRegion: vi
+        NSPhotoLibraryUsageDescription: "chanso đọc số điện thoại từ ảnh chụp màn hình bạn chọn. Ảnh chỉ được xử lý trên máy."
+    entitlements:
+      path: Sources/App/chanso.entitlements
+      properties:
+        com.apple.security.application-groups: [group.buzz.livyatan.chanso]
+    dependencies:
+      - target: chansoCallDirectory
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: buzz.livyatan.chanso
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTS_MACCATALYST: false
+  chansoCallDirectory:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/CallDirectory
+      - path: Sources/Shared
+    info:
+      path: Sources/CallDirectory/Info.plist
+      properties:
+        CFBundleDisplayName: chanso
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CallDirectoryHandler
+    entitlements:
+      path: Sources/CallDirectory/chansoCallDirectory.entitlements
+      properties:
+        com.apple.security.application-groups: [group.buzz.livyatan.chanso]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: buzz.livyatan.chanso.calldirectory
+schemes:
+  chanso:
+    build:
+      targets:
+        chanso: all
+    run:
+      config: Debug
+      storeKitConfiguration: Resources/chanso.storekit

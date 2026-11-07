@@ -1,0 +1,92 @@
+import Foundation
+import StoreKit
+import Combine
+
+/// Mua một lần (non-consumable) qua StoreKit 2.
+@MainActor
+final class StoreService: ObservableObject {
+    static let productID = "buzz.livyatan.chanso.full"
+    private static let purchasedKey = "chanso.purchased"
+
+    @Published private(set) var product: Product?
+    @Published private(set) var isPurchased: Bool = UserDefaults.standard.bool(forKey: StoreService.purchasedKey)
+    @Published private(set) var isBusy = false
+    @Published var lastError: String?
+
+    private var updates: Task<Void, Never>?
+
+    init() {
+        updates = Task { [weak self] in
+            for await result in Transaction.updates {
+                if case .verified(let t) = result {
+                    await t.finish()
+                    await self?.refreshEntitlements()
+                }
+            }
+        }
+    }
+
+    deinit { updates?.cancel() }
+
+    func load() async {
+        do {
+            product = try await Product.products(for: [Self.productID]).first
+        } catch {
+            lastError = error.localizedDescription
+        }
+        await refreshEntitlements()
+    }
+
+    func refreshEntitlements() async {
+        var owned = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil {
+                owned = true
+            }
+        }
+        if owned != isPurchased {
+            isPurchased = owned
+            UserDefaults.standard.set(owned, forKey: Self.purchasedKey)
+        }
+    }
+
+    /// Giá hiển thị theo cửa hàng của người dùng; chưa tải được thì hiện giá Việt Nam.
+    var displayPrice: String { product?.displayPrice ?? "50.000₫" }
+
+    func purchase() async {
+        guard let product else {
+            await load()
+            if self.product == nil { lastError = String(localized: "Chưa kết nối được App Store. Hãy thử lại sau."); return }
+            await purchase(); return
+        }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                if case .verified(let t) = verification {
+                    await t.finish()
+                    isPurchased = true
+                    UserDefaults.standard.set(true, forKey: Self.purchasedKey)
+                }
+            case .userCancelled, .pending: break
+            @unknown default: break
+            }
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func restore() async {
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await AppStore.sync()
+            await refreshEntitlements()
+            if !isPurchased { lastError = String(localized: "Không thấy giao dịch mua nào trên tài khoản Apple này.") }
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+}

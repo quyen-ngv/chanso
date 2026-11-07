@@ -1,0 +1,158 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject private var store: BlockStore
+    @EnvironmentObject private var callDirectory: CallDirectoryService
+    @EnvironmentObject private var trial: TrialManager
+    @EnvironmentObject private var storeKit: StoreService
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        TabScreen {
+            ScreenTitle(text: String(localized: "Cài đặt"))
+
+            if callDirectory.status == .enabled {
+                HStack(spacing: 14) {
+                    StatusIcon(systemName: "checkmark.shield.fill", color: .csGreen, tint: .csGreenTint)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Đã bật chặn cuộc gọi").font(CSFont.subheading).foregroundStyle(Color.csGreen)
+                        Text("chanso đang hoạt động trong iPhone.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                    }
+                }
+                .csCard()
+            } else {
+                enableCard
+            }
+
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Chữ to hơn nữa").font(CSFont.body)
+                    Spacer()
+                    Toggle("", isOn: $settings.bigText).labelsHidden().tint(.csGreen)
+                }
+                .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                Divider().overlay(Color.csLine)
+
+                if storeKit.isPurchased {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Bản đầy đủ").font(CSFont.bodySemibold)
+                            Text("Đã mua, cảm ơn bạn.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                        }
+                        Spacer()
+                        Image(systemName: "checkmark").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.csGreen)
+                    }
+                    .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                } else {
+                    Button { router.showPaywall = true } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Mua bản đầy đủ").font(CSFont.bodySemibold).foregroundStyle(Color.csText)
+                                Text(trial.isActive
+                                     ? "Còn \(trial.daysLeft) ngày dùng thử · trả một lần \(storeKit.displayPrice)"
+                                     : "Hết dùng thử · trả một lần \(storeKit.displayPrice)")
+                                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                            }
+                            Spacer()
+                            ChevronIcon()
+                        }
+                        .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                Divider().overlay(Color.csLine)
+
+                Button { router.push(.countryPicker) } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Quốc gia").font(CSFont.bodySemibold).foregroundStyle(Color.csText)
+                            Text("Dãy số và cộng đồng theo nước này").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                        }
+                        Spacer()
+                        Text(store.country.localizedName).font(CSFont.body).foregroundStyle(Color.csTextSecondary).lineLimit(1)
+                        ChevronIcon()
+                    }
+                    .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .csCard(padding: 0)
+
+            Text("chanso \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · Mọi dữ liệu ở trên máy bạn.")
+                .font(CSFont.small).foregroundStyle(Color.csTextSecondary).frame(maxWidth: .infinity)
+        }
+        .task { await callDirectory.refreshStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            Task { await callDirectory.refreshStatus() }
+        }
+    }
+
+    private var enableCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                StatusIcon(systemName: "exclamationmark.circle.fill", color: .csRed, tint: .csRedTint)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Chưa bật chặn cuộc gọi").font(CSFont.subheading).foregroundStyle(Color.csRed)
+                    Text("iPhone cần bạn bật chanso một lần.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                step(1, "Bấm nút **Mở Cài đặt** bên dưới")
+                step(2, "Chọn **Điện thoại**")
+                step(3, "Chọn **Chặn cuộc gọi & Nhận dạng**")
+                step(4, "Gạt công tắc **chanso** sang màu xanh")
+            }
+            Button("Mở Cài đặt") { callDirectory.openSettings() }.buttonStyle(LargeButtonStyle(tone: .red))
+        }
+        .csCard(padding: 18, border: .csRed)
+    }
+
+    private func step(_ n: Int, _ text: LocalizedStringKey) -> some View {
+        HStack(spacing: 12) {
+            StepBadge(number: n, compact: true)
+            Text(text).font(CSFont.body)
+        }
+    }
+}
+
+struct CountryPickerView: View {
+    @EnvironmentObject private var store: BlockStore
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        ScreenScaffold {
+            BackLink(title: String(localized: "Cài đặt")) { router.pop() }
+            ScreenTitle(text: String(localized: "Quốc gia"))
+            Text("Chọn nước bạn đang dùng số điện thoại. Dãy số, cách tách số và danh sách cộng đồng sẽ theo nước này.")
+                .font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+            VStack(spacing: 0) {
+                ForEach(Country.all) { c in
+                    Button {
+                        store.setCountry(c)
+                        router.pop()
+                    } label: {
+                        HStack {
+                            Text(c.localizedName).font(CSFont.body).foregroundStyle(Color.csText)
+                            Spacer()
+                            Text("+\(c.dialCode)").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                            if c.code == store.country.code {
+                                Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Color.csBlue)
+                            }
+                        }
+                        .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if c.id != Country.all.last?.id { Divider().overlay(Color.csLine) }
+                }
+            }
+            .csCard(padding: 0)
+        } footer: {
+            EmptyView()
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}

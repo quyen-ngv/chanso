@@ -1,0 +1,1916 @@
+{
+  "sourceLanguage": "vi",
+  "strings": {
+    " và %lld mục khác": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " and %lld more"
+          }
+        }
+      }
+    },
+    "%@ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ numbers"
+          }
+        }
+      }
+    },
+    "%@ số bắt đầu bằng %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ numbers starting with %@"
+          }
+        }
+      }
+    },
+    "%@ đã vào danh sách chặn của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ are now in your iPhone's block list."
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld dãy số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns"
+          }
+        }
+      }
+    },
+    "%lld dãy số và %lld số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns and %lld numbers"
+          }
+        }
+      }
+    },
+    "%lld dãy số · %@ số · %@ người dùng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns · %@ numbers · %@ users"
+          }
+        }
+      }
+    },
+    "%lld dãy số · có bản mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns · update available"
+          }
+        }
+      }
+    },
+    "%lld dãy số · cập nhật %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns · updated %@"
+          }
+        }
+      }
+    },
+    "%lld nhóm gọi lặp lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld repeat callers"
+          }
+        }
+      }
+    },
+    "%lld nhóm số làm phiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld groups of nuisance numbers"
+          }
+        }
+      }
+    },
+    "%lld phần trăm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld percent"
+          }
+        }
+      }
+    },
+    "%lld số khác nhau cùng đầu %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld different numbers starting with %@"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "(không bắt buộc)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(optional)"
+          }
+        }
+      }
+    },
+    "+%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@"
+          }
+        }
+      }
+    },
+    "Bạn chưa gõ số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You haven't typed a number."
+          }
+        }
+      }
+    },
+    "Bạn có thể là người đầu tiên chia sẻ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You could be the first to share one."
+          }
+        }
+      }
+    },
+    "Bạn vẫn có thể chặn tay từng số ở Trang chính → Chặn một số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can still block numbers by hand from Home → Block a number."
+          }
+        }
+      }
+    },
+    "Bản đầy đủ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full version"
+          }
+        }
+      }
+    },
+    "Bấm Chặn số mới bên dưới, hoặc về Trang chính để tìm số làm phiền từ ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Block a new number below, or go Home to find nuisance numbers from a screenshot."
+          }
+        }
+      }
+    },
+    "Bấm nút **Mở Cài đặt** bên dưới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Open Settings** below"
+          }
+        }
+      }
+    },
+    "Bật chanso trong Cài đặt của iPhone một lần duy nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on chanso in iPhone Settings, just once."
+          }
+        }
+      }
+    },
+    "Bật trong Cài đặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on in Settings"
+          }
+        }
+      }
+    },
+    "Bắt đầu chặn cuộc gọi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start blocking calls"
+          }
+        }
+      }
+    },
+    "Bỏ chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unblock"
+          }
+        }
+      }
+    },
+    "Bỏ chặn %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unblock %@?"
+          }
+        }
+      }
+    },
+    "Bỏ qua": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "Chia sẻ danh sách": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share list"
+          }
+        }
+      }
+    },
+    "Chia sẻ danh sách của tôi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share my list"
+          }
+        }
+      }
+    },
+    "Chưa bật chặn cuộc gọi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call blocking is off"
+          }
+        }
+      }
+    },
+    "Chưa chặn số nào": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing blocked yet"
+          }
+        }
+      }
+    },
+    "Chưa có danh sách cho %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lists for %@ yet"
+          }
+        }
+      }
+    },
+    "Chưa kết nối được App Store. Hãy thử lại sau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't reach the App Store. Please try again later."
+          }
+        }
+      }
+    },
+    "Chưa tải được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load"
+          }
+        }
+      }
+    },
+    "Chưa đưa được vào iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not added to iPhone yet"
+          }
+        }
+      }
+    },
+    "Chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block"
+          }
+        }
+      }
+    },
+    "Chặn bao nhiêu dãy số và số cũng được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block as many patterns and numbers as you like"
+          }
+        }
+      }
+    },
+    "Chặn cuộc gọi làm phiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block nuisance calls"
+          }
+        }
+      }
+    },
+    "Chặn cả %lld nhóm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block all %lld groups"
+          }
+        }
+      }
+    },
+    "Chặn dãy số này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block this pattern"
+          }
+        }
+      }
+    },
+    "Chặn không giới hạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited blocking"
+          }
+        }
+      }
+    },
+    "Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocks every number starting with 0241 234, 1,000 numbers in total."
+          }
+        }
+      }
+    },
+    "Chặn một số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block a number"
+          }
+        }
+      }
+    },
+    "Chặn nhóm này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block this group"
+          }
+        }
+      }
+    },
+    "Chặn số mới": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block a new number"
+          }
+        }
+      }
+    },
+    "Chặn số này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block this number"
+          }
+        }
+      }
+    },
+    "Chặn đúng một số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocks exactly one number."
+          }
+        }
+      }
+    },
+    "Chỉ gõ chữ số và x.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type digits and x only."
+          }
+        }
+      }
+    },
+    "Chỉ gửi các số bạn đang chặn. Không gửi tên, số điện thoại hay danh bạ của bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the numbers you block are sent. Never your name, phone number or contacts."
+          }
+        }
+      }
+    },
+    "Chọn **Chặn cuộc gọi & Nhận dạng**": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Call Blocking & Identification**"
+          }
+        }
+      }
+    },
+    "Chọn **Điện thoại**": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Phone**"
+          }
+        }
+      }
+    },
+    "Chọn nước bạn đang dùng số điện thoại. Dãy số, cách tách số và danh sách cộng đồng sẽ theo nước này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the country of your phone number. Patterns, number formatting and community lists follow it."
+          }
+        }
+      }
+    },
+    "Chọn ảnh đã chụp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose screenshots"
+          }
+        }
+      }
+    },
+    "Chụp màn hình danh sách cuộc gọi, app tự tìm số gọi lặp lại cho bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot your call list and the app finds repeat callers for you."
+          }
+        }
+      }
+    },
+    "Chụp màn hình: bấm cùng lúc **nút nguồn** và **nút tăng âm lượng**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a screenshot: press the **side button** and **volume up** together."
+          }
+        }
+      }
+    },
+    "Chụp nhiều ảnh cũng được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several screenshots are fine"
+          }
+        }
+      }
+    },
+    "Chữ to hơn nữa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even larger text"
+          }
+        }
+      }
+    },
+    "Cuộc gọi từ %@ sẽ không đổ chuông.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls from %@ won't ring."
+          }
+        }
+      }
+    },
+    "Cài đặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These numbers can call you again once you push the change to iPhone."
+          }
+        }
+      }
+    },
+    "Các số đã chặn vẫn được giữ nguyên.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything you blocked stays blocked."
+          }
+        }
+      }
+    },
+    "Còn %lld ngày dùng thử · Mua %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld trial days left · Buy %@"
+          }
+        }
+      }
+    },
+    "Còn %lld ngày dùng thử · trả một lần %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld trial days left · one-time %@"
+          }
+        }
+      }
+    },
+    "Có người xem trước khi đăng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reviewed before it goes public"
+          }
+        }
+      }
+    },
+    "Có thay đổi chưa đưa vào iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes not yet on iPhone"
+          }
+        }
+      }
+    },
+    "Cùng một số gọi %lld lần": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same number called %lld times"
+          }
+        }
+      }
+    },
+    "Cảm ơn bạn. Danh sách sẽ hiện cho mọi người sau khi được duyệt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you. Your list will appear for everyone once approved."
+          }
+        }
+      }
+    },
+    "Cập nhật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        }
+      }
+    },
+    "Cộng đồng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Community"
+          }
+        }
+      }
+    },
+    "Danh sách": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists"
+          }
+        }
+      }
+    },
+    "Danh sách %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List %@"
+          }
+        }
+      }
+    },
+    "Danh sách chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block list"
+          }
+        }
+      }
+    },
+    "Danh sách chặn mới nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest block list"
+          }
+        }
+      }
+    },
+    "Danh sách cộng đồng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Community lists"
+          }
+        }
+      }
+    },
+    "Danh sách cộng đồng · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Community lists · %lld"
+          }
+        }
+      }
+    },
+    "Danh sách dài thì cuộn xuống chụp tiếp. App gộp các ảnh lại và chỉ gợi ý số gọi từ 2 lần trở lên.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long list? Scroll and take more. The app merges them and only suggests numbers that called 2 or more times."
+          }
+        }
+      }
+    },
+    "Danh sách quá dài, iPhone không nạp hết. Hãy bỏ bớt dãy số có nhiều x.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list is too long for iPhone. Remove patterns with many x's."
+          }
+        }
+      }
+    },
+    "Danh sách sẽ có %@ số, vượt mức iPhone nạp được. Hãy gõ thêm số đầu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list would hold %@ numbers, more than iPhone can load. Type more leading digits."
+          }
+        }
+      }
+    },
+    "Danh sách đã lưu trong app, chỉ chưa vào iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list is saved in the app, just not on iPhone yet."
+          }
+        }
+      }
+    },
+    "Dãy số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pattern"
+          }
+        }
+      }
+    },
+    "Dãy số và cộng đồng theo nước này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patterns and community follow this country"
+          }
+        }
+      }
+    },
+    "Dãy số · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patterns · %lld"
+          }
+        }
+      }
+    },
+    "Dùng thử 3 ngày miễn phí": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try free for 3 days"
+          }
+        }
+      }
+    },
+    "Dùng trên mọi iPhone cùng tài khoản Apple": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works on every iPhone with your Apple Account"
+          }
+        }
+      }
+    },
+    "Giữ nguyên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        }
+      }
+    },
+    "Gõ số đầu, số bất kỳ thì gõ **x**": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the leading digits, **x** for any digit"
+          }
+        }
+      }
+    },
+    "Gõ tiếp cho đủ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep typing"
+          }
+        }
+      }
+    },
+    "Gõ đủ số điện thoại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the full phone number"
+          }
+        }
+      }
+    },
+    "Gạt công tắc **chanso** sang màu xanh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch **chanso** on (green)"
+          }
+        }
+      }
+    },
+    "Gạt công tắc **chanso** sang màu xanh, rồi quay lại đây bấm Thử lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch **chanso** on (green), then come back and tap Try again"
+          }
+        }
+      }
+    },
+    "Gọi %lld lần": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Called %lld times"
+          }
+        }
+      }
+    },
+    "Gỡ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Gỡ danh sách %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove list %@?"
+          }
+        }
+      }
+    },
+    "Gửi lên để duyệt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit for review"
+          }
+        }
+      }
+    },
+    "Hết 3 ngày dùng thử": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your 3-day trial is over"
+          }
+        }
+      }
+    },
+    "Hết dùng thử · trả một lần %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial over · one-time %@"
+          }
+        }
+      }
+    },
+    "Không có mạng. Hãy kiểm tra Wi-Fi hoặc 4G rồi thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection. Check Wi-Fi or mobile data and try again."
+          }
+        }
+      }
+    },
+    "Không mở được ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open the image."
+          }
+        }
+      }
+    },
+    "Không nạp được danh sách.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load the list."
+          }
+        }
+      }
+    },
+    "Không quảng cáo, không gửi dữ liệu đi đâu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads, no data leaves your phone"
+          }
+        }
+      }
+    },
+    "Không thấy giao dịch mua nào trên tài khoản Apple này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No purchase found on this Apple Account."
+          }
+        }
+      }
+    },
+    "Không thấy số lặp lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repeat callers found"
+          }
+        }
+      }
+    },
+    "Không thấy số điện thoại nào trong ảnh. Hãy chụp lại rõ hơn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No phone numbers found in the image. Try a clearer screenshot."
+          }
+        }
+      }
+    },
+    "Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chanso's call blocking component wasn't found. Please reinstall the app."
+          }
+        }
+      }
+    },
+    "Mua bản đầy đủ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy full version"
+          }
+        }
+      }
+    },
+    "Mua · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy · %@"
+          }
+        }
+      }
+    },
+    "Máy chủ trả lời lỗi (%lld). Hãy thử lại sau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server returned an error (%lld). Please try again later."
+          }
+        }
+      }
+    },
+    "Mất khoảng 1 phút với danh sách lớn. Giữ app mở cho đến khi xong.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large lists take about a minute. Keep the app open until it finishes."
+          }
+        }
+      }
+    },
+    "Một số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One number"
+          }
+        }
+      }
+    },
+    "Mới chặn gần đây": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently blocked"
+          }
+        }
+      }
+    },
+    "Mở Cài đặt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Mở ứng dụng **Điện thoại**, bấm **Gần đây**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the **Phone** app and tap **Recents**."
+          }
+        }
+      }
+    },
+    "Người dùng khác chia sẻ, đã được duyệt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared by other users, reviewed."
+          }
+        }
+      }
+    },
+    "Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most 6 x's. Type more leading digits."
+          }
+        }
+      }
+    },
+    "Nhiều x quá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many x's"
+          }
+        }
+      }
+    },
+    "Nhập số hoặc dãy số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a number or pattern"
+          }
+        }
+      }
+    },
+    "Nhập số hoặc dãy số bạn muốn chặn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the number or pattern you want to block."
+          }
+        }
+      }
+    },
+    "Quay lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Quay lại %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to %@"
+          }
+        }
+      }
+    },
+    "Quản trị viên duyệt trong khoảng 1 ngày rồi mới hiện cho mọi người.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A moderator reviews it within about a day before it goes public."
+          }
+        }
+      }
+    },
+    "Quốc gia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country"
+          }
+        }
+      }
+    },
+    "Sẽ chặn mọi số bắt đầu bằng %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will block every number starting with %@"
+          }
+        }
+      }
+    },
+    "Sẽ chặn đúng số này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will block exactly this number"
+          }
+        }
+      }
+    },
+    "Sẽ gửi lên để người khác dùng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be shared for others to use"
+          }
+        }
+      }
+    },
+    "Số %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number %@"
+          }
+        }
+      }
+    },
+    "Số bất kỳ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any digit"
+          }
+        }
+      }
+    },
+    "Số cụ thể · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numbers · %lld"
+          }
+        }
+      }
+    },
+    "Số làm phiền · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuisance numbers · %@"
+          }
+        }
+      }
+    },
+    "Số này đã có trong danh sách chặn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This number is already in your block list."
+          }
+        }
+      }
+    },
+    "Số phải dài từ %lld đến %lld chữ số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number must be %lld to %lld digits long."
+          }
+        }
+      }
+    },
+    "Số thường dài %lld đến %lld chữ số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numbers are usually %lld to %lld digits long."
+          }
+        }
+      }
+    },
+    "Số đang gõ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number being typed"
+          }
+        }
+      }
+    },
+    "Thử lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Tiến độ nạp số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading progress"
+          }
+        }
+      }
+    },
+    "Trang chính": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
+    "Trả một lần, dùng mãi.\nKhông thu phí hằng tháng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay once, keep forever.\nNo monthly fees."
+          }
+        }
+      }
+    },
+    "Tên danh sách ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List name "
+          }
+        }
+      }
+    },
+    "Tìm số làm phiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find nuisance numbers"
+          }
+        }
+      }
+    },
+    "Tìm số làm phiền từ ảnh không giới hạn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited screenshot scanning"
+          }
+        }
+      }
+    },
+    "Tải về dùng ngay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and use right away"
+          }
+        }
+      }
+    },
+    "Tải về và dùng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and use"
+          }
+        }
+      }
+    },
+    "Tổng cộng %@ số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ numbers in total."
+          }
+        }
+      }
+    },
+    "Tổng số đang chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total blocked"
+          }
+        }
+      }
+    },
+    "Từ giờ các số này gọi đến sẽ không đổ chuông.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From now on these numbers won't ring."
+          }
+        }
+      }
+    },
+    "Từ ảnh chụp màn hình cuộc gọi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From a screenshot of your calls"
+          }
+        }
+      }
+    },
+    "Việc nạp bị gián đoạn. Hãy thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading was interrupted. Please try again."
+          }
+        }
+      }
+    },
+    "Vào **Cài đặt** → **Điện thoại**": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to **Settings** → **Phone**"
+          }
+        }
+      }
+    },
+    "Ví dụ: 0241 234 xxx": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: 0241 234 xxx"
+          }
+        }
+      }
+    },
+    "Ví dụ: 0938 123 456": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: 0938 123 456"
+          }
+        }
+      }
+    },
+    "Về trang chính": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to Home"
+          }
+        }
+      }
+    },
+    "Xem danh sách chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View block list"
+          }
+        }
+      }
+    },
+    "Xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Xoá một số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete one digit"
+          }
+        }
+      }
+    },
+    "chanso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chanso"
+          }
+        }
+      }
+    },
+    "chanso %@ · Mọi dữ liệu ở trên máy bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chanso %@ · All data stays on your phone."
+          }
+        }
+      }
+    },
+    "chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chanso isn't turned on in Settings → Phone → Call Blocking & Identification."
+          }
+        }
+      }
+    },
+    "chanso đang hoạt động trong iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chanso is active on your iPhone."
+          }
+        }
+      }
+    },
+    "iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone couldn't run chanso's call blocking component. Turn chanso on in Settings and try again. (This does not work in the Simulator.)"
+          }
+        }
+      }
+    },
+    "iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone hasn't finished loading. Check that chanso is on in Settings and try again."
+          }
+        }
+      }
+    },
+    "iPhone cần bạn bật chanso một lần.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone needs you to turn chanso on once."
+          }
+        }
+      }
+    },
+    "iPhone không cho app xem cuộc gọi. Bạn chụp màn hình, app đọc số từ ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone doesn't let apps see your calls. Take a screenshot and the app reads the numbers."
+          }
+        }
+      }
+    },
+    "x": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x"
+          }
+        }
+      }
+    },
+    "Đang bảo vệ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protecting you"
+          }
+        }
+      }
+    },
+    "Đang chuẩn bị danh sách…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the list…"
+          }
+        }
+      }
+    },
+    "Đang dùng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In use"
+          }
+        }
+      }
+    },
+    "Đang gửi…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending…"
+          }
+        }
+      }
+    },
+    "Đang tải danh sách…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading lists…"
+          }
+        }
+      }
+    },
+    "Đang tải…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        }
+      }
+    },
+    "Đang đưa số vào iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding numbers to iPhone"
+          }
+        }
+      }
+    },
+    "Đang đưa vào danh sách chặn của iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding to iPhone's block list"
+          }
+        }
+      }
+    },
+    "Đang đọc số từ ảnh…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading numbers from the image…"
+          }
+        }
+      }
+    },
+    "Đã bật chặn cuộc gọi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call blocking is on"
+          }
+        }
+      }
+    },
+    "Đã chặn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocked"
+          }
+        }
+      }
+    },
+    "Đã chặn %lld dãy số và %lld số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocking %lld patterns and %lld numbers"
+          }
+        }
+      }
+    },
+    "Đã chặn xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All blocked"
+          }
+        }
+      }
+    },
+    "Đã gửi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        }
+      }
+    },
+    "Đã lưu vào app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved in the app"
+          }
+        }
+      }
+    },
+    "Đã mua rồi? Khôi phục": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already bought? Restore"
+          }
+        }
+      }
+    },
+    "Đã mua, cảm ơn bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchased, thank you."
+          }
+        }
+      }
+    },
+    "Đã nạp %@ trong %@ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded %@ of %@ numbers"
+          }
+        }
+      }
+    },
+    "Đóng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Đưa vào iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push to iPhone"
+          }
+        }
+      }
+    },
+    "Đưa vào iPhone ngay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push to iPhone now"
+          }
+        }
+      }
+    },
+    "Để sau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
+    "Đọc được %lld số, nhưng chưa số nào gọi từ 2 lần hay cùng đầu số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found %lld numbers, but none called twice or share a prefix."
+          }
+        }
+      }
+    },
+    "Đổi quốc gia, hiện là %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change country, currently %@"
+          }
+        }
+      }
+    },
+    "Đủ mọi tính năng trong 3 ngày. Sau đó mua một lần %@, không thu phí hằng tháng.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every feature for 3 days. Then a one-time %@, no monthly fees."
+          }
+        }
+      }
+    },
+    "Ảnh chỉ được xử lý trên máy của bạn, không gửi đi đâu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images are processed on your phone only and never uploaded."
+          }
+        }
+      }
+    },
+    "Ở trên cùng bấm **Cuộc gọi nhỡ**. Muốn chặn cả số đã nghe mà làm phiền thì bấm **Tất cả**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At the top tap **Missed**. To also block nuisance calls you answered, tap **All**."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

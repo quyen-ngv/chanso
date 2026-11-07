@@ -1,0 +1,119 @@
+import SwiftUI
+
+struct RootView: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var trial: TrialManager
+    @EnvironmentObject private var storeKit: StoreService
+    @EnvironmentObject private var router: Router
+
+    private var isLocked: Bool { !storeKit.isPurchased && !trial.isActive }
+
+    var body: some View {
+        Group {
+            if settings.hasOnboarded {
+                MainTabView()
+            } else {
+                WelcomeView()
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { settings.hasOnboarded && (isLocked || router.showPaywall) },
+            set: { if !$0 { router.showPaywall = false } }
+        )) {
+            PaywallView(canClose: !isLocked)
+        }
+    }
+}
+
+struct MainTabView: View {
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        ZStack {
+            NavigationStack(path: $router.homePath) {
+                HomeView().navigationDestination(for: Route.self) { RouteView(route: $0) }
+            }
+            .opacity(router.tab == .home ? 1 : 0)
+            .allowsHitTesting(router.tab == .home)
+
+            NavigationStack(path: $router.listPath) {
+                BlockListView().navigationDestination(for: Route.self) { RouteView(route: $0) }
+            }
+            .opacity(router.tab == .list ? 1 : 0)
+            .allowsHitTesting(router.tab == .list)
+
+            NavigationStack(path: $router.settingsPath) {
+                SettingsView().navigationDestination(for: Route.self) { RouteView(route: $0) }
+            }
+            .opacity(router.tab == .settings ? 1 : 0)
+            .allowsHitTesting(router.tab == .settings)
+        }
+    }
+}
+
+struct RouteView: View {
+    var route: Route
+
+    var body: some View {
+        switch route {
+        case .addBlock: AddBlockView()
+        case .scanGuide: ScanGuideView()
+        case .suggestions(let numbers): SuggestionsView(numbers: numbers)
+        case .reload(let job): ReloadView(job: job)
+        case .community: CommunityView()
+        case .share: ShareView()
+        case .countryPicker: CountryPickerView()
+        }
+    }
+}
+
+/// Thanh tab: đúng 3 tab, biểu tượng 30, chữ 15/600.
+struct CSTabBar: View {
+    @EnvironmentObject private var router: Router
+
+    var body: some View {
+        HStack(spacing: 0) {
+            tab(.home, icon: "house.fill", title: "Trang chính")
+            tab(.list, icon: "list.bullet", title: "Danh sách")
+            tab(.settings, icon: "gearshape.fill", title: "Cài đặt")
+        }
+        .padding(.top, 10)
+        .frame(maxWidth: .infinity)
+        .background(Color.csCard)
+        .overlay(alignment: .top) { Rectangle().fill(Color.csLine).frame(height: 1) }
+    }
+
+    private func tab(_ t: Tab, icon: String, title: LocalizedStringKey) -> some View {
+        Button {
+            if router.tab == t { router.popToRoot() } else { router.go(to: t) }
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: icon).font(.system(size: 28, weight: .medium)).frame(height: 30)
+                Text(title).font(CSFont.small).lineLimit(1)
+            }
+            .foregroundStyle(router.tab == t ? Color.csBlue : Color.csTextSecondary)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(router.tab == t ? .isSelected : [])
+    }
+}
+
+/// Khung cho 3 màn gốc có thanh tab.
+struct TabScreen<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: CSSpacing.cardGap) { content() }
+                .padding(.horizontal, CSSpacing.screenPadding)
+                .padding(.top, CSSpacing.topToTitle)
+                .padding(.bottom, CSSpacing.cardGap)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(Color.csBackground)
+        .safeAreaInset(edge: .bottom, spacing: 0) { CSTabBar() }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
