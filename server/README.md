@@ -84,51 +84,87 @@ Kiểm thử:
 npm test
 ```
 
-## Triển khai lên `chanso.livyatan.buzz`
+## Triển khai lên `chanso.livyatan.buzz` (VM tcbs-agent, đang dùng)
 
-Cần một máy chủ Linux có Docker (Docker Compose v2), mở cổng 80 và 443.
+Chạy chung VM `tcbs-agent` (GCP, zone `us-central1-a`, Debian 12, e2-micro 1 GB RAM) theo cùng cách tcbs-agent: dịch vụ systemd, ra Internet qua Cloudflare Tunnel sẵn có. HTTPS do Cloudflare lo, không cần Caddy hay mở cổng trên VM.
 
-1. Trỏ DNS: tạo bản ghi `A` (và `AAAA` nếu có IPv6) cho `chanso.livyatan.buzz` về IP máy chủ. Nếu dùng Cloudflare, để chế độ "DNS only" (mây xám) lúc đầu để Caddy xin được chứng chỉ.
-2. Chép thư mục `server/` lên máy chủ (ví dụ `git clone` dự án rồi `cd chanso/server`).
-3. Tạo tệp `.env`:
+| Mục | Giá trị |
+|---|---|
+| Thư mục | `~/chanso-server` (Node riêng ở `~/chanso-server/node`, không cài gói hệ thống) |
+| Cổng | `127.0.0.1:8001` (tcbs-agent dùng `8000`) |
+| Dịch vụ | `chanso-server` ([deploy/chanso-server.service](deploy/chanso-server.service)), `MemoryMax=200M` |
+| Bí mật | `~/chanso-server/.env` trên VM (quyền 600, không có trong git): `ADMIN_PIN`, `SESSION_SECRET`, `PORT`, `HOST`, `DATABASE_PATH` |
+| Dữ liệu | `~/chanso-server/data/chanso.db` |
 
-   ```bash
-   cp .env.example .env
-   ```
+### 1. Triển khai (lần đầu và mỗi lần cập nhật)
 
-   Điền `ADMIN_PIN` (8 chữ số ngẫu nhiên, xem lệnh tạo trong `.env.example`) và `SESSION_SECRET` (`openssl rand -hex 32`).
-4. Chạy:
+Từ máy local, đã `gcloud auth login`:
 
-   ```bash
-   docker compose up -d --build
-   ```
+```bash
+./server/deploy/deploy-vm.sh
+```
 
-   Caddy tự xin và gia hạn chứng chỉ Let's Encrypt, chuyển `http` sang `https`.
-5. Kiểm tra:
+Script đóng gói `src/`, chép lên qua IAP, cài Node v24 (kiểm sha256) nếu chưa có, `npm ci`, thử import. Lần đầu nó tạo `.env` với `ADMIN_PIN` ngẫu nhiên (không in ra), rồi cài và khởi động lại dịch vụ, gọi thử API ở `127.0.0.1:8001`. Script không đụng `.env` hay `data/` đã có, và không đụng tcbs-agent.
 
-   ```bash
-   curl -s 'https://chanso.livyatan.buzz/api/v1/lists?country=VN'
-   ```
+Xem PIN (chỉ người quản trị):
 
-   Rồi đăng nhập <https://chanso.livyatan.buzz/admin>.
+```bash
+gcloud compute ssh tcbs-agent --zone us-central1-a --tunnel-through-iap --command 'grep ^ADMIN_PIN= ~/chanso-server/.env'
+```
 
-Cập nhật mã: `git pull` rồi `docker compose up -d --build`. Xem log: `docker compose logs -f app`.
+Đổi PIN: sửa dòng `ADMIN_PIN=` trong `~/chanso-server/.env` trên VM (8 chữ số) rồi `sudo systemctl restart chanso-server`.
+
+### 2. Đưa tên miền vào Cloudflare Tunnel (một lần)
+
+Tunnel của tcbs-agent được quản lý từ xa (chạy `cloudflared tunnel run` bằng token, không có tệp cấu hình trên VM), hiện phục vụ `livyatan.buzz` và `bot.livyatan.buzz` → `http://localhost:8000`. Thêm một host cho chanso:
+
+1. Cloudflare dashboard → Zero Trust → Networks → Tunnels → chọn tunnel đang trỏ `bot.livyatan.buzz` → Public Hostname → Add a public hostname.
+2. Subdomain `chanso`, Domain `livyatan.buzz`, Service type `HTTP`, URL `localhost:8001`. Lưu.
+
+Cloudflare tự tạo bản ghi DNS `CNAME chanso → <tunnel-id>.cfargotunnel.com` (đã proxy) và cấp HTTPS. Không cần bản ghi `A`, không cần khởi động lại tcbs-agent (cloudflared tự nhận cấu hình mới).
+
+Lưu ý: cloudflared đang là tiến trình con của tcbs-agent (`run.py`), nên khi tcbs-agent dừng thì `chanso.livyatan.buzz` cũng không vào được (dịch vụ chanso vẫn chạy).
+
+### 3. Kiểm tra
+
+```bash
+curl -s 'https://chanso.livyatan.buzz/api/v1/lists?country=VN'
+```
+
+Rồi đăng nhập <https://chanso.livyatan.buzz/admin> bằng PIN.
+
+Log và trạng thái:
+
+```bash
+gcloud compute ssh tcbs-agent --zone us-central1-a --tunnel-through-iap --command 'systemctl is-active chanso-server && sudo journalctl -u chanso-server -n 30 --no-pager'
+```
 
 ### Sao lưu
 
-Dữ liệu nằm trong volume `chanso-data` (`/data/chanso.db`). Sao lưu an toàn khi máy chủ đang chạy:
-
 ```bash
-docker compose exec app node -e "new (require('node:sqlite').DatabaseSync)('/data/chanso.db').exec(\"VACUUM INTO '/data/backup.db'\")"
+gcloud compute ssh tcbs-agent --zone us-central1-a --tunnel-through-iap --command 'cd ~/chanso-server && node/bin/node -e "const s=require(\"node:sqlite\"); s.backup(new s.DatabaseSync(\"data/chanso.db\"), \"/tmp/chanso-backup.db\").then(()=>console.log(\"ok\"))"'
 ```
 
 ```bash
-docker compose cp app:/data/backup.db ./chanso-backup-$(date +%F).db
+gcloud compute scp --zone us-central1-a --tunnel-through-iap tcbs-agent:/tmp/chanso-backup.db ./chanso-backup-$(date +%F).db
 ```
 
-### Không dùng Docker
+## Triển khai khác: máy chủ riêng với Docker + Caddy
 
-Chạy `npm ci --omit=dev && node src/index.js` dưới systemd với các biến môi trường ở trên, rồi đặt Caddy (cài từ gói hệ điều hành) trước nó với Caddyfile đổi `app:3000` thành `127.0.0.1:3000`.
+Dùng khi chạy trên một máy chủ có Docker, mở cổng 80 và 443, không qua Cloudflare Tunnel. Khi đó trỏ bản ghi `A` của `chanso.livyatan.buzz` về IP máy chủ (Cloudflare để "DNS only" lúc đầu để Caddy xin được chứng chỉ).
+
+```bash
+cd server
+cp .env.example .env
+```
+
+Điền `ADMIN_PIN` và `SESSION_SECRET` (`openssl rand -hex 32`), rồi:
+
+```bash
+docker compose up -d --build
+```
+
+Caddy tự xin và gia hạn chứng chỉ Let's Encrypt. Cập nhật: `git pull` rồi `docker compose up -d --build`. Dữ liệu nằm trong volume `chanso-data` (`/data/chanso.db`).
 
 ## Cấu trúc
 
@@ -141,4 +177,5 @@ src/db.js        SQLite: bảng lists, submissions
 src/patterns.js  chuẩn hoá và kiểm tra dãy số
 src/seed.js      danh sách mẫu VN
 test/            node --test
+deploy/          script và systemd unit cho VM tcbs-agent
 ```

@@ -1,0 +1,25 @@
+# systemd unit cho máy chủ chanso trên VM tcbs-agent (cài bằng deploy-vm.sh).
+# Chạy ở 127.0.0.1:8001, ra Internet qua Cloudflare Tunnel sẵn có của tcbs-agent.
+[Unit]
+Description=chanso community server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=datden13_gmail_com
+WorkingDirectory=/home/datden13_gmail_com/chanso-server
+EnvironmentFile=/home/datden13_gmail_com/chanso-server/.env
+Environment=NODE_ENV=production
+ExecStart=/home/datden13_gmail_com/chanso-server/node/bin/node --max-old-space-size=96 src/index.js
+Restart=always
+RestartSec=5
+# VM e2-micro chỉ có 1 GB RAM, tcbs-agent dùng phần lớn: giới hạn để chanso không lấn.
+MemoryMax=200M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/datden13_gmail_com/chanso-server/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
