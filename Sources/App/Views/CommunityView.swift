@@ -78,11 +78,18 @@ struct CommunityView: View {
     private func installedCard(_ installed: InstalledCommunityList, remote: CommunityListSummary?) -> some View {
         let hasUpdate = (remote?.version ?? installed.version) > installed.version
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Text(installed.name).font(CSFont.subheading).lineLimit(1)
-                Spacer()
-                CSBadge(text: L("Đang dùng"), tone: .green)
+            Button {
+                router.push(.communityDetail(remote ?? CommunityListSummary(id: installed.id, name: installed.name, countryCode: installed.countryCode, patternCount: installed.patterns.count, numberCount: 0, userCount: 0, version: installed.version, updatedAt: installed.updatedAt)))
+            } label: {
+                HStack(spacing: 12) {
+                    Text(installed.name).font(CSFont.subheading).foregroundStyle(Color.csText).lineLimit(1)
+                    ChevronIcon()
+                    Spacer()
+                    CSBadge(text: L("Đang dùng"), tone: .green)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             Text(hasUpdate
                  ? "\(installed.patterns.count) dãy số · có bản mới"
                  : "\(installed.patterns.count) dãy số · cập nhật \(installed.updatedAt.formatted(date: .numeric, time: .omitted))")
@@ -108,9 +115,19 @@ struct CommunityView: View {
     private func availableCard(_ s: CommunityListSummary) -> some View {
         let tooBig = store.totalCount + s.numberCount > BlockPattern.maxTotalNumbers
         return VStack(alignment: .leading, spacing: 10) {
-            Text(s.name).font(CSFont.subheading).lineLimit(1)
-            Text("\(s.patternCount) dãy số · \(s.numberCount.formatted()) số · \(s.userCount.formatted()) người dùng")
-                .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(1)
+            Button { router.push(.communityDetail(s)) } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 12) {
+                        Text(s.name).font(CSFont.subheading).foregroundStyle(Color.csText).lineLimit(1)
+                        ChevronIcon()
+                        Spacer()
+                    }
+                    Text("\(s.patternCount) dãy số · \(s.numberCount.formatted()) số · \(s.userCount.formatted()) người dùng")
+                        .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(1)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             if tooBig {
                 Text("Quá lớn: cộng với số đang chặn sẽ vượt \(BlockPattern.maxTotalNumbers.formatted()) số iPhone nạp được.")
                     .font(CSFont.secondarySemibold).foregroundStyle(Color.csRed)

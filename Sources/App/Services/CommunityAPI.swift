@@ -56,8 +56,11 @@ final class CommunityAPI {
         return try await get(comps.url!)
     }
 
-    func list(id: String) async throws -> CommunityListDetail {
-        try await get(baseURL.appendingPathComponent("lists/\(id)"))
+    /// `preview: true` chỉ xem nội dung, máy chủ không tính là một lượt tải.
+    func list(id: String, preview: Bool = false) async throws -> CommunityListDetail {
+        var comps = URLComponents(url: baseURL.appendingPathComponent("lists/\(id)"), resolvingAgainstBaseURL: false)!
+        if preview { comps.queryItems = [URLQueryItem(name: "preview", value: "1")] }
+        return try await get(comps.url!)
     }
 
     func submit(_ submission: CommunitySubmission) async throws {

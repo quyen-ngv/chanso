@@ -30,6 +30,9 @@ struct RootView: View {
                 case "suggestions": router.push(.suggestions(Demo.ocrNumbers))
                 case "loading", "done": router.push(.reload(ReloadJob(summary: L("\(1_000.formatted()) số bắt đầu bằng 0241 234"))))
                 case "community": router.push(.community)
+                case "communityDetail":
+                    router.push(.community)
+                    if let s = Demo.communitySummaries.first { router.push(.communityDetail(s)) }
                 case "share": router.push(.community); router.push(.share)
                 case "list": router.go(to: .list)
                 case "settings": router.go(to: .settings)
@@ -83,6 +86,7 @@ struct RouteView: View {
         case .suggestions(let numbers): SuggestionsView(numbers: numbers)
         case .reload(let job): ReloadView(job: job)
         case .community: CommunityView()
+        case .communityDetail(let summary): CommunityDetailView(summary: summary)
         case .share: ShareView()
         case .countryPicker: CountryPickerView()
         }

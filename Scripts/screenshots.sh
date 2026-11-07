@@ -9,7 +9,7 @@ xcrun simctl boot $UDID 2>/dev/null || true
 xcrun simctl status_bar $UDID override --time "9:41" --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
 xcrun simctl uninstall $UDID buzz.livyatan.chanso 2>/dev/null || true
 xcrun simctl install $UDID $APP
-routes=(welcome home addBlock scan suggestions loading done list community settings paywall)
+routes=(welcome home addBlock scan suggestions loading done list community communityDetail settings paywall)
 for lang in vi en; do
   i=1
   for r in $routes; do

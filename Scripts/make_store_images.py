@@ -11,7 +11,7 @@ FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
 CAPTIONS = {
     "vi": {
-        "welcome": "Chặn cuộc gọi làm phiền\ndễ dùng cho cả người lớn tuổi",
+        "welcome": "Chặn cuộc gọi làm phiền,\nai cũng dùng được",
         "home": "Một màn hình,\nthấy ngay đang được bảo vệ",
         "addBlock": "Chặn cả dãy số\nchỉ với chữ x",
         "scan": "Chụp màn hình cuộc gọi,\napp tự tìm số làm phiền",
@@ -20,6 +20,7 @@ CAPTIONS = {
         "done": "Xong, các số đó\nkhông đổ chuông nữa",
         "list": "Danh sách rõ ràng,\nbỏ chặn một chạm",
         "community": "Dùng chung danh sách\ncủa cộng đồng",
+        "communityDetail": "Xem rõ từng dãy số\ntrước khi tải về",
         "settings": "Tiếng Việt, tiếng Anh,\nhơn 230 quốc gia",
         "paywall": "Dùng thử 3 ngày,\nmua một lần 50.000₫",
     },
@@ -33,6 +34,7 @@ CAPTIONS = {
         "done": "Done, those numbers\nnever ring again",
         "list": "A clear list,\nunblock with one tap",
         "community": "Share block lists\nwith the community",
+        "communityDetail": "See every pattern\nbefore you download",
         "settings": "Vietnamese, English,\n230+ countries",
         "paywall": "3-day free trial,\none-time purchase",
     },

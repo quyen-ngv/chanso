@@ -83,6 +83,16 @@
         }
       }
     },
+    "%lld dãy số · %@ người dùng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld patterns · %@ users"
+          }
+        }
+      }
+    },
     "%lld dãy số · %@ số · %@ người dùng": {
       "localizations": {
         "en": {
@@ -666,6 +676,16 @@
         }
       }
     },
+    "Các dãy số sẽ chặn · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patterns it blocks · %lld"
+          }
+        }
+      }
+    },
     "Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.": {},
     "Các số đã chặn vẫn được giữ nguyên.": {
       "localizations": {
@@ -753,6 +773,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Update"
+          }
+        }
+      }
+    },
+    "Cập nhật danh sách": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update list"
           }
         }
       }
@@ -1036,6 +1066,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove this list?"
+          }
+        }
+      }
+    },
+    "Gỡ khỏi máy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from this phone"
           }
         }
       }
@@ -1591,6 +1631,16 @@
         }
       }
     },
+    "Tổng cộng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
     "Tổng cộng %@ số.": {
       "localizations": {
         "en": {
@@ -1822,6 +1872,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading lists…"
+          }
+        }
+      }
+    },
+    "Đang tải nội dung…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading contents…"
           }
         }
       }

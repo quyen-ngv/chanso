@@ -67,6 +67,7 @@ enum Route: Hashable {
     case suggestions([OCRNumber])
     case reload(ReloadJob)
     case community
+    case communityDetail(CommunityListSummary)
     case share
     case countryPicker
 }

@@ -25,6 +25,12 @@ enum Demo {
         CommunityListSummary(id: "demo-1900", name: "Đầu số 1900, 024, 028", countryCode: "VN", patternCount: 6, numberCount: 410_000, userCount: 2_100, version: 5, updatedAt: Date().addingTimeInterval(-7 * 86_400)),
     ]
 
+    static let communityDetails: [String: [String]] = [
+        "demo-hn": ["0241xxxxxx", "0242xxxxxx", "02435xxxxx"],
+        "demo-bh": ["0283888xxx", "0243999xxx", "02873xxxxx", "0246688xxx"],
+        "demo-1900": ["1900xxxx", "1800xxxx", "0248xxxxxx", "0287xxxxxx"],
+    ]
+
     static let ocrNumbers: [OCRNumber] = [
         OCRNumber(typed: "0258899123", count: 2), OCRNumber(typed: "0258899456", count: 1), OCRNumber(typed: "0258899789", count: 1),
         OCRNumber(typed: "0246123456", count: 2), OCRNumber(typed: "0246123789", count: 1),

@@ -206,5 +206,11 @@
   "Đã bỏ chặn %@. Danh sách trong iPhone đã được cập nhật.": "%@ is unblocked. Your iPhone's block list has been updated.",
   "Các số đó gọi đến sẽ đổ chuông trở lại.": "Calls from those numbers will ring again.",
   "Còn %lld ngày dùng thử · Mua ngay": "%lld trial days left · Buy now",
-  "%@ số bắt đầu bằng 0241 234": "%@ numbers starting with 0241 234"
+  "%@ số bắt đầu bằng 0241 234": "%@ numbers starting with 0241 234",
+  "Các dãy số sẽ chặn · %lld": "Patterns it blocks · %lld",
+  "Tổng cộng": "Total",
+  "Đang tải nội dung…": "Loading contents…",
+  "Cập nhật danh sách": "Update list",
+  "Gỡ khỏi máy": "Remove from this phone",
+  "%lld dãy số · %@ người dùng": "%lld patterns · %@ users"
 }
