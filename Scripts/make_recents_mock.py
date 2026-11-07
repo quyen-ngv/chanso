@@ -87,11 +87,11 @@ for lang in ["vi", "en"]:
     left = rounded(rec.resize((sw, sh), Image.LANCZOS), 70)
     right = rounded(sug.resize((sw, sh), Image.LANCZOS), 70)
     top = 460
+    # Mũi tên nằm trong khoảng trống dưới ảnh Gần đây, không đè lên ảnh nào.
+    ax, ay = 150, top + sh + 170
+    d.line([(ax, ay), (ax + 300, ay)], fill=(255, 255, 255), width=28)
+    d.polygon([(ax + 300, ay - 70), (ax + 420, ay), (ax + 300, ay + 70)], fill=(255, 255, 255))
     canvas.paste(left, (40, top), left)
     canvas.paste(right, (W - sw - 40, top + 520), right)
-    # mũi tên to từ trái sang phải
-    ax, ay = W // 2 - 20, top + sh + 120
-    d.line([(ax - 120, ay), (ax + 120, ay)], fill=(255, 255, 255), width=28)
-    d.polygon([(ax + 120, ay - 70), (ax + 230, ay), (ax + 120, ay + 70)], fill=(255, 255, 255))
     canvas.save(os.path.join(root, f"screenshots/store/{lang}/04b-import.png"), "PNG")
     print(lang, "ok")
