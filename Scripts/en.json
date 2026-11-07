@@ -59,7 +59,6 @@
   "Cuộc gọi từ %@ sẽ không đổ chuông.": "Calls from %@ won't ring.",
   "Cài đặt": "Settings",
   "Các số đã chặn vẫn được giữ nguyên.": "Everything you blocked stays blocked.",
-  "Còn %lld ngày dùng thử · Mua %@": "%lld trial days left · Buy %@",
   "Còn %lld ngày dùng thử · trả một lần %@": "%lld trial days left · one-time %@",
   "Có người xem trước khi đăng": "Reviewed before it goes public",
   "Có thay đổi chưa đưa vào iPhone": "Changes not yet on iPhone",
@@ -205,5 +204,7 @@
   "%@\\nCác số trong danh sách này sẽ gọi được đến bạn trở lại.": "%@\\nNumbers in this list will be able to call you again.",
   "Đã cập nhật xong": "Updated",
   "Đã bỏ chặn %@. Danh sách trong iPhone đã được cập nhật.": "%@ is unblocked. Your iPhone's block list has been updated.",
-  "Các số đó gọi đến sẽ đổ chuông trở lại.": "Calls from those numbers will ring again."
+  "Các số đó gọi đến sẽ đổ chuông trở lại.": "Calls from those numbers will ring again.",
+  "Còn %lld ngày dùng thử · Mua ngay": "%lld trial days left · Buy now",
+  "%@ số bắt đầu bằng 0241 234": "%@ numbers starting with 0241 234"
 }

@@ -33,7 +33,16 @@
         }
       }
     },
-    "%@ số bắt đầu bằng 0241 234": {},
+    "%@ số bắt đầu bằng 0241 234": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ numbers starting with 0241 234"
+          }
+        }
+      }
+    },
     "%@ đã vào danh sách chặn của iPhone.": {
       "localizations": {
         "en": {
@@ -678,12 +687,12 @@
         }
       }
     },
-    "Còn %lld ngày dùng thử · Mua %@": {
+    "Còn %lld ngày dùng thử · Mua ngay": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld trial days left · Buy %@"
+            "value": "%lld trial days left · Buy now"
           }
         }
       }
@@ -1727,7 +1736,6 @@
         }
       }
     },
-    "iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.": {},
     "iPhone chỉ còn nạp được %@ số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần.": {
       "localizations": {
         "en": {
@@ -1748,7 +1756,6 @@
         }
       }
     },
-    "iPhone cần bạn bật chanso một lần.": {},
     "iPhone không cho app xem cuộc gọi. Bạn chụp màn hình, app đọc số từ ảnh.": {
       "localizations": {
         "en": {

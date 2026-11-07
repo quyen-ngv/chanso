@@ -20,14 +20,14 @@ enum Demo {
         patterns: ["0241xxxxxx", "0242xxxxxx", "02435xxxxx"], updatedAt: Date().addingTimeInterval(-86_400))
 
     static let communitySummaries: [CommunityListSummary] = [
-        CommunityListSummary(id: "demo-hn", name: "Telesale Hà Nội", countryCode: "VN", patternCount: 3, numberCount: 2_100_000 / 10, userCount: 1_280, version: 4, updatedAt: Date()),
+        CommunityListSummary(id: "demo-hn", name: "Telesale Hà Nội", countryCode: "VN", patternCount: 3, numberCount: 2_100_000, userCount: 1_280, version: 4, updatedAt: Date()),
         CommunityListSummary(id: "demo-bh", name: "Bảo hiểm, chứng khoán", countryCode: "VN", patternCount: 12, numberCount: 340, userCount: 860, version: 2, updatedAt: Date().addingTimeInterval(-3 * 86_400)),
         CommunityListSummary(id: "demo-1900", name: "Đầu số 1900, 024, 028", countryCode: "VN", patternCount: 6, numberCount: 410_000, userCount: 2_100, version: 5, updatedAt: Date().addingTimeInterval(-7 * 86_400)),
     ]
 
     static let ocrNumbers: [OCRNumber] = [
-        OCRNumber(typed: "0241234567", count: 2), OCRNumber(typed: "0241234890", count: 1), OCRNumber(typed: "0241234112", count: 1),
-        OCRNumber(typed: "0287123456", count: 2), OCRNumber(typed: "0287198765", count: 1),
+        OCRNumber(typed: "0258899123", count: 2), OCRNumber(typed: "0258899456", count: 1), OCRNumber(typed: "0258899789", count: 1),
+        OCRNumber(typed: "0246123456", count: 2), OCRNumber(typed: "0246123789", count: 1),
         OCRNumber(typed: "0968123456", count: 2),
         OCRNumber(typed: "0903555777", count: 1), OCRNumber(typed: "0978111222", count: 1),
     ]

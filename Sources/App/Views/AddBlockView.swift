@@ -105,6 +105,7 @@ struct AddBlockView: View {
                 .opacity(isValid ? 1 : 0.5)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { if Demo.isEnabled, Demo.route == "addBlock", raw.isEmpty { raw = "0241234xxx" } }
     }
 
     private var segmented: some View {
