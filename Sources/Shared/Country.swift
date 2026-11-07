@@ -18,7 +18,25 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
 
     static let vietnam = Country(code: "VN", dialCode: "84", trunkPrefix: "0", typedLengths: 8...11, grouping: [4, 3, 3])
 
-    static let all: [Country] = [
+    /// Mọi quốc gia có mã điện thoại: các nước có cấu hình riêng trước, còn lại dùng cấu hình chung.
+    static let all: [Country] = {
+        var result = detailed
+        let known = Set(detailed.map(\.code))
+        for (code, dial) in DialCodes.table where !known.contains(code) {
+            result.append(Country(code: code, dialCode: dial, trunkPrefix: DialCodes.trunkPrefix(for: code),
+                                  typedLengths: 6...15, grouping: []))
+        }
+        return result
+    }()
+
+    /// Sắp theo tên trong ngôn ngữ hiện tại, nước đang chọn lên đầu.
+    static func sorted(first: String) -> [Country] {
+        let rest = all.filter { $0.code != first }.sorted { $0.localizedName.localizedCaseInsensitiveCompare($1.localizedName) == .orderedAscending }
+        if let f = byCode(first) { return [f] + rest }
+        return rest
+    }
+
+    static let detailed: [Country] = [
         vietnam,
         Country(code: "US", dialCode: "1", trunkPrefix: nil, typedLengths: 10...10, grouping: [3, 3, 4]),
         Country(code: "CA", dialCode: "1", trunkPrefix: nil, typedLengths: 10...10, grouping: [3, 3, 4]),
@@ -70,7 +88,7 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
         let chars = Array(typed)
         var groups = grouping
         let total = groups.reduce(0, +)
-        if chars.count != total {
+        if groups.isEmpty || chars.count != total {
             // Số không đúng độ dài chuẩn: nhóm 4 đầu rồi 3-3-... từ trái sang.
             groups = []
             var remaining = chars.count

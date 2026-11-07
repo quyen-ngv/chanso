@@ -307,6 +307,9 @@ struct ScreenScaffold<Content: View, Footer: View>: View {
     @ViewBuilder var content: () -> Content
     @ViewBuilder var footer: () -> Footer
 
+    /// Màn không có nút lớn thì không vẽ khung chân.
+    private var hasFooter: Bool { Footer.self != EmptyView.self }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: CSSpacing.cardGap) {
@@ -319,12 +322,20 @@ struct ScreenScaffold<Content: View, Footer: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(background)
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 14) { footer() }
-                .padding(.horizontal, padding)
-                .padding(.top, 12)
-                .padding(.bottom, CSSpacing.bottom)
-                .background(background)
+            if hasFooter {
+                VStack(spacing: 14) { footer() }
+                    .padding(.horizontal, padding)
+                    .padding(.top, 12)
+                    .padding(.bottom, CSSpacing.bottom)
+                    .background(background)
+            }
         }
+    }
+}
+
+extension ScreenScaffold where Footer == EmptyView {
+    init(padding: CGFloat = CSSpacing.screenPadding, background: Color = .csBackground, @ViewBuilder content: @escaping () -> Content) {
+        self.init(padding: padding, background: background, content: content, footer: { EmptyView() })
     }
 }
 

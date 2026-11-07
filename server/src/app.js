@@ -5,7 +5,7 @@ import { apiRoutes } from './api.js';
 import { adminRoutes } from './admin.js';
 
 /** Ghép ứng dụng. Tách khỏi index.js để kiểm thử không cần mở cổng. */
-export function createApp(store, { adminPassword, sessionSecret, secureCookie = true, maxPending } = {}) {
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending } = {}) {
   const app = new Hono();
   app.use('*', secureHeaders());
 
@@ -13,11 +13,7 @@ export function createApp(store, { adminPassword, sessionSecret, secureCookie = 
   app.get('/healthz', (c) => c.json({ ok: true }));
 
   app.route('/api/v1', apiRoutes(store, { maxPending }));
-  if (adminPassword) {
-    app.route('/admin', adminRoutes(store, { password: adminPassword, sessionSecret, secureCookie }));
-  } else {
-    app.all('/admin/*', (c) => c.text('Chưa đặt ADMIN_PASSWORD nên trang quản trị đang tắt.', 503));
-  }
+  app.route('/admin', adminRoutes(store, { pin: adminPin, sessionSecret, secureCookie }));
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) return err.getResponse();

@@ -26,7 +26,15 @@ Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ)
 
 ## Trang quản trị (`/admin`)
 
-Đăng nhập bằng một mật khẩu đặt qua biến `ADMIN_PASSWORD`. Không đặt thì trang quản trị bị tắt. Sai 10 lần trong 15 phút thì bị chặn 15 phút (đếm trong bộ nhớ).
+Đăng nhập bằng mã PIN 8 chữ số đặt qua biến `ADMIN_PIN` (ô nhập là bàn phím số trên điện thoại). Thiếu `ADMIN_PIN` hoặc không đúng 8 chữ số thì máy chủ báo lỗi và không chạy.
+
+Chống đoán PIN (đếm trong bộ nhớ, mất khi khởi động lại):
+
+- Một IP nhập sai 5 lần trong 15 phút thì bị chặn tới hết 15 phút đó. IP lấy từ `CF-Connecting-IP` (Cloudflare Tunnel) hoặc `X-Forwarded-For` (Caddy).
+- Cả máy chủ có 30 lần sai trong 1 giờ thì khoá đăng nhập với mọi người tới hết giờ đó, để chặn dò từ nhiều IP. Với giới hạn này, đoán trúng một PIN ngẫu nhiên mất trung bình hàng trăm năm.
+- Mỗi lần sai chờ 0,5 giây và ghi một dòng cảnh báo vào log (không ghi IP).
+
+Vì vậy PIN nên là số ngẫu nhiên, đừng dùng ngày sinh hay `12345678`.
 
 - **Hàng chờ**: xem từng bản gửi, sửa tên và dãy số rồi:
   - *Duyệt thành danh sách mới* (version 1),
@@ -34,13 +42,13 @@ Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ)
   - *Từ chối* (xoá bản gửi).
 - **Danh sách**: sửa tên, sửa dãy số, ẩn khỏi app, xoá. `version` chỉ tăng khi dãy số thay đổi; đổi tên hay ẩn/hiện chỉ cập nhật `updatedAt`.
 
-Cookie đăng nhập ký HMAC, `HttpOnly`, `SameSite=Strict`, `Secure`, hết hạn sau 12 giờ; mọi yêu cầu POST tới `/admin` phải có `Origin` trùng tên miền.
+Cookie đăng nhập ký HMAC (đổi PIN thì mọi phiên cũ mất hiệu lực), `HttpOnly`, `SameSite=Strict`, `Secure`, hết hạn sau 12 giờ; mọi yêu cầu POST tới `/admin` phải có `Origin` trùng tên miền.
 
 ## Biến môi trường
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `ADMIN_PASSWORD` | (trống, tắt quản trị) | Mật khẩu trang quản trị. Nên dài ≥ 12 ký tự. |
+| `ADMIN_PIN` | (bắt buộc) | Mã PIN 8 chữ số vào trang quản trị. |
 | `SESSION_SECRET` | ngẫu nhiên mỗi lần chạy | Khoá ký cookie. Đặt cố định để không phải đăng nhập lại sau mỗi lần khởi động lại. |
 | `DATABASE_PATH` | `./data/chanso.db` | Tệp SQLite (Docker: `/data/chanso.db`). |
 | `PORT`, `HOST` | `3000`, `0.0.0.0` | Cổng lắng nghe. |
@@ -57,7 +65,7 @@ Khi cơ sở dữ liệu còn trống, máy chủ nạp 3 danh sách VN để th
 ```bash
 cd server
 npm install
-ADMIN_PASSWORD=doi-mat-khau-nay COOKIE_SECURE=false npm run dev
+ADMIN_PIN=12345678 COOKIE_SECURE=false npm run dev
 ```
 
 Thử API:
@@ -88,7 +96,7 @@ Cần một máy chủ Linux có Docker (Docker Compose v2), mở cổng 80 và 
    cp .env.example .env
    ```
 
-   Điền `ADMIN_PASSWORD` (ví dụ lấy từ `openssl rand -base64 24`) và `SESSION_SECRET` (`openssl rand -hex 32`).
+   Điền `ADMIN_PIN` (8 chữ số ngẫu nhiên, xem lệnh tạo trong `.env.example`) và `SESSION_SECRET` (`openssl rand -hex 32`).
 4. Chạy:
 
    ```bash

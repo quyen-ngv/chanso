@@ -8,23 +8,58 @@ import { cleanName } from './api.js';
 
 const COOKIE = 'chanso_admin';
 const SESSION_HOURS = 12;
-const MAX_FAILS = 10;
-const FAIL_WINDOW_MS = 15 * 60 * 1000;
+export const PIN_RE = /^\d{8}$/;
+// Chống đoán PIN (10^8 khả năng): mỗi IP sai 5 lần trong 15 phút thì bị chặn tới hết 15 phút;
+// cả máy chủ sai 30 lần trong 1 giờ thì khoá đăng nhập với mọi người tới hết giờ đó.
+const IP_MAX_FAILS = 5;
+const IP_WINDOW_MS = 15 * 60 * 1000;
+const GLOBAL_MAX_FAILS = 30;
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000;
 
 const sha256 = (s) => createHash('sha256').update(s).digest();
 const fmt = (n) => n.toLocaleString('vi-VN');
 
-function passwordMatches(input, password) {
-  return timingSafeEqual(sha256(String(input ?? '')), sha256(password));
+function pinMatches(input, pin) {
+  return timingSafeEqual(sha256(String(input ?? '')), sha256(pin));
 }
 
-/** Trang quản trị: /admin */
-export function adminRoutes(store, { password, sessionSecret, secureCookie }) {
+/** Đếm lần sai trong một cửa sổ thời gian, chỉ trong bộ nhớ. */
+class FailCounter {
+  constructor(max, windowMs) {
+    this.max = max;
+    this.windowMs = windowMs;
+    this.map = new Map();
+  }
+  #rec(key, now) {
+    const r = this.map.get(key);
+    if (r && now - r.first < this.windowMs) return r;
+    this.map.delete(key);
+    return null;
+  }
+  blocked(key, now) {
+    const r = this.#rec(key, now);
+    return !!r && r.count >= this.max;
+  }
+  hit(key, now) {
+    const r = this.#rec(key, now);
+    if (r) r.count++;
+    else this.map.set(key, { first: now, count: 1 });
+    if (this.map.size > 10000) this.map.clear(); // không để bộ nhớ phình khi bị dò từ nhiều IP
+  }
+  reset(key) {
+    this.map.delete(key);
+  }
+}
+
+/** Trang quản trị: /admin. Đăng nhập bằng mã PIN 8 chữ số (ADMIN_PIN). */
+export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
+  if (!PIN_RE.test(pin ?? '')) throw new Error('ADMIN_PIN phải gồm đúng 8 chữ số.');
   const admin = new Hono();
-  // Đổi mật khẩu quản trị thì mọi phiên cũ hết hiệu lực.
-  const secret = sha256(sessionSecret + '|' + password).toString('hex');
-  // Đếm lần đăng nhập sai theo IP, chỉ trong bộ nhớ, không ghi ra đĩa.
-  const fails = new Map();
+  // Đổi PIN thì mọi phiên cũ hết hiệu lực.
+  const secret = sha256(sessionSecret + '|' + pin).toString('hex');
+  // Đếm lần nhập sai theo IP, chỉ trong bộ nhớ, không ghi ra đĩa.
+  const ipFails = new FailCounter(IP_MAX_FAILS, IP_WINDOW_MS);
+  const allFails = new FailCounter(GLOBAL_MAX_FAILS, GLOBAL_WINDOW_MS);
 
   admin.use(
     '*',
@@ -39,25 +74,29 @@ export function adminRoutes(store, { password, sessionSecret, secureCookie }) {
     }),
   );
 
-  const clientKey = (c) => (c.req.header('x-forwarded-for') ?? '').split(',')[0].trim() || 'local';
+  // Sau Cloudflare Tunnel thì IP thật nằm ở CF-Connecting-IP; sau Caddy là X-Forwarded-For.
+  const clientKey = (c) =>
+    c.req.header('cf-connecting-ip') ||
+    (c.req.header('x-forwarded-for') ?? '').split(',')[0].trim() ||
+    'local';
 
   admin.get('/login', (c) => c.html(loginPage()));
 
   admin.post('/login', async (c) => {
     const key = clientKey(c);
     const now = Date.now();
-    const rec = fails.get(key);
-    if (rec && now - rec.first < FAIL_WINDOW_MS && rec.count >= MAX_FAILS) {
-      return c.html(loginPage('Sai quá nhiều lần. Hãy đợi 15 phút.'), 429);
+    if (ipFails.blocked(key, now) || allFails.blocked('*', now)) {
+      return c.html(loginPage('Nhập sai quá nhiều lần. Hãy đợi rồi thử lại.'), 429);
     }
     const form = await c.req.parseBody();
-    if (!passwordMatches(form.password, password)) {
-      if (!rec || now - rec.first >= FAIL_WINDOW_MS) fails.set(key, { first: now, count: 1 });
-      else rec.count++;
+    if (!pinMatches(form.pin, pin)) {
+      ipFails.hit(key, now);
+      allFails.hit('*', now);
+      console.warn('Đăng nhập quản trị: sai PIN.');
       await new Promise((r) => setTimeout(r, 500));
-      return c.html(loginPage('Sai mật khẩu.'), 401);
+      return c.html(loginPage('Sai mã PIN.'), 401);
     }
-    fails.delete(key);
+    ipFails.reset(key);
     const exp = now + SESSION_HOURS * 3600 * 1000;
     await setSignedCookie(c, COOKIE, String(exp), secret, {
       path: '/admin',
@@ -232,8 +271,20 @@ function loginPage(error) {
       <h1>Quản trị chanso</h1>
       ${flash(null, error)}
       <form method="post" action="/admin/login">
-        <label for="pw">Mật khẩu</label>
-        <input id="pw" type="password" name="password" autocomplete="current-password" autofocus required />
+        <label for="pin">Mã PIN (8 chữ số)</label>
+        <input
+          id="pin"
+          type="password"
+          name="pin"
+          inputmode="numeric"
+          pattern="[0-9]{8}"
+          minlength="8"
+          maxlength="8"
+          autocomplete="current-password"
+          autofocus
+          required
+          style="letter-spacing:.3em;font-variant-numeric:tabular-nums"
+        />
         <div class="row"><button class="primary">Đăng nhập</button></div>
       </form>
     </div>`,

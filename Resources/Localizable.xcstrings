@@ -991,6 +991,16 @@
         }
       }
     },
+    "Không có nước nào khớp.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No country matches."
+          }
+        }
+      }
+    },
     "Không mở được ảnh.": {
       "localizations": {
         "en": {
@@ -1417,6 +1427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlimited screenshot scanning"
+          }
+        }
+      }
+    },
+    "Tìm tên nước hoặc mã": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search country or code"
           }
         }
       }

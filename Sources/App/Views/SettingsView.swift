@@ -155,6 +155,16 @@ struct SettingsView: View {
 struct CountryPickerView: View {
     @EnvironmentObject private var store: BlockStore
     @EnvironmentObject private var router: Router
+    @State private var query = ""
+
+    private var countries: [Country] {
+        let all = Country.sorted(first: store.country.code)
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return all }
+        return all.filter {
+            $0.localizedName.localizedCaseInsensitiveContains(q) || $0.dialCode.hasPrefix(q.replacingOccurrences(of: "+", with: ""))
+        }
+    }
 
     var body: some View {
         ScreenScaffold {
@@ -162,14 +172,28 @@ struct CountryPickerView: View {
             ScreenTitle(text: L("Quốc gia"))
             Text("Chọn nước bạn đang dùng số điện thoại. Dãy số, cách tách số và danh sách cộng đồng sẽ theo nước này.")
                 .font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass").font(.system(size: 22, weight: .semibold)).foregroundStyle(Color.csChevron)
+                TextField(L("Tìm tên nước hoặc mã"), text: $query)
+                    .font(CSFont.body)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+            }
+            .padding(.horizontal, 20)
+            .frame(height: 52)
+            .background(Color.csCard)
+            .overlay(RoundedRectangle(cornerRadius: CSRadius.input).stroke(query.isEmpty ? Color.csSwitchOff : Color.csBlue, lineWidth: 2))
+            .clipShape(RoundedRectangle(cornerRadius: CSRadius.input))
+
             VStack(spacing: 0) {
-                ForEach(Country.all) { c in
+                ForEach(countries) { c in
                     Button {
                         store.setCountry(c)
                         router.pop()
                     } label: {
                         HStack {
-                            Text(c.localizedName).font(CSFont.body).foregroundStyle(Color.csText)
+                            Text(c.localizedName).font(CSFont.body).foregroundStyle(Color.csText).lineLimit(1)
                             Spacer()
                             Text("+\(c.dialCode)").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
                             if c.code == store.country.code {
@@ -180,12 +204,14 @@ struct CountryPickerView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if c.id != Country.all.last?.id { Divider().overlay(Color.csLine) }
+                    if c.id != countries.last?.id { Divider().overlay(Color.csLine) }
+                }
+                if countries.isEmpty {
+                    Text("Không có nước nào khớp.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+                        .padding(20)
                 }
             }
             .csCard(padding: 0)
-        } footer: {
-            EmptyView()
         }
         .toolbar(.hidden, for: .navigationBar)
     }

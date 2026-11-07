@@ -3,21 +3,24 @@ import { randomBytes } from 'node:crypto';
 import { openDb } from './db.js';
 import { seedIfEmpty } from './seed.js';
 import { createApp } from './app.js';
+import { PIN_RE } from './admin.js';
 
 const env = process.env;
 const port = Number(env.PORT ?? 3000);
 const host = env.HOST ?? '0.0.0.0';
 const dbPath = env.DATABASE_PATH ?? './data/chanso.db';
-const adminPassword = env.ADMIN_PASSWORD ?? '';
+const adminPin = (env.ADMIN_PIN ?? '').trim();
 
-if (!adminPassword) console.warn('Cảnh báo: chưa đặt ADMIN_PASSWORD, trang quản trị bị tắt.');
-else if (adminPassword.length < 12) console.warn('Cảnh báo: ADMIN_PASSWORD nên dài ít nhất 12 ký tự.');
+if (!PIN_RE.test(adminPin)) {
+  console.error('Lỗi: cần biến môi trường ADMIN_PIN gồm đúng 8 chữ số (mã PIN vào trang /admin).');
+  process.exit(1);
+}
 
 const store = openDb(dbPath);
 if (env.SEED !== 'false') seedIfEmpty(store);
 
 const app = createApp(store, {
-  adminPassword,
+  adminPin,
   // Không đặt SESSION_SECRET thì mỗi lần khởi động lại phải đăng nhập lại.
   sessionSecret: env.SESSION_SECRET || randomBytes(32).toString('hex'),
   // Đặt COOKIE_SECURE=false khi chạy local bằng http.
