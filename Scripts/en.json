@@ -215,5 +215,6 @@
   "Đang nạp %@ / %@": "Loading %@ / %@",
   "Thử giới hạn iPhone (bản debug)": "Test iPhone limit (debug)",
   "Thử %@ số": "Try %@ numbers",
-  "Ví dụ: 0111 123 456": "Example: 0111 123 456"
+  "Ví dụ: 0111 123 456": "Example: 0111 123 456",
+  "Chỉ cập nhật phần thay đổi: %@ trong %@": "Updating only what changed: %@ of %@"
 }

@@ -44,7 +44,7 @@ final class CallDirectoryService: ObservableObject {
     }
 
     /// Yêu cầu iOS chạy extension; trong lúc đó đọc tiến độ extension ghi ra để cập nhật `progress`.
-    func reload(expectedTotal: Int) async throws {
+    func reload(expectedTotal: Int, mode: ReloadProgress.Mode = .full) async throws {
         isReloading = true
         defer { isReloading = false }
         if Demo.isEnabled {
@@ -65,6 +65,8 @@ final class CallDirectoryService: ObservableObject {
         var initial = ReloadProgress(state: .idle, added: 0, total: expectedTotal, updatedAt: Date())
         initial.generation = UUID().uuidString
         initial.nextIndex = 0
+        initial.mode = mode
+        initial.removalsDone = false
         initial.write()
         progress = initial
 
@@ -92,7 +94,7 @@ final class CallDirectoryService: ObservableObject {
             if p.state == .failed {
                 throw ReloadError.system(p.message ?? L("Không nạp được danh sách."))
             }
-            if p.state == .done || p.nextIndex >= expectedTotal { break }
+            if p.state == .done { break }
         }
         guard let final = ReloadProgress.read(), final.state == .done else { throw ReloadError.timeout }
         progress = final

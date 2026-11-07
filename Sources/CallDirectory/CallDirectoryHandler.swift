@@ -2,18 +2,34 @@ import Foundation
 import CallKit
 
 /// Extension được iOS gọi khi app yêu cầu nạp lại danh sách chặn.
-/// Bộ nhớ cấp cho extension rất thấp, nên mỗi lần gọi chỉ nạp một đợt `ReloadProgress.batchSize` số
-/// từ numbers.bin trong App Group; app gọi lại nhiều lần cho đến khi hết. Mọi đợt sau đợt đầu là nạp thêm (incremental).
+/// Hai chế độ, do app ghi trong progress.json:
+/// - `full`: xoá hết rồi nạp numbers.bin theo đợt `ReloadProgress.batchSize` số (bộ nhớ extension rất thấp).
+/// - `delta`: chỉ gỡ các số trong delta-remove.bin rồi thêm delta-add.bin theo đợt, không đụng phần còn lại.
+/// Nếu iOS không còn trạng thái cũ (isIncremental == false) thì luôn nạp đầy đủ.
 final class CallDirectoryHandler: CXCallDirectoryProvider {
 
     override func beginRequest(with context: CXCallDirectoryExtensionContext) {
         context.delegate = self
+        var progress = ReloadProgress.read() ?? ReloadProgress(state: .idle, added: 0, total: 0, updatedAt: Date())
 
+        if progress.mode == .delta && context.isIncremental {
+            runDelta(context, &progress)
+        } else {
+            if progress.mode == .delta {
+                // iOS mất trạng thái cũ: chuyển sang nạp đầy đủ từ đầu.
+                progress.mode = .full
+                progress.nextIndex = 0
+                progress.added = 0
+                progress.total = NumberFile.count()
+            }
+            runFull(context, &progress)
+        }
+        context.completeRequest()
+    }
+
+    private func runFull(_ context: CXCallDirectoryExtensionContext, _ progress: inout ReloadProgress) {
         let total = NumberFile.count()
-        var progress = ReloadProgress.read() ?? ReloadProgress(state: .idle, added: 0, total: total, updatedAt: Date())
         progress.total = total
-
-        // iOS không còn trạng thái cũ (lần đầu, hoặc bị xoá) thì phải nạp lại từ đầu.
         if !context.isIncremental || progress.state == .done || progress.state == .failed || progress.nextIndex > total {
             progress.nextIndex = 0
             progress.added = 0
@@ -22,40 +38,67 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
         if start == 0 && context.isIncremental {
             context.removeAllBlockingEntries()
         }
-
         progress.state = .loading
         progress.updatedAt = Date()
         progress.write()
-
         do {
-            var added = 0
-            var lastWrite = Date()
-            try NumberFile.forEach(from: start, limit: ReloadProgress.batchSize) { number in
-                context.addBlockingEntry(withNextSequentialPhoneNumber: number)
-                added += 1
-                if added % 20_000 == 0, Date().timeIntervalSince(lastWrite) > 0.25 {
-                    progress.added = start + added
-                    progress.updatedAt = Date()
-                    progress.write()
-                    lastWrite = Date()
-                }
-            }
+            let added = try addBatch(context, from: AppGroup.numbersURL, start: start, progress: &progress, base: 0)
             let end = start + added
             progress.added = end
             progress.nextIndex = end
             progress.state = end >= total ? .done : .loading
-            progress.updatedAt = Date()
-            progress.write()
         } catch {
-            // Chưa có tệp số (lần đầu) thì coi như danh sách rỗng, vẫn hoàn tất bình thường.
             progress.state = .done
             progress.added = 0
             progress.nextIndex = 0
-            progress.updatedAt = Date()
+        }
+        progress.updatedAt = Date()
+        progress.write()
+    }
+
+    private func runDelta(_ context: CXCallDirectoryExtensionContext, _ progress: inout ReloadProgress) {
+        let removeCount = NumberFile.count(at: AppGroup.deltaRemoveURL)
+        let addCount = NumberFile.count(at: AppGroup.deltaAddURL)
+        progress.total = removeCount + addCount
+        progress.state = .loading
+        progress.updatedAt = Date()
+        progress.write()
+        if !progress.removalsDone {
+            // Gỡ theo thứ tự tăng dần, như yêu cầu của CallKit.
+            try? NumberFile.forEach(at: AppGroup.deltaRemoveURL) { number in
+                context.removeBlockingEntry(withPhoneNumber: number)
+            }
+            progress.removalsDone = true
+            progress.added = removeCount
+            progress.nextIndex = 0
             progress.write()
         }
+        let start = progress.nextIndex
+        let added = (try? addBatch(context, from: AppGroup.deltaAddURL, start: start, progress: &progress, base: removeCount)) ?? 0
+        let end = start + added
+        progress.nextIndex = end
+        progress.added = removeCount + end
+        progress.state = end >= addCount ? .done : .loading
+        progress.updatedAt = Date()
+        progress.write()
+    }
 
-        context.completeRequest()
+    /// Thêm tối đa một đợt số từ `url` kể từ vị trí `start`; trả về số đã thêm. `base` cộng vào `added` khi ghi tiến độ.
+    private func addBatch(_ context: CXCallDirectoryExtensionContext, from url: URL, start: Int, progress: inout ReloadProgress, base: Int) throws -> Int {
+        var added = 0
+        var lastWrite = Date()
+        var snapshot = progress
+        try NumberFile.forEach(at: url, from: start, limit: ReloadProgress.batchSize) { number in
+            context.addBlockingEntry(withNextSequentialPhoneNumber: number)
+            added += 1
+            if added % 20_000 == 0, Date().timeIntervalSince(lastWrite) > 0.25 {
+                snapshot.added = base + start + added
+                snapshot.updatedAt = Date()
+                snapshot.write()
+                lastWrite = Date()
+            }
+        }
+        return added
     }
 }
 
