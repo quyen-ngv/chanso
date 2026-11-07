@@ -1,10 +1,10 @@
 # App Store listing · English (U.S.)
 
 **Name:** Chanso – Block Nuisance Calls
-**Subtitle (30 chars):** Block whole ranges, 10M numbers
+**Subtitle (30 chars):** Block ranges, 10M numbers
 **Category:** Utilities · Secondary: Productivity
 **Price:** free download, one-time in-app purchase at the $4.99 tier.
-**Keywords (100 chars):** call blocker,spam calls,block number,robocall,telemarketing,nuisance,block prefix,unknown caller,scam
+**Keywords (100 chars):** call blocker,spam calls,block number,robocall,telemarketing,nuisance,prefix,unknown caller,scam
 
 ## Description
 

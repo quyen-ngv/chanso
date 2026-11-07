@@ -1,7 +1,7 @@
 # Thông tin App Store · Tiếng Việt (Việt Nam)
 
 **Tên app:** Chanso – Chặn số làm phiền
-**Phụ đề (30 ký tự):** Chặn cả dãy số, tới 10 triệu số
+**Phụ đề (30 ký tự):** Chặn cả dãy số, 10 triệu số
 **Danh mục:** Tiện ích (Utilities) · Phụ: Năng suất
 **Giá:** mua trong app một lần, bậc tương đương 130.000₫ (4,99 USD). App tải miễn phí.
 **Từ khoá (100 ký tự):** chặn số,chặn cuộc gọi,spam,telesale,số lạ,làm phiền,chặn đầu số,call blocker,quấy rối,lừa đảo
