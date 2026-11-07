@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { cleanPatterns, MAX_PATTERNS_PER_LIST } from './patterns.js';
+import { cleanPatterns, numberCount, numberLimitError, MAX_NUMBERS_PER_LIST, MAX_PATTERNS_PER_LIST } from './patterns.js';
 
 export const COUNTRY_RE = /^[A-Z]{2}$/;
 const MAX_NAME = 80;
@@ -58,6 +58,13 @@ export function apiRoutes(store, { maxPending = 5000 } = {}) {
       }
       const { valid, invalid } = cleanPatterns(raw);
       if (valid.length === 0) return c.json({ error: 'Không có dãy số hợp lệ.', invalid }, 422);
+      const limitErr = numberLimitError(valid);
+      if (limitErr) {
+        return c.json(
+          { error: limitErr, code: 'too_many_numbers', numberCount: numberCount(valid), maxNumberCount: MAX_NUMBERS_PER_LIST },
+          422,
+        );
+      }
       if (store.countPending() >= maxPending) {
         return c.json({ error: 'Hàng chờ đang đầy, hãy thử lại sau.' }, 503);
       }

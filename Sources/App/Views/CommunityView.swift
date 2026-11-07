@@ -106,13 +106,18 @@ struct CommunityView: View {
     }
 
     private func availableCard(_ s: CommunityListSummary) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let tooBig = store.totalCount + s.numberCount > BlockPattern.maxTotalNumbers
+        return VStack(alignment: .leading, spacing: 10) {
             Text(s.name).font(CSFont.subheading).lineLimit(1)
             Text("\(s.patternCount) dãy số · \(s.numberCount.formatted()) số · \(s.userCount.formatted()) người dùng")
                 .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(1)
-            Button(busyID == s.id ? "Đang tải…" : "Tải về và dùng") { Task { await install(id: s.id) } }
-                .buttonStyle(MediumButtonStyle(tone: .blue))
-                .disabled(busyID != nil)
+            if tooBig {
+                Text("Quá lớn: cộng với số đang chặn sẽ vượt \(BlockPattern.maxTotalNumbers.formatted()) số iPhone nạp được.")
+                    .font(CSFont.secondarySemibold).foregroundStyle(Color.csRed)
+            }
+            Button(busyID == s.id ? "Đang tải…" : tooBig ? "Không tải được" : "Tải về và dùng") { Task { await install(id: s.id) } }
+                .buttonStyle(MediumButtonStyle(tone: tooBig ? .gray : .blue))
+                .disabled(busyID != nil || tooBig)
         }
         .csCard(padding: 18)
     }
@@ -137,7 +142,7 @@ struct CommunityView: View {
             let list = InstalledCommunityList(id: detail.id, name: detail.name, countryCode: detail.countryCode,
                                               version: detail.version, patterns: valid.map(BlockPattern.normalize),
                                               updatedAt: detail.updatedAt)
-            store.install(list: list)
+            try store.install(list: list)
             router.push(.reload(ReloadJob(summary: L("Danh sách \(detail.name)"))))
         } catch {
             self.error = error.localizedDescription

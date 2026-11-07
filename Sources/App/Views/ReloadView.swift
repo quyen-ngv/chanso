@@ -23,6 +23,8 @@ struct ReloadView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
         .task { await run() }
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     // MARK: Đang nạp
@@ -55,9 +57,12 @@ struct ReloadView: View {
             .clipShape(RoundedRectangle(cornerRadius: CSRadius.card))
             .padding(.top, 16)
         } footer: {
-            Text("Mất khoảng 1 phút với danh sách lớn. Giữ app mở cho đến khi xong.")
-                .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
-                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Đừng thoát app cho đến khi xong").font(CSFont.bodySemibold).foregroundStyle(Color.csBlue)
+                Text("Mất khoảng 1 phút với danh sách lớn. Màn hình sẽ không tự tắt trong lúc này.")
+                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+            }
+            .csHintBox()
         }
     }
 

@@ -39,7 +39,7 @@ final class BlockStore: ObservableObject {
                 }
             case .duplicate: return L("Số này đã có trong danh sách chặn.")
             case .overLimit(let total):
-                return L("Danh sách sẽ có \(total.formatted()) số, vượt mức iPhone nạp được. Hãy gõ thêm số đầu.")
+                return L("Danh sách sẽ có \(total.formatted()) số, vượt mức iPhone nạp được (\(BlockPattern.maxTotalNumbers.formatted()) số). Hãy bỏ bớt dãy số có nhiều x.")
             }
         }
     }
@@ -72,7 +72,20 @@ final class BlockStore: ObservableObject {
         data.allPatterns.contains { $0.matches(typed: typed) }
     }
 
-    func install(list: InstalledCommunityList) {
+    /// Tổng số sau khi thêm hoặc thay danh sách này (chưa bỏ trùng).
+    func totalCount(ifInstalling list: InstalledCommunityList) -> Int {
+        let others = data.communityLists.filter { $0.id != list.id }
+        let country = Country.byCode(list.countryCode) ?? self.country
+        let listCount = list.patterns.reduce(0) { $0 + BlockPattern(raw: $1, countryCode: country.code).expandedCount }
+        let othersCount = others.reduce(0) { acc, l in
+            acc + l.patterns.reduce(0) { $0 + BlockPattern(raw: $1, countryCode: l.countryCode).expandedCount }
+        }
+        return data.patterns.reduce(0) { $0 + $1.expandedCount } + othersCount + listCount
+    }
+
+    func install(list: InstalledCommunityList) throws {
+        let total = totalCount(ifInstalling: list)
+        if total > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: total) }
         data.communityLists.removeAll { $0.id == list.id }
         data.communityLists.insert(list, at: 0)
         persist()
@@ -89,6 +102,7 @@ final class BlockStore: ObservableObject {
 
     /// Ghi numbers.bin cho extension. Trả về số lượng đã ghi.
     func writeNumberFile() throws -> Int {
+        if totalCount > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: totalCount) }
         let numbers = NumberFile.build(from: data.allPatterns)
         try NumberFile.write(numbers)
         return numbers.count

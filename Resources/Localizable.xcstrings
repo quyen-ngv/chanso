@@ -791,6 +791,16 @@
         }
       }
     },
+    "Danh sách sẽ có %@ số, vượt mức iPhone nạp được (%@ số). Hãy bỏ bớt dãy số có nhiều x.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The list would hold %1$@ numbers, more than iPhone can load (%2$@). Remove patterns with many x's."
+          }
+        }
+      }
+    },
     "Danh sách sẽ có %@ số, vượt mức iPhone nạp được. Hãy gõ thêm số đầu.": {
       "localizations": {
         "en": {
@@ -1071,6 +1081,16 @@
         }
       }
     },
+    "Không tải được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't download"
+          }
+        }
+      }
+    },
     "Mua bản đầy đủ": {
       "localizations": {
         "en": {
@@ -1107,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Large lists take about a minute. Keep the app open until it finishes."
+          }
+        }
+      }
+    },
+    "Mất khoảng 1 phút với danh sách lớn. Màn hình sẽ không tự tắt trong lúc này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large lists take about a minute. The screen stays on meanwhile."
           }
         }
       }
@@ -1227,6 +1257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back to %@"
+          }
+        }
+      }
+    },
+    "Quá lớn: cộng với số đang chặn sẽ vượt %@ số iPhone nạp được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too large: together with what you already block it would exceed the %@ numbers iPhone can load."
           }
         }
       }
@@ -1907,6 +1947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every feature for 3 days. Then a one-time %@, no monthly fees."
+          }
+        }
+      }
+    },
+    "Đừng thoát app cho đến khi xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't leave the app until it finishes"
           }
         }
       }

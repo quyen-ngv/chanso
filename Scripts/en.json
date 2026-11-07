@@ -191,5 +191,10 @@
   "Ở trên cùng bấm **Cuộc gọi nhỡ**. Muốn chặn cả số đã nghe mà làm phiền thì bấm **Tất cả**.": "At the top tap **Missed**. To also block nuisance calls you answered, tap **All**.",
   "Ngôn ngữ": "Language",
   "Tìm tên nước hoặc mã": "Search country or code",
-  "Không có nước nào khớp.": "No country matches."
+  "Không có nước nào khớp.": "No country matches.",
+  "Danh sách sẽ có %@ số, vượt mức iPhone nạp được (%@ số). Hãy bỏ bớt dãy số có nhiều x.": "The list would hold %1$@ numbers, more than iPhone can load (%2$@). Remove patterns with many x's.",
+  "Quá lớn: cộng với số đang chặn sẽ vượt %@ số iPhone nạp được.": "Too large: together with what you already block it would exceed the %@ numbers iPhone can load.",
+  "Không tải được": "Can't download",
+  "Đừng thoát app cho đến khi xong": "Don't leave the app until it finishes",
+  "Mất khoảng 1 phút với danh sách lớn. Màn hình sẽ không tự tắt trong lúc này.": "Large lists take about a minute. The screen stays on meanwhile."
 }

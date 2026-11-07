@@ -5,6 +5,9 @@ export const MIN_LENGTH = 6;
 export const MAX_LENGTH = 13;
 export const MAX_WILDCARDS = 6;
 export const MAX_PATTERNS_PER_LIST = 2000;
+// Tổng số mà một danh sách nở ra (mỗi chữ x nhân 10). iPhone chỉ nạp được khoảng 1.500.000 số
+// cho mọi danh sách chặn cộng lại, nên mỗi danh sách cộng đồng giữ dưới 1.000.000.
+export const MAX_NUMBERS_PER_LIST = 1_000_000;
 
 /** Bỏ khoảng trắng, dấu chấm, gạch; đổi X/*\/#/? thành x. Không bỏ dấu + (dạng quốc tế bị từ chối). */
 export function normalizePattern(input) {
@@ -30,9 +33,20 @@ export function wildcards(p) {
   return n;
 }
 
-/** Số lượng số điện thoại mà các dãy đại diện (không trừ phần trùng nhau giữa các dãy). */
+/**
+ * Tổng số nở ra: cộng 10^(số chữ x) của từng dãy. Không trừ phần trùng nhau giữa các dãy,
+ * nên là cận trên của số app thực sự nạp (an toàn để so với giới hạn của iPhone).
+ */
 export function numberCount(patterns) {
   return patterns.reduce((sum, p) => sum + 10 ** wildcards(p), 0);
+}
+
+/** Trả về null nếu tổng số nở ra trong giới hạn, ngược lại là câu báo lỗi (tiếng Việt). */
+export function numberLimitError(patterns) {
+  const n = numberCount(patterns);
+  if (n <= MAX_NUMBERS_PER_LIST) return null;
+  const f = (x) => x.toLocaleString('vi-VN');
+  return `Danh sách nở ra ${f(n)} số, vượt giới hạn ${f(MAX_NUMBERS_PER_LIST)} số. Hãy bớt dãy hoặc bớt chữ x (mỗi chữ x nhân 10 số).`;
 }
 
 /**

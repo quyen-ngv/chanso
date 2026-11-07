@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { numberCount } from './patterns.js';
+import { numberCount, MAX_NUMBERS_PER_LIST } from './patterns.js';
 
 /** ISO 8601 không phần mili giây: JSONDecoder `.iso8601` của Swift không đọc được "…00.000Z". */
 export function isoNow() {
@@ -109,10 +109,10 @@ export class Store {
     return this.db
       .prepare(
         `SELECT id, name, country_code, pattern_count, number_count, downloads, version, updated_at
-           FROM lists WHERE country_code = ? AND hidden = 0
+           FROM lists WHERE country_code = ? AND hidden = 0 AND number_count <= ?
           ORDER BY downloads DESC, name COLLATE NOCASE`,
       )
-      .all(countryCode)
+      .all(countryCode, MAX_NUMBERS_PER_LIST)
       .map((r) => ({
         id: r.id,
         name: r.name,
