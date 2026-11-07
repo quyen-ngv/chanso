@@ -10,34 +10,49 @@ struct AddBlockView: View {
 
     private var country: Country { store.country }
 
-    private var isValid: Bool {
-        let s = BlockPattern.normalize(raw)
-        return !s.isEmpty && BlockPattern.validate(s, country: country) == nil
-    }
+    enum HintTone { case normal, warning, blocked }
 
-    private var preview: (title: String, detail: String)? {
+    /// Ngưỡng cảnh báo "dãy rộng": từ 100.000 số trở lên gợi ý thu hẹp.
+    private static let wideThreshold = 100_000
+
+    private var hint: (title: String, detail: String, tone: HintTone) {
         let s = BlockPattern.normalize(raw)
         guard !s.isEmpty else {
             return isPattern
-                ? (L("Ví dụ: 0241 234 xxx"), L("Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."))
-                : (L("Ví dụ: 0938 123 456"), L("Chặn đúng một số."))
+                ? (L("Ví dụ: 0241 234 xxx"), L("Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."), .normal)
+                : (L("Ví dụ: 0938 123 456"), L("Chặn đúng một số."), .normal)
         }
         if let e = BlockPattern.validate(s, country: country) {
             switch e {
             case .badLength(let allowed):
-                return (L("Gõ tiếp cho đủ số"), L("Số thường dài \(allowed.lowerBound) đến \(allowed.upperBound) chữ số."))
+                return (L("Gõ tiếp cho đủ số"), L("Số thường dài \(allowed.lowerBound) đến \(allowed.upperBound) chữ số."), .normal)
             case .tooManyWildcards:
-                return (L("Nhiều x quá"), L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu."))
+                return (L("Nhiều x quá"), L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu."), .blocked)
             default:
-                return nil
+                return (L("Chỉ gõ chữ số và x"), "", .blocked)
             }
         }
         let p = BlockPattern(raw: s, countryCode: country.code)
-        if p.isPattern {
-            return (L("Sẽ chặn mọi số bắt đầu bằng \(p.displayPrefix)"),
-                    L("Tổng cộng \(p.expandedCount.formatted()) số."))
+        guard p.isPattern else {
+            return (L("Sẽ chặn đúng số này"), L("Cuộc gọi từ \(p.display) sẽ không đổ chuông."), .normal)
         }
-        return (L("Sẽ chặn đúng số này"), L("Cuộc gọi từ \(p.display) sẽ không đổ chuông."))
+        let count = p.expandedCount
+        let total = store.totalCount + count
+        if total > BlockPattern.maxTotalNumbers {
+            let room = max(0, BlockPattern.maxTotalNumbers - store.totalCount)
+            return (L("Quá nhiều: \(count.formatted()) số"),
+                    L("iPhone chỉ còn nạp được \(room.formatted()) số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần."), .blocked)
+        }
+        if count >= Self.wideThreshold {
+            return (L("Dãy rộng: \(count.formatted()) số, dễ chặn nhầm"),
+                    L("Gõ thêm 1 số đầu để còn \((count / 10).formatted()) số."), .warning)
+        }
+        return (L("Sẽ chặn mọi số bắt đầu bằng \(p.displayPrefix)"), L("Tổng cộng \(count.formatted()) số."), .normal)
+    }
+
+    private var isValid: Bool {
+        let s = BlockPattern.normalize(raw)
+        return !s.isEmpty && BlockPattern.validate(s, country: country) == nil && hint.tone != .blocked
     }
 
     var body: some View {
@@ -59,13 +74,18 @@ struct AddBlockView: View {
                         .padding(EdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18))
                         .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
                         .background(Color.csRedTint).clipShape(RoundedRectangle(cornerRadius: 16))
-                } else if let preview {
+                } else {
+                    let h = hint
+                    let titleColor: Color = h.tone == .blocked ? .csRed : h.tone == .warning ? .csOrangeText : .csBlue
+                    let background: Color = h.tone == .blocked ? .csRedTint : h.tone == .warning ? .csOrangeTint : .csBlueTint
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(preview.title).font(CSFont.bodySemibold).foregroundStyle(Color.csBlue).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(preview.detail).font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(h.title).font(CSFont.bodySemibold).foregroundStyle(titleColor).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(h.detail).font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).lineLimit(2).minimumScaleFactor(0.8)
                     }
-                    .frame(minHeight: 56, alignment: .leading)
-                    .csHintBox()
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                    .padding(EdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18))
+                    .background(background)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
             }
             .animation(nil, value: raw)

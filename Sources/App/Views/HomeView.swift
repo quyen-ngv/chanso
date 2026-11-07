@@ -19,7 +19,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
 
             Button { router.push(.addBlock) } label: {
-                tile(icon: "phone.down.fill", title: "Chặn một số", subtitle: "Nhập số hoặc dãy số", primary: false)
+                tile(icon: "phone.down.fill", title: "Chặn số", subtitle: "Nhập số hoặc dãy số", primary: false)
             }
             .buttonStyle(.plain)
 

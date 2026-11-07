@@ -441,22 +441,22 @@
         }
       }
     },
-    "Chặn một số": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Block a number"
-          }
-        }
-      }
-    },
     "Chặn nhóm này": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Block this group"
+          }
+        }
+      }
+    },
+    "Chặn số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block numbers"
           }
         }
       }
@@ -487,6 +487,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blocks exactly one number."
+          }
+        }
+      }
+    },
+    "Chỉ gõ chữ số và x": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digits and x only"
           }
         }
       }
@@ -821,6 +831,16 @@
         }
       }
     },
+    "Dãy rộng: %@ số, dễ chặn nhầm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wide pattern: %@ numbers, may block people you know"
+          }
+        }
+      }
+    },
     "Dãy số": {
       "localizations": {
         "en": {
@@ -887,6 +907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type the leading digits, **x** for any digit"
+          }
+        }
+      }
+    },
+    "Gõ thêm 1 số đầu để còn %@ số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type one more leading digit to narrow it to %@ numbers."
           }
         }
       }
@@ -1267,6 +1297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Too large: together with what you already block it would exceed the %@ numbers iPhone can load."
+          }
+        }
+      }
+    },
+    "Quá nhiều: %@ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many: %@ numbers"
           }
         }
       }
@@ -1677,6 +1717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone hasn't finished loading. Check that chanso is on in Settings and try again."
+          }
+        }
+      }
+    },
+    "iPhone chỉ còn nạp được %@ số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone can only take %@ more numbers. Type more leading digits; each one divides the count by 10."
           }
         }
       }

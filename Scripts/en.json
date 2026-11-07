@@ -196,5 +196,11 @@
   "Quá lớn: cộng với số đang chặn sẽ vượt %@ số iPhone nạp được.": "Too large: together with what you already block it would exceed the %@ numbers iPhone can load.",
   "Không tải được": "Can't download",
   "Đừng thoát app cho đến khi xong": "Don't leave the app until it finishes",
-  "Mất khoảng 1 phút với danh sách lớn. Màn hình sẽ không tự tắt trong lúc này.": "Large lists take about a minute. The screen stays on meanwhile."
+  "Mất khoảng 1 phút với danh sách lớn. Màn hình sẽ không tự tắt trong lúc này.": "Large lists take about a minute. The screen stays on meanwhile.",
+  "Chỉ gõ chữ số và x": "Digits and x only",
+  "Quá nhiều: %@ số": "Too many: %@ numbers",
+  "iPhone chỉ còn nạp được %@ số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần.": "iPhone can only take %@ more numbers. Type more leading digits; each one divides the count by 10.",
+  "Dãy rộng: %@ số, dễ chặn nhầm": "Wide pattern: %@ numbers, may block people you know",
+  "Gõ thêm 1 số đầu để còn %@ số.": "Type one more leading digit to narrow it to %@ numbers.",
+  "Chặn số": "Block numbers"
 }
