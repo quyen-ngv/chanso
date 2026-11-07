@@ -17,7 +17,6 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
         } else {
             if progress.mode == .delta {
                 // iOS mất trạng thái cũ: chuyển sang nạp đầy đủ từ đầu.
-                progress.fallbackReason = "iOS isIncremental=false"
                 progress.mode = .full
                 progress.nextIndex = 0
                 progress.added = 0
