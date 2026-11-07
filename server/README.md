@@ -24,11 +24,11 @@ Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ)
 
 ### Giới hạn số mỗi danh sách
 
-Mỗi danh sách nở ra **tối đa 1.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`). iPhone chỉ nạp được khoảng 1.500.000 số cho mọi danh sách chặn cộng lại, nên một danh sách cộng đồng phải chừa chỗ cho phần còn lại.
+Mỗi danh sách nở ra **tối đa 6.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`), và mỗi dãy vẫn tối đa 6 chữ `x`. iOS nạp được khoảng 6 triệu số; app chanso giới hạn tổng mọi danh sách chặn của người dùng ở 6.000.000 và tự so `numberCount` với chỗ còn trống trước khi tải.
 
 - Số nở ra của một dãy = 10^(số chữ `x`): `0241234xxx` là 1.000 số, `024712xxxxx` là 100.000 số, 6 chữ `x` là 1.000.000 số.
 - `numberCount` = tổng số nở ra của các dãy trong danh sách, không trừ phần trùng nhau giữa các dãy. Đây là cận trên của số app thực sự nạp, nên app có thể so trực tiếp với giới hạn của iPhone trước khi tải. `GET /lists` trả đúng con số này.
-- Kiểm tra ở mọi chỗ ghi: `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
+- Kiểm tra ở mọi chỗ ghi (vượt 6.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
 - Danh sách có từ trước khi có giới hạn mà vượt thì bị ẩn khỏi `GET /lists`, `GET /lists/{id}` trả `404`, trang quản trị đánh dấu "vượt giới hạn" cho tới khi bớt dãy.
 
 ## Trang quản trị (`/admin`)
@@ -74,6 +74,16 @@ Khi cơ sở dữ liệu còn trống, máy chủ nạp 3 danh sách VN để th
 | Đầu số 1900, 024, 028 | `1900xxxx`, `19001xxxxx`, `19006xxxxx`, `024700xxxxx`, `028700xxxxx` | 410.000 |
 
 Bản mẫu đầu tiên nở ra 3–5 triệu số mỗi danh sách, quá lớn cho iPhone. Mỗi lần khởi động, máy chủ thay bản cũ bằng bản trên nếu dãy số còn đúng như bản cũ (quản trị chưa sửa), và tăng `version` để app biết có bản mới. Đây là ví dụ, nên rà lại hoặc ẩn trước khi mở cho người dùng thật.
+
+## Bước sửa dữ liệu một lần (`src/migrations.js`)
+
+Thay đổi dữ liệu cần có trên máy chủ thật được viết thành bước chạy đúng một lần khi khởi động, ghi lại trong bảng `migrations`. Sau đó quản trị sửa tiếp trên web mà không bị ghi đè ở lần khởi động sau.
+
+| Mã | Việc |
+|---|---|
+| `2026-11-07-vpbank` | Tạo danh sách VN "VPBank" (mã `vn-vpbank`), hoặc cập nhật danh sách VN đã có trùng tên: `0248900xxx`, `02xx8900xxx`, `02xx889xxxx`, `02x899xxxxx`, `02xx899xxxx`, tổng 3.101.000 số. |
+
+Thêm bước mới: thêm một mục vào `MIGRATIONS` với mã chưa dùng, rồi triển khai lại.
 
 ## Chạy local
 
@@ -191,6 +201,7 @@ src/admin.js     /admin: đăng nhập, hàng chờ, sửa danh sách (HTML dự
 src/db.js        SQLite: bảng lists, submissions
 src/patterns.js  chuẩn hoá và kiểm tra dãy số
 src/seed.js      danh sách mẫu VN
+src/migrations.js bước sửa dữ liệu một lần (ví dụ danh sách VPBank)
 test/            node --test
 deploy/          script và systemd unit cho VM tcbs-agent
 ```

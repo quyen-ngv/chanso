@@ -142,11 +142,11 @@ test('PIN: phải đúng 8 chữ số, sai nhiều lần thì bị chặn', asyn
   assert.equal((await tryPin(PIN, '2.2.2.2')).status, 303);
 });
 
-test('giới hạn 1.000.000 số mỗi danh sách', async () => {
+test('giới hạn 6.000.000 số mỗi danh sách', async () => {
   const { app, store } = setup();
   const lists = await (await app.request('/api/v1/lists?country=VN')).json();
   for (const l of lists) {
-    assert.ok(l.numberCount <= 1_000_000, `${l.id}: ${l.numberCount}`);
+    assert.ok(l.numberCount <= 6_000_000, `${l.id}: ${l.numberCount}`);
     const d = await (await app.request(`/api/v1/lists/${l.id}`)).json();
     assert.equal(l.numberCount, d.patterns.reduce((s, p) => s + 10 ** (p.split('x').length - 1), 0));
   }
@@ -157,35 +157,67 @@ test('giới hạn 1.000.000 số mỗi danh sách', async () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Lớn', countryCode: 'VN', patterns, appVersion: '1.0' }),
     });
-  // Đúng 1.000.000 thì được, hơn thì bị từ chối với lỗi rõ ràng.
-  assert.equal((await post(['09xxxxxx00', '0912345678'])).status, 422);
-  assert.equal((await post(['090xxxxxx1'])).status, 202);
-  const big = await post(['090xxxxxx2', '091xxxxxx3']);
+  // Mỗi dãy 6 chữ x = 1.000.000 số. Đúng 6.000.000 thì được, hơn thì bị từ chối với lỗi rõ ràng.
+  const million = (n, tail = '1') => Array.from({ length: n }, (_, i) => `09${i}xxxxxx${tail}`);
+  assert.equal((await post(million(6))).status, 202);
+  assert.equal((await post([...million(6, '2'), '0912345678'])).status, 422);
+  const big = await post(million(7, '3'));
   assert.equal(big.status, 422);
   const body = await big.json();
   assert.equal(body.code, 'too_many_numbers');
-  assert.equal(body.numberCount, 2_000_000);
-  assert.match(body.error, /vượt giới hạn 1\.000\.000 số/);
+  assert.equal(body.numberCount, 7_000_000);
+  assert.equal(body.maxNumberCount, 6_000_000);
+  assert.match(body.error, /nở ra 7\.000\.000 số, vượt giới hạn 6\.000\.000 số/);
 
   // Quản trị: duyệt, gộp, sửa đều bị chặn khi vượt.
   const cookie = await login(app);
-  store.addSubmission({ name: 'Vừa', countryCode: 'VN', patterns: ['0912xxxxxx'] });
+  store.addSubmission({ name: 'Vừa', countryCode: 'VN', patterns: million(6, '4') });
   const sub = store.pendingSubmissions().find((s) => s.name === 'Vừa');
-  let r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'X', patterns: '0912xxxxxx\n0913xxxxxx' }));
+  let r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'X', patterns: million(7, '4').join('\n') }));
   assert.equal(r.status, 422);
   assert.match(await r.text(), /vượt giới hạn/);
-  r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'merge', target: 'vn-telesale-ha-noi', patterns: '0912xxxxxx' }));
+  // Hà Nội 400.000 + 6.000.000 sau khi gộp thì vượt.
+  r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'merge', target: 'vn-telesale-ha-noi', patterns: million(6, '4').join('\n') }));
   assert.equal(r.status, 422);
   assert.equal(store.getList('vn-telesale-ha-noi').version, 1);
-  r = await app.request('http://t/admin/lists/vn-telesale-tp-hcm', form(cookie, { action: 'save', name: 'HCM', patterns: '028xxxxxx11\n029xxxxxx11' }));
+  r = await app.request('http://t/admin/lists/vn-telesale-tp-hcm', form(cookie, { action: 'save', name: 'HCM', patterns: million(7, '5').join('\n') }));
   assert.equal(r.status, 422);
   assert.equal(store.getList('vn-telesale-tp-hcm').version, 1);
+  // Trong giới hạn thì duyệt được.
+  r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'Sáu triệu', patterns: million(6, '4').join('\n') }));
+  assert.equal(r.status, 303);
 
   // Danh sách cũ đã vượt (có từ trước khi có giới hạn) thì app không thấy, không tải được.
-  store.db.prepare("UPDATE lists SET number_count = 2000000 WHERE id = 'vn-telesale-tp-hcm'").run();
+  store.db.prepare("UPDATE lists SET number_count = 7000000 WHERE id = 'vn-telesale-tp-hcm'").run();
   const ids = (await (await app.request('/api/v1/lists?country=VN')).json()).map((l) => l.id);
   assert.ok(!ids.includes('vn-telesale-tp-hcm'));
   assert.equal((await app.request('/api/v1/lists/vn-telesale-tp-hcm')).status, 404);
+});
+
+test('VPBank: tạo một lần, đúng 5 dãy và 3.101.000 số, không ghi đè lần sau', async () => {
+  const { runMigrations, VPBANK } = await import('../src/migrations.js');
+  const { app, store } = setup();
+  runMigrations(store, () => {});
+  const l = (await (await app.request('/api/v1/lists?country=VN')).json()).find((x) => x.name === 'VPBank');
+  assert.ok(l);
+  assert.equal(l.numberCount, 3_101_000);
+  assert.equal(l.patternCount, 5);
+  const d = await (await app.request(`/api/v1/lists/${l.id}`)).json();
+  assert.deepEqual(d.patterns, [...VPBANK.patterns].sort());
+  // Quản trị sửa sau đó thì lần khởi động sau không ghi đè.
+  store.updateList(l.id, { patterns: ['0248900xxx'] });
+  runMigrations(store, () => {});
+  assert.deepEqual(store.getList(l.id).patterns, ['0248900xxx']);
+
+  // Đã có danh sách "vpbank" (khác mã) thì cập nhật nó, không tạo bản thứ hai.
+  const s2 = openDb(':memory:');
+  const old = s2.createList({ name: 'vpbank', countryCode: 'VN', patterns: ['0248900xxx'] });
+  runMigrations(s2, () => {});
+  assert.equal(s2.allLists().length, 1);
+  const up = s2.getList(old.id);
+  assert.equal(up.name, 'VPBank');
+  assert.equal(up.numberCount, 3_101_000);
+  assert.equal(up.version, 2);
 });
 
 test('nâng cấp mẫu cũ 5 triệu số, không đụng danh sách quản trị đã sửa', async () => {
