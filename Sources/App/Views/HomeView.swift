@@ -68,7 +68,7 @@ struct HomeView: View {
                         .font(CSFont.size(24, .bold))
                         .foregroundStyle(enabled ? Color.csGreen : Color.csRed)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                    Text("Đã chặn \(store.patterns.count) dãy số và \(store.singleNumbers.count) số")
+                    Text("Đã chặn \(store.allPatternCount) dãy số và \(store.allSingleCount) số")
                         .font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                     if !enabled {
                         Button("Bật trong Cài đặt") { router.go(to: .settings) }

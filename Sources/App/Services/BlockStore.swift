@@ -17,6 +17,9 @@ final class BlockStore: ObservableObject {
 
     var patterns: [BlockPattern] { data.patterns.filter { $0.isPattern } }
     var singleNumbers: [BlockPattern] { data.patterns.filter { !$0.isPattern } }
+    /// Đếm cả các dãy số và số trong danh sách cộng đồng đang dùng (cho thẻ trạng thái ở Trang chính).
+    var allPatternCount: Int { data.allPatterns.filter { $0.isPattern }.count }
+    var allSingleCount: Int { data.allPatterns.filter { !$0.isPattern }.count }
     var communityLists: [InstalledCommunityList] { data.communityLists }
 
     /// Tổng số đang chặn (ước tính, chưa bỏ trùng).

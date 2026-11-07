@@ -95,18 +95,23 @@ struct CommunityView: View {
                  : "\(installed.patterns.count) dãy số · cập nhật \(installed.updatedAt.formatted(date: .numeric, time: .omitted))")
                 .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit()
             HStack(spacing: 10) {
-                Button {
-                    Task { await install(id: installed.id) }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "arrow.clockwise").font(.system(size: 20, weight: .semibold))
-                        Text("Cập nhật")
+                if hasUpdate {
+                    Button {
+                        Task { await install(id: installed.id) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "arrow.clockwise").font(.system(size: 20, weight: .semibold))
+                            Text("Cập nhật")
+                        }
                     }
+                    .buttonStyle(MediumButtonStyle(tone: .blue))
+                    .disabled(busyID == installed.id)
+                    Button("Gỡ") { store.removeCommunity(id: installed.id) }
+                        .buttonStyle(MediumButtonStyle(tone: .redTint)).frame(width: 110)
+                } else {
+                    Button("Gỡ") { store.removeCommunity(id: installed.id) }
+                        .buttonStyle(MediumButtonStyle(tone: .redTint))
                 }
-                .buttonStyle(MediumButtonStyle(tone: .blue))
-                .disabled(busyID == installed.id)
-                Button("Gỡ") { store.removeCommunity(id: installed.id) }
-                    .buttonStyle(MediumButtonStyle(tone: .redTint)).frame(width: 110)
             }
         }
         .csCard(padding: 18)
