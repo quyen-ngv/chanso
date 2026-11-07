@@ -143,7 +143,6 @@
   "Việc nạp bị gián đoạn. Hãy thử lại.": "Loading was interrupted. Please try again.",
   "Vào **Cài đặt** → **Điện thoại**": "Go to **Settings** → **Phone**",
   "Ví dụ: 0241 234 xxx": "Example: 0241 234 xxx",
-  "Ví dụ: 0938 123 456": "Example: 0938 123 456",
   "Về trang chính": "Go to Home",
   "Xem danh sách chặn": "View block list",
   "Xong": "Done",
@@ -215,5 +214,6 @@
   "Chặn tới 10 triệu số làm phiền": "Block up to 10 million numbers",
   "Đang nạp %@ / %@": "Loading %@ / %@",
   "Thử giới hạn iPhone (bản debug)": "Test iPhone limit (debug)",
-  "Thử %@ số": "Try %@ numbers"
+  "Thử %@ số": "Try %@ numbers",
+  "Ví dụ: 0111 123 456": "Example: 0111 123 456"
 }

@@ -20,7 +20,7 @@ struct AddBlockView: View {
         guard !s.isEmpty else {
             return isPattern
                 ? (L("Ví dụ: 0241 234 xxx"), L("Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."), .normal)
-                : (L("Ví dụ: 0938 123 456"), L("Chặn đúng một số."), .normal)
+                : (L("Ví dụ: 0111 123 456"), L("Chặn đúng một số."), .normal)
         }
         if let e = BlockPattern.validate(s, country: country) {
             switch e {
@@ -136,7 +136,7 @@ struct AddBlockView: View {
 
     private var inputField: some View {
         HStack {
-            Text(raw.isEmpty ? (isPattern ? "0241 234 xxx" : "0938 123 456") : country.format(raw))
+            Text(raw.isEmpty ? (isPattern ? "0241 234 xxx" : "0111 123 456") : country.format(raw))
                 .font(CSFont.size(30, .bold))
                 .monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)

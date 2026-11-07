@@ -1550,7 +1550,16 @@
         }
       }
     },
-    "Thử %@ số": {},
+    "Thử %@ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try %@ numbers"
+          }
+        }
+      }
+    },
     "Thử giới hạn iPhone (bản debug)": {
       "localizations": {
         "en": {
@@ -1731,6 +1740,16 @@
         }
       }
     },
+    "Ví dụ: 0111 123 456": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: 0111 123 456"
+          }
+        }
+      }
+    },
     "Ví dụ: 0241 234 xxx": {
       "localizations": {
         "en": {
@@ -1741,16 +1760,7 @@
         }
       }
     },
-    "Ví dụ: 0938 123 456": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Example: 0938 123 456"
-          }
-        }
-      }
-    },
+    "Ví dụ: 0938 123 456": {},
     "Về trang chính": {
       "localizations": {
         "en": {
