@@ -47,29 +47,15 @@ struct PaywallView: View {
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 .padding(12).background(Color.csBackground).clipShape(RoundedRectangle(cornerRadius: 14))
 
-            if let error = storeKit.lastError, !storeKit.isLoadingProduct {
-                VStack(spacing: 6) {
-                    Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed)
-                    if let at = storeKit.lastAttempt {
-                        Text("Lần thử: \(at.formatted(date: .omitted, time: .standard)) · Cửa hàng: \(storeKit.storefront ?? "?")")
-                            .font(CSFont.small).foregroundStyle(Color.csTextSecondary).monospacedDigit()
-                    }
-                }
-                .frame(maxWidth: .infinity)
+            if let error = storeKit.lastError {
+                Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed).frame(maxWidth: .infinity)
             }
         } footer: {
-            Button {
+            Button(storeKit.product == nil ? "Thử kết nối lại App Store" : "Mua · \(storeKit.displayPrice)") {
                 Task { if storeKit.product == nil { await storeKit.load() } else { await storeKit.purchase() } }
-            } label: {
-                HStack(spacing: 12) {
-                    if storeKit.isLoadingProduct || storeKit.isBusy { ProgressView().tint(.white) }
-                    Text(storeKit.isLoadingProduct ? "Đang kết nối App Store…"
-                         : storeKit.product == nil ? "Thử kết nối lại App Store"
-                         : "Mua · \(storeKit.displayPrice)")
-                }
             }
-            .buttonStyle(LargeButtonStyle())
-            .disabled(storeKit.isBusy || storeKit.isLoadingProduct)
+                .buttonStyle(LargeButtonStyle())
+                .disabled(storeKit.isBusy)
         }
         .onChange(of: storeKit.isPurchased) { _, purchased in
             if purchased { router.showPaywall = false; dismiss() }

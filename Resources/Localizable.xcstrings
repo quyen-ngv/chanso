@@ -1249,16 +1249,6 @@
         }
       }
     },
-    "Lần thử: %@ · Cửa hàng: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last try: %@ · Store: %@"
-          }
-        }
-      }
-    },
     "Lỗi StoreKit: %@": {
       "localizations": {
         "en": {
@@ -1951,16 +1941,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sending…"
-          }
-        }
-      }
-    },
-    "Đang kết nối App Store…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecting to App Store…"
           }
         }
       }
