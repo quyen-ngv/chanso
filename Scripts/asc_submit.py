@@ -28,8 +28,9 @@ else:
     sub = out["data"]["id"]
     print("tạo bản nộp:", sub)
 
-st, out = call("GET", f"/v1/reviewSubmissions/{sub}/items")
-if not out.get("data"):
+st, out = call("GET", f"/v1/reviewSubmissions/{sub}/items?include=appStoreVersion")
+has_version = any(i.get("relationships", {}).get("appStoreVersion", {}).get("data") for i in out.get("data", []))
+if not has_version:
     st, out = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
         "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub}},
         "appStoreVersion": {"data": {"type": "appStoreVersions", "id": V}}}}})
