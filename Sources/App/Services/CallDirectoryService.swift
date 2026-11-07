@@ -61,8 +61,12 @@ final class CallDirectoryService: ObservableObject {
             status = .enabled
             return
         }
-        ReloadProgress(state: .idle, added: 0, total: expectedTotal, updatedAt: Date()).write()
-        progress = ReloadProgress.read()
+        // Bắt đầu một lượt mới: extension sẽ nạp từ số 0, theo từng đợt.
+        var initial = ReloadProgress(state: .idle, added: 0, total: expectedTotal, updatedAt: Date())
+        initial.generation = UUID().uuidString
+        initial.nextIndex = 0
+        initial.write()
+        progress = initial
 
         let poller = Task { [weak self] in
             while !Task.isCancelled {
@@ -72,19 +76,26 @@ final class CallDirectoryService: ObservableObject {
         }
         defer { poller.cancel() }
 
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-            manager.reloadExtension(withIdentifier: AppGroup.callDirectoryExtensionID) { error in
-                if let error {
-                    cont.resume(throwing: ReloadError.system(Self.describe(error)))
-                } else {
-                    cont.resume(returning: ())
+        let maxRounds = expectedTotal / ReloadProgress.batchSize + 3
+        for _ in 0..<maxRounds {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                manager.reloadExtension(withIdentifier: AppGroup.callDirectoryExtensionID) { error in
+                    if let error {
+                        cont.resume(throwing: ReloadError.system(Self.describe(error)))
+                    } else {
+                        cont.resume(returning: ())
+                    }
                 }
             }
+            guard let p = ReloadProgress.read() else { throw ReloadError.timeout }
+            progress = p
+            if p.state == .failed {
+                throw ReloadError.system(p.message ?? L("Không nạp được danh sách."))
+            }
+            if p.state == .done || p.nextIndex >= expectedTotal { break }
         }
-        progress = ReloadProgress.read()
-        if let p = progress, p.state == .failed {
-            throw ReloadError.system(p.message ?? L("Không nạp được danh sách."))
-        }
+        guard let final = ReloadProgress.read(), final.state == .done else { throw ReloadError.timeout }
+        progress = final
         await refreshStatus()
     }
 
