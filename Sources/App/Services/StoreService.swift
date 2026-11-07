@@ -30,15 +30,9 @@ final class StoreService: ObservableObject {
 
     func load() async {
         do {
-            let products = try await Product.products(for: [Self.productID])
-            product = products.first
-            if product == nil {
-                lastError = L("App Store chưa trả về sản phẩm \(Self.productID). Thường do hợp đồng Paid Apps chưa ký trên App Store Connect, hoặc sản phẩm mới tạo chưa đồng bộ.")
-            } else {
-                lastError = nil
-            }
+            product = try await Product.products(for: [Self.productID]).first
         } catch {
-            lastError = L("Lỗi StoreKit: \(error.localizedDescription)")
+            lastError = error.localizedDescription
         }
         await refreshEntitlements()
     }

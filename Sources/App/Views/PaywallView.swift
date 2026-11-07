@@ -51,9 +51,7 @@ struct PaywallView: View {
                 Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed).frame(maxWidth: .infinity)
             }
         } footer: {
-            Button(storeKit.product == nil ? "Thử kết nối lại App Store" : "Mua · \(storeKit.displayPrice)") {
-                Task { if storeKit.product == nil { await storeKit.load() } else { await storeKit.purchase() } }
-            }
+            Button("Mua · \(storeKit.displayPrice)") { Task { await storeKit.purchase() } }
                 .buttonStyle(LargeButtonStyle())
                 .disabled(storeKit.isBusy)
         }
