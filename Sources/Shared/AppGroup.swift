@@ -21,11 +21,6 @@ enum AppGroup {
     static var numbersURL: URL { containerURL.appendingPathComponent("numbers.bin") }
     /// Tiến độ nạp số do extension ghi, app đọc để vẽ vòng tiến độ.
     static var progressURL: URL { containerURL.appendingPathComponent("progress.json") }
-    /// Bản sao danh sách mà iPhone đang giữ (sau lần nạp thành công gần nhất), để tính phần khác biệt.
-    static var loadedURL: URL { containerURL.appendingPathComponent("loaded.bin") }
-    /// Phần khác biệt cho lần nạp bổ sung: số cần gỡ và số cần thêm, đều sắp xếp tăng dần.
-    static var deltaRemoveURL: URL { containerURL.appendingPathComponent("delta-remove.bin") }
-    static var deltaAddURL: URL { containerURL.appendingPathComponent("delta-add.bin") }
 
     static func ensureContainer() {
         try? FileManager.default.createDirectory(at: containerURL, withIntermediateDirectories: true)

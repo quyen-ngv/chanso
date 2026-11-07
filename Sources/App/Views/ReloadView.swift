@@ -11,7 +11,6 @@ struct ReloadView: View {
     enum Phase { case saving, loading, done, failed(String) }
     @State private var phase: Phase = .saving
     @State private var total = 0
-    @State private var isDelta = false
 
     var body: some View {
         Group {
@@ -70,9 +69,7 @@ struct ReloadView: View {
     private var countText: String {
         if case .saving = phase { return L("Đang chuẩn bị danh sách…") }
         let added = callDirectory.progress?.added ?? 0
-        let work = callDirectory.progress?.total ?? total
-        if isDelta { return L("Chỉ cập nhật phần thay đổi: \(added.formatted()) trong \(work.formatted())") }
-        return L("Đã nạp \(added.formatted()) trong \(work.formatted()) số")
+        return L("Đã nạp \(added.formatted()) trong \(total.formatted()) số")
     }
 
     private func row(done: Bool, active: Bool, _ text: LocalizedStringKey) -> some View {
@@ -151,16 +148,16 @@ struct ReloadView: View {
 
     private func run() async {
         phase = .saving
-        var plan = BlockStore.ReloadPlan(mode: .full, total: store.totalCount, finalCount: store.totalCount)
-        if !Demo.isEnabled {
-            do { plan = try store.prepareReload() } catch { phase = .failed(error.localizedDescription); return }
+        do {
+            total = Demo.isEnabled ? store.totalCount : try store.writeNumberFile()
+        } catch {
+            phase = .failed(error.localizedDescription)
+            return
         }
-        total = plan.finalCount
-        isDelta = plan.mode == .delta
         phase = .loading
         do {
-            try await callDirectory.reload(expectedTotal: plan.total, mode: plan.mode)
-            store.markReloaded(count: plan.finalCount)
+            try await callDirectory.reload(expectedTotal: total)
+            store.markReloaded(count: total)
             phase = .done
         } catch {
             phase = .failed(error.localizedDescription)

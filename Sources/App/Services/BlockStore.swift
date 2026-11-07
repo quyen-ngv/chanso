@@ -108,42 +108,9 @@ final class BlockStore: ObservableObject {
         return numbers.count
     }
 
-    /// Kế hoạch nạp: so danh sách mới với bản iPhone đang giữ; thay đổi nhỏ thì chỉ gửi phần khác biệt.
-    struct ReloadPlan {
-        var mode: ReloadProgress.Mode
-        var total: Int          // số lượng extension phải xử lý (để vẽ tiến độ)
-        var finalCount: Int     // tổng số iPhone sẽ giữ sau khi xong
-    }
-
-    func prepareReload() throws -> ReloadPlan {
-        if totalCount > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: totalCount) }
-        let numbers = NumberFile.build(from: data.allPatterns)
-        try NumberFile.write(numbers)
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: AppGroup.loadedURL.path), data.lastReloadAt != nil else {
-            return ReloadPlan(mode: .full, total: numbers.count, finalCount: numbers.count)
-        }
-        let loaded = try NumberFile.readAll(at: AppGroup.loadedURL)
-        let (remove, add) = NumberFile.diff(old: loaded, new: numbers)
-        let changes = remove.count + add.count
-        // Thay đổi lớn hơn một nửa danh sách thì nạp lại cả cho chắc.
-        if changes == 0 || changes > max(numbers.count, 1) / 2 {
-            return ReloadPlan(mode: .full, total: numbers.count, finalCount: numbers.count)
-        }
-        try NumberFile.write(remove, to: AppGroup.deltaRemoveURL)
-        try NumberFile.write(add, to: AppGroup.deltaAddURL)
-        return ReloadPlan(mode: .delta, total: changes, finalCount: numbers.count)
-    }
-
-    /// Nạp thành công: numbers.bin trở thành bản iPhone đang giữ.
     func markReloaded(count: Int) {
         data.lastReloadAt = Date()
         data.lastReloadCount = count
-        let fm = FileManager.default
-        try? fm.removeItem(at: AppGroup.loadedURL)
-        try? fm.copyItem(at: AppGroup.numbersURL, to: AppGroup.loadedURL)
-        try? fm.removeItem(at: AppGroup.deltaRemoveURL)
-        try? fm.removeItem(at: AppGroup.deltaAddURL)
         persist(dirty: false)
     }
 

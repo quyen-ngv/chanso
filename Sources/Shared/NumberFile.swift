@@ -44,26 +44,6 @@ enum NumberFile {
         return read
     }
 
-    /// Đọc cả tệp thành mảng (dùng cho tệp vừa phải, ≤ 10 triệu số = 80 MB).
-    static func readAll(at url: URL) throws -> [Int64] {
-        var out: [Int64] = []
-        out.reserveCapacity(count(at: url))
-        try forEach(at: url) { out.append($0) }
-        return out
-    }
-
-    /// So hai danh sách đã sắp xếp: trả về (cần gỡ, cần thêm) để đi từ `old` sang `new`.
-    static func diff(old: [Int64], new: [Int64]) -> (remove: [Int64], add: [Int64]) {
-        var remove: [Int64] = [], add: [Int64] = []
-        var i = 0, j = 0
-        while i < old.count || j < new.count {
-            if j == new.count || (i < old.count && old[i] < new[j]) { remove.append(old[i]); i += 1 }
-            else if i == old.count || new[j] < old[i] { add.append(new[j]); j += 1 }
-            else { i += 1; j += 1 }
-        }
-        return (remove, add)
-    }
-
     /// Gộp mọi dãy số thành một mảng đã sắp xếp, bỏ trùng.
     static func build(from patterns: [BlockPattern]) -> [Int64] {
         var all: [Int64] = []
@@ -84,8 +64,6 @@ enum NumberFile {
 /// Extension ghi tiến độ vào đây, app đọc để hiện phần trăm.
 struct ReloadProgress: Codable {
     enum State: String, Codable { case idle, loading, done, failed }
-    /// `full`: xoá hết rồi nạp lại numbers.bin theo đợt. `delta`: chỉ gỡ delta-remove.bin và thêm delta-add.bin.
-    enum Mode: String, Codable { case full, delta }
     var state: State
     var added: Int
     var total: Int
@@ -95,9 +73,6 @@ struct ReloadProgress: Codable {
     var nextIndex: Int = 0
     /// Mỗi lượt nạp đầy đủ có một mã; đổi mã là bắt đầu lại từ 0.
     var generation: String = ""
-    var mode: Mode = .full
-    /// Chế độ delta: đã gỡ xong các số cần gỡ chưa.
-    var removalsDone: Bool = false
 
     /// Số lượng tối đa mỗi lần iOS gọi extension, để không vượt bộ nhớ rất thấp của extension.
     static let batchSize = 300_000
