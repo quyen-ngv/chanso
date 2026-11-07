@@ -216,5 +216,8 @@
   "Thử giới hạn iPhone (bản debug)": "Test iPhone limit (debug)",
   "Thử %@ số": "Try %@ numbers",
   "Ví dụ: 0111 123 456": "Example: 0111 123 456",
-  "Chỉ cập nhật phần thay đổi: %@ trong %@": "Updating only what changed: %@ of %@"
+  "Chỉ cập nhật phần thay đổi: %@ trong %@": "Updating only what changed: %@ of %@",
+  "App Store chưa trả về sản phẩm %@. Thường do hợp đồng Paid Apps chưa ký trên App Store Connect, hoặc sản phẩm mới tạo chưa đồng bộ.": "The App Store returned no product %@. Usually the Paid Apps agreement isn't signed in App Store Connect, or the new product hasn't synced yet.",
+  "Lỗi StoreKit: %@": "StoreKit error: %@",
+  "Thử kết nối lại App Store": "Retry App Store connection"
 }

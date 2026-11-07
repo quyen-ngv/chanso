@@ -211,6 +211,16 @@
         }
       }
     },
+    "App Store chưa trả về sản phẩm %@. Thường do hợp đồng Paid Apps chưa ký trên App Store Connect, hoặc sản phẩm mới tạo chưa đồng bộ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store returned no product %@. Usually the Paid Apps agreement isn't signed in App Store Connect, or the new product hasn't synced yet."
+          }
+        }
+      }
+    },
     "Bạn chưa gõ số.": {
       "localizations": {
         "en": {
@@ -569,6 +579,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blocks exactly one number."
+          }
+        }
+      }
+    },
+    "Chỉ cập nhật phần thay đổi: %@ trong %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating only what changed: %@ of %@"
           }
         }
       }
@@ -1229,6 +1249,16 @@
         }
       }
     },
+    "Lỗi StoreKit: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StoreKit error: %@"
+          }
+        }
+      }
+    },
     "Mua bản đầy đủ": {
       "localizations": {
         "en": {
@@ -1566,6 +1596,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Test iPhone limit (debug)"
+          }
+        }
+      }
+    },
+    "Thử kết nối lại App Store": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry App Store connection"
           }
         }
       }
