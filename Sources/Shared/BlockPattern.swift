@@ -35,8 +35,8 @@ struct BlockPattern: Identifiable, Codable, Hashable {
 
     /// Giới hạn an toàn cho một dãy số (6 chữ `x` = 1.000.000 số).
     static let maxWildcards = 6
-    /// Tổng số tối đa toàn danh sách. iOS nạp được khoảng 6 triệu số (48 MB), các app khác đang dùng mức này.
-    static let maxTotalNumbers = 6_000_000
+    /// Tổng số tối đa toàn danh sách. Đo thực tế trên iPhone 12 Pro Max, iOS 27.2: 10 triệu số nạp xong sau 82 giây.
+    static let maxTotalNumbers = 10_000_000
 
     var country: Country { Country.byCode(countryCode) ?? .vietnam }
 
