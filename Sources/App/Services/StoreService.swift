@@ -51,7 +51,7 @@ final class StoreService: ObservableObject {
     }
 
     /// Giá hiển thị theo cửa hàng của người dùng; chưa tải được thì hiện giá Việt Nam.
-    var displayPrice: String { product?.displayPrice ?? "50.000₫" }
+    var displayPrice: String { product?.displayPrice ?? "130.000₫" }
 
     func purchase() async {
         guard let product else {

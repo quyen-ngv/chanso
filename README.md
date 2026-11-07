@@ -53,5 +53,5 @@ App gọi `https://chanso.livyatan.buzz/api/v1`, JSON, ngày theo ISO 8601:
 
 ## Mua và dùng thử
 
-- Sản phẩm StoreKit không tiêu hao `buzz.livyatan.chanso.full`, tạo trong App Store Connect với bậc giá tương đương 50.000₫.
+- Sản phẩm StoreKit không tiêu hao `buzz.livyatan.chanso.full`, tạo trong App Store Connect với bậc giá tương đương 130.000₫ (khoảng 5 USD).
 - Dùng thử 3 ngày tính trong app từ lần mở đầu, lưu ở Keychain và iCloud Key-Value Store. Để iCloud KVS hoạt động cần bật capability iCloud → Key-value storage cho target `chanso` trong Xcode (không bắt buộc, không có thì chỉ dùng Keychain).

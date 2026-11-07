@@ -212,5 +212,6 @@
   "Cập nhật danh sách": "Update list",
   "Gỡ khỏi máy": "Remove from this phone",
   "%lld dãy số · %@ người dùng": "%lld patterns · %@ users",
-  "Chặn tới 10 triệu số làm phiền": "Block up to 10 million numbers"
+  "Chặn tới 10 triệu số làm phiền": "Block up to 10 million numbers",
+  "Đang nạp %@ / %@": "Loading %@ / %@"
 }

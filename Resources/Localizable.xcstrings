@@ -1887,7 +1887,16 @@
         }
       }
     },
-    "Đang nạp %@ / %@": {},
+    "Đang nạp %@ / %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading %@ / %@"
+          }
+        }
+      }
+    },
     "Đang tải danh sách…": {
       "localizations": {
         "en": {

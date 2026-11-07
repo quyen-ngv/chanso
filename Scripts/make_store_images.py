@@ -22,7 +22,7 @@ CAPTIONS = {
         "community": "Dùng chung danh sách\ncủa cộng đồng",
         "communityDetail": "Xem rõ từng dãy số\ntrước khi tải về",
         "settings": "Tiếng Việt, tiếng Anh,\nhơn 230 quốc gia",
-        "paywall": "10 triệu số, dùng thử 3 ngày,\nmua một lần 50.000₫",
+        "paywall": "10 triệu số, dùng thử 3 ngày,\nmua một lần 130.000₫",
     },
     "en": {
         "welcome": "Block up to 10 million\nnuisance numbers",

@@ -113,7 +113,7 @@ Vùng chạm tối thiểu 44, khe giữa hai vùng chạm tối thiểu 8.
 
 ## 8. Danh sách màn hình
 
-1. Chào mừng · 2. Trang chính · 3. Chặn số mới · 4. Hướng dẫn chụp màn hình · 5. Gợi ý chặn · 6. Danh sách chặn · 7. Cài đặt và bật chặn · 8. Mua một lần 50.000₫ · 9. Đang đưa số vào iPhone · 10. Đã chặn xong · 11. Danh sách cộng đồng · 12. Chia sẻ danh sách.
+1. Chào mừng · 2. Trang chính · 3. Chặn số mới · 4. Hướng dẫn chụp màn hình · 5. Gợi ý chặn · 6. Danh sách chặn · 7. Cài đặt và bật chặn · 8. Mua một lần 130.000₫ · 9. Đang đưa số vào iPhone · 10. Đã chặn xong · 11. Danh sách cộng đồng · 12. Chia sẻ danh sách.
 
 Luồng lần đầu: 1 → 2. Không có bước nhập danh sách chặn cũ (đã bỏ).
 
@@ -122,7 +122,7 @@ Luồng lần đầu: 1 → 2. Không có bước nhập danh sách chặn cũ (
 - Dùng thử 3 ngày, đủ mọi tính năng, không cần đăng nhập hay nhập thẻ.
 - Ngày bắt đầu lưu ở iCloud Key-Value Store và Keychain để xoá app cài lại không được thêm 3 ngày. Không có iCloud thì chỉ dùng Keychain.
 - Hết hạn: mở app hiện màn 8. Danh sách đã chặn vẫn hoạt động trong iPhone (extension vẫn giữ số). Không mua thì không thêm số mới, không đọc số từ ảnh, không nhận cập nhật cộng đồng.
-- Mua một lần 50.000₫ là sản phẩm không tiêu hao (non-consumable) qua StoreKit 2, có nút Khôi phục. Dùng thử là logic của app, không phải introductory offer của Apple (Apple chỉ cho introductory offer với gói đăng ký).
+- Mua một lần 130.000₫ là sản phẩm không tiêu hao (non-consumable) qua StoreKit 2, có nút Khôi phục. Dùng thử là logic của app, không phải introductory offer của Apple (Apple chỉ cho introductory offer với gói đăng ký).
 - Trang chính và Cài đặt luôn hiện số ngày dùng thử còn lại (17/600 xanh).
 
 ## 11. Nhiều quốc gia và ngôn ngữ
@@ -132,7 +132,7 @@ Luồng lần đầu: 1 → 2. Không có bước nhập danh sách chặn cũ (
 - Số người dùng gõ luôn là số nội địa, không có mã nước; app tự thêm mã nước khi nạp vào iPhone. Mẫu `x` vẫn là một chữ số bất kỳ ở mọi nước.
 - **Cộng đồng theo quốc gia:** máy chủ lưu mỗi danh sách kèm mã nước; app chỉ gọi lấy danh sách của nước đang chọn. Gửi lên kèm mã nước của người gửi. Quản trị viên duyệt theo từng nước.
 - **Ngôn ngữ:** mọi chữ qua String Catalog, có tiếng Việt và tiếng Anh ngay bản đầu, thêm ngôn ngữ khác sau. Ngôn ngữ theo iPhone, người dùng đổi riêng cho app trong Cài đặt của iOS. Nhãn nút khi dịch không dài hơn 1,3 lần bản gốc; vẫn phải một dòng ở cỡ chữ AX2.
-- Tên app "chanso" giữ nguyên ở mọi ngôn ngữ. Giá hiện theo StoreKit (đồng tiền của từng cửa hàng), đặt bậc tương đương 50.000₫ cho các nước khác.
+- Tên app "chanso" giữ nguyên ở mọi ngôn ngữ. Giá hiện theo StoreKit (đồng tiền của từng cửa hàng), đặt bậc tương đương 130.000₫ cho các nước khác.
 - Ngày, số đếm (1.000 / 1,000) định dạng theo locale của người dùng.
 
 ## 9. Danh sách cộng đồng (máy chủ)
