@@ -36,7 +36,6 @@
   "Chưa tải được": "Couldn't load",
   "Chưa đưa được vào iPhone": "Not added to iPhone yet",
   "Chặn": "Block",
-  "Chặn bao nhiêu dãy số và số cũng được": "Block as many patterns and numbers as you like",
   "Chặn cuộc gọi làm phiền": "Block nuisance calls",
   "Chặn cả %lld nhóm": "Block all %lld groups",
   "Chặn dãy số này": "Block this pattern",
@@ -212,5 +211,6 @@
   "Đang tải nội dung…": "Loading contents…",
   "Cập nhật danh sách": "Update list",
   "Gỡ khỏi máy": "Remove from this phone",
-  "%lld dãy số · %@ người dùng": "%lld patterns · %@ users"
+  "%lld dãy số · %@ người dùng": "%lld patterns · %@ users",
+  "Chặn tới 10 triệu số làm phiền": "Block up to 10 million numbers"
 }

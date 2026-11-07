@@ -11,9 +11,9 @@ FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
 CAPTIONS = {
     "vi": {
-        "welcome": "Chặn cuộc gọi làm phiền,\nai cũng dùng được",
+        "welcome": "Chặn tới 10 triệu số làm phiền,\nai cũng dùng được",
         "home": "Một màn hình,\nthấy ngay đang được bảo vệ",
-        "addBlock": "Chặn cả dãy số\nchỉ với chữ x",
+        "addBlock": "Một chữ x chặn cả dãy,\ntối đa 10 triệu số",
         "scan": "Chụp màn hình cuộc gọi,\napp tự tìm số làm phiền",
         "suggestions": "Gợi ý số gọi lặp lại,\nbạn chỉ cần duyệt",
         "loading": "Nạp thẳng vào\ndanh sách chặn của iPhone",
@@ -22,12 +22,12 @@ CAPTIONS = {
         "community": "Dùng chung danh sách\ncủa cộng đồng",
         "communityDetail": "Xem rõ từng dãy số\ntrước khi tải về",
         "settings": "Tiếng Việt, tiếng Anh,\nhơn 230 quốc gia",
-        "paywall": "Dùng thử 3 ngày,\nmua một lần 50.000₫",
+        "paywall": "10 triệu số, dùng thử 3 ngày,\nmua một lần 50.000₫",
     },
     "en": {
-        "welcome": "Block nuisance calls,\neasy for everyone",
+        "welcome": "Block up to 10 million\nnuisance numbers",
         "home": "One screen shows\nyou're protected",
-        "addBlock": "Block whole number\nranges with x",
+        "addBlock": "One x blocks a whole range,\nup to 10 million numbers",
         "scan": "Screenshot your calls,\nthe app finds the spam",
         "suggestions": "Repeat callers suggested,\nyou just approve",
         "loading": "Loaded straight into\niPhone's block list",
@@ -36,7 +36,7 @@ CAPTIONS = {
         "community": "Share block lists\nwith the community",
         "communityDetail": "See every pattern\nbefore you download",
         "settings": "Vietnamese, English,\n230+ countries",
-        "paywall": "3-day free trial,\none-time purchase",
+        "paywall": "10 million numbers, 3-day trial,\none-time purchase",
     },
 }
 
