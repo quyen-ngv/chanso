@@ -84,6 +84,11 @@ struct SettingsView: View {
             }
             .csCard(padding: 0)
 
+            #if DEBUG
+            Button("Thử giới hạn iPhone (bản debug)") { router.push(.limitTest) }
+                .buttonStyle(MediumButtonStyle(tone: .gray))
+            #endif
+
             Text("Chanso \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") · Mọi dữ liệu ở trên máy bạn.")
                 .font(CSFont.small).foregroundStyle(Color.csTextSecondary).frame(maxWidth: .infinity)
         }

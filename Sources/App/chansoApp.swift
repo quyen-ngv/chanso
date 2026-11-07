@@ -70,6 +70,7 @@ enum Route: Hashable {
     case communityDetail(CommunityListSummary)
     case share
     case countryPicker
+    case limitTest
 }
 
 @MainActor

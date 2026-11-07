@@ -89,6 +89,12 @@ struct RouteView: View {
         case .communityDetail(let summary): CommunityDetailView(summary: summary)
         case .share: ShareView()
         case .countryPicker: CountryPickerView()
+        case .limitTest:
+            #if DEBUG
+            LimitTestView()
+            #else
+            EmptyView()
+            #endif
         }
     }
 }
