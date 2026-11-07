@@ -28,11 +28,11 @@ Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ)
 
 ### Giới hạn số mỗi danh sách
 
-Mỗi danh sách nở ra **tối đa 6.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`), và mỗi dãy vẫn tối đa 6 chữ `x`. iOS nạp được khoảng 6 triệu số; app chanso giới hạn tổng mọi danh sách chặn của người dùng ở 6.000.000 và tự so `numberCount` với chỗ còn trống trước khi tải.
+Mỗi danh sách nở ra **tối đa 10.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`), và mỗi dãy vẫn tối đa 6 chữ `x`. Đo trên iPhone (iOS 27.2), 10 triệu số nạp xong sau khoảng 82 giây; app Chanso giới hạn tổng mọi danh sách chặn của người dùng ở 10.000.000 và tự so `numberCount` với chỗ còn trống trước khi tải.
 
 - Số nở ra của một dãy = 10^(số chữ `x`): `0241234xxx` là 1.000 số, `024712xxxxx` là 100.000 số, 6 chữ `x` là 1.000.000 số.
 - `numberCount` = tổng số nở ra của các dãy trong danh sách, không trừ phần trùng nhau giữa các dãy. Đây là cận trên của số app thực sự nạp, nên app có thể so trực tiếp với giới hạn của iPhone trước khi tải. `GET /lists` trả đúng con số này.
-- Kiểm tra ở mọi chỗ ghi (vượt 6.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
+- Kiểm tra ở mọi chỗ ghi (vượt 10.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
 - Danh sách có từ trước khi có giới hạn mà vượt thì bị ẩn khỏi `GET /lists`, `GET /lists/{id}` trả `404`, trang quản trị đánh dấu "vượt giới hạn" cho tới khi bớt dãy.
 
 ## Trang quản trị (`/admin`)

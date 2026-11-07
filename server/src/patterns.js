@@ -5,9 +5,9 @@ export const MIN_LENGTH = 6;
 export const MAX_LENGTH = 13;
 export const MAX_WILDCARDS = 6;
 export const MAX_PATTERNS_PER_LIST = 2000;
-// Tổng số mà một danh sách nở ra (mỗi chữ x nhân 10). iOS nạp được khoảng 6 triệu số
-// (app chanso giới hạn tổng mọi danh sách chặn ở 6.000.000), nên một danh sách không được vượt mức đó.
-export const MAX_NUMBERS_PER_LIST = 6_000_000;
+// Tổng số mà một danh sách nở ra (mỗi chữ x nhân 10). Đo trên iPhone (iOS 27.2): 10 triệu số nạp xong
+// sau khoảng 82 giây; app Chanso giới hạn tổng mọi danh sách chặn ở 10.000.000, nên một danh sách không vượt mức đó.
+export const MAX_NUMBERS_PER_LIST = 10_000_000;
 
 /** Bỏ khoảng trắng, dấu chấm, gạch; đổi X/*\/#/? thành x. Không bỏ dấu + (dạng quốc tế bị từ chối). */
 export function normalizePattern(input) {
