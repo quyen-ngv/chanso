@@ -9,7 +9,7 @@ struct HomeView: View {
 
     var body: some View {
         TabScreen {
-            ScreenTitle(text: String(localized: "Trang chính"))
+            ScreenTitle(text: L("Trang chính"))
 
             statusCard
 
@@ -43,7 +43,7 @@ struct HomeView: View {
 
             if let latest = store.data.patterns.first {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(text: String(localized: "Mới chặn gần đây"))
+                    SectionHeader(text: L("Mới chặn gần đây"))
                     HStack {
                         Text(latest.display).font(CSFont.subheading).monospacedDigit()
                         Spacer()
@@ -88,7 +88,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Có thay đổi chưa đưa vào iPhone").font(CSFont.bodySemibold).foregroundStyle(Color.csBlue)
             Button("Đưa vào iPhone ngay") {
-                router.push(.reload(ReloadJob(summary: String(localized: "Danh sách chặn mới nhất"))))
+                router.push(.reload(ReloadJob(summary: L("Danh sách chặn mới nhất"))))
             }
             .buttonStyle(MediumButtonStyle(tone: .blue))
         }

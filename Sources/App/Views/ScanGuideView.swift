@@ -11,8 +11,8 @@ struct ScanGuideView: View {
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Trang chính")) { router.pop() }
-            ScreenTitle(text: String(localized: "Tìm số làm phiền"))
+            BackLink(title: L("Trang chính")) { router.pop() }
+            ScreenTitle(text: L("Tìm số làm phiền"))
             Text("iPhone không cho app xem cuộc gọi. Bạn chụp màn hình, app đọc số từ ảnh.")
                 .font(CSFont.body).foregroundStyle(Color.csTextSecondary)
 

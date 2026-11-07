@@ -9,9 +9,15 @@ struct ChansoApp: App {
     @StateObject private var router = Router()
     @StateObject private var settings = AppSettings()
 
+    init() {
+        LanguageManager.apply()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .id(settings.language)
+                .environment(\.locale, LanguageManager.locale)
                 .environmentObject(store)
                 .environmentObject(callDirectory)
                 .environmentObject(trial)
@@ -49,10 +55,14 @@ final class AppSettings: ObservableObject {
     @Published var bigText: Bool {
         didSet { UserDefaults.standard.set(bigText, forKey: "chanso.bigText") }
     }
+    @Published var language: AppLanguage {
+        didSet { LanguageManager.current = language }
+    }
 
     init() {
         hasOnboarded = UserDefaults.standard.bool(forKey: "chanso.hasOnboarded")
         bigText = UserDefaults.standard.bool(forKey: "chanso.bigText")
+        language = LanguageManager.current
     }
 }
 

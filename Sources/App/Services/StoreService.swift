@@ -56,7 +56,7 @@ final class StoreService: ObservableObject {
     func purchase() async {
         guard let product else {
             await load()
-            if self.product == nil { lastError = String(localized: "Chưa kết nối được App Store. Hãy thử lại sau."); return }
+            if self.product == nil { lastError = L("Chưa kết nối được App Store. Hãy thử lại sau."); return }
             await purchase(); return
         }
         isBusy = true
@@ -84,7 +84,7 @@ final class StoreService: ObservableObject {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            if !isPurchased { lastError = String(localized: "Không thấy giao dịch mua nào trên tài khoản Apple này.") }
+            if !isPurchased { lastError = L("Không thấy giao dịch mua nào trên tài khoản Apple này.") }
         } catch {
             lastError = error.localizedDescription
         }

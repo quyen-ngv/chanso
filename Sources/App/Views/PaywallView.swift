@@ -54,9 +54,6 @@ struct PaywallView: View {
             Button("Mua · \(storeKit.displayPrice)") { Task { await storeKit.purchase() } }
                 .buttonStyle(LargeButtonStyle())
                 .disabled(storeKit.isBusy)
-            Button("Đã mua rồi? Khôi phục") { Task { await storeKit.restore() } }
-                .buttonStyle(TextLinkStyle())
-                .disabled(storeKit.isBusy)
         }
         .onChange(of: storeKit.isPurchased) { _, purchased in
             if purchased { router.showPaywall = false; dismiss() }

@@ -1141,6 +1141,16 @@
         }
       }
     },
+    "Ngôn ngữ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
     "Người dùng khác chia sẻ, đã được duyệt.": {
       "localizations": {
         "en": {
@@ -1787,16 +1797,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved in the app"
-          }
-        }
-      }
-    },
-    "Đã mua rồi? Khôi phục": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Already bought? Restore"
           }
         }
       }

@@ -44,8 +44,8 @@ final class CommunityAPI {
 
         var errorDescription: String? {
             switch self {
-            case .badStatus(let code): return String(localized: "Máy chủ trả lời lỗi (\(code)). Hãy thử lại sau.")
-            case .offline: return String(localized: "Không có mạng. Hãy kiểm tra Wi-Fi hoặc 4G rồi thử lại.")
+            case .badStatus(let code): return L("Máy chủ trả lời lỗi (\(code)). Hãy thử lại sau.")
+            case .offline: return L("Không có mạng. Hãy kiểm tra Wi-Fi hoặc 4G rồi thử lại.")
             }
         }
     }

@@ -9,13 +9,13 @@ struct BlockListView: View {
 
     var body: some View {
         TabScreen {
-            ScreenTitle(text: String(localized: "Danh sách chặn"))
+            ScreenTitle(text: L("Danh sách chặn"))
 
             if store.isDirty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Có thay đổi chưa đưa vào iPhone").font(CSFont.bodySemibold).foregroundStyle(Color.csBlue)
                     Button("Đưa vào iPhone ngay") {
-                        router.push(.reload(ReloadJob(summary: String(localized: "Danh sách chặn mới nhất"))))
+                        router.push(.reload(ReloadJob(summary: L("Danh sách chặn mới nhất"))))
                     }
                     .buttonStyle(MediumButtonStyle(tone: .blue))
                 }
@@ -32,16 +32,16 @@ struct BlockListView: View {
             }
 
             if !store.patterns.isEmpty {
-                section(String(localized: "Dãy số · \(store.patterns.count)"), store.patterns) { p in
-                    String(localized: "\(p.expandedCount.formatted()) số")
+                section(L("Dãy số · \(store.patterns.count)"), store.patterns) { p in
+                    L("\(p.expandedCount.formatted()) số")
                 }
             }
             if !store.singleNumbers.isEmpty {
-                section(String(localized: "Số cụ thể · \(store.singleNumbers.count)"), store.singleNumbers) { _ in nil }
+                section(L("Số cụ thể · \(store.singleNumbers.count)"), store.singleNumbers) { _ in nil }
             }
             if !store.communityLists.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(text: String(localized: "Danh sách cộng đồng · \(store.communityLists.count)"))
+                    SectionHeader(text: L("Danh sách cộng đồng · \(store.communityLists.count)"))
                     VStack(spacing: 0) {
                         ForEach(store.communityLists) { list in
                             HStack(spacing: 12) {
@@ -65,7 +65,7 @@ struct BlockListView: View {
                 .padding(.top, 8)
         }
         .confirmationDialog(
-            toRemove.map { String(localized: "Bỏ chặn \($0.display)?") } ?? "",
+            toRemove.map { L("Bỏ chặn \($0.display)?") } ?? "",
             isPresented: Binding(get: { toRemove != nil }, set: { if !$0 { toRemove = nil } }),
             titleVisibility: .visible
         ) {
@@ -78,7 +78,7 @@ struct BlockListView: View {
             Text("Các số này sẽ gọi được đến bạn sau khi bạn đưa thay đổi vào iPhone.")
         }
         .confirmationDialog(
-            listToRemove.map { String(localized: "Gỡ danh sách \($0.name)?") } ?? "",
+            listToRemove.map { L("Gỡ danh sách \($0.name)?") } ?? "",
             isPresented: Binding(get: { listToRemove != nil }, set: { if !$0 { listToRemove = nil } }),
             titleVisibility: .visible
         ) {

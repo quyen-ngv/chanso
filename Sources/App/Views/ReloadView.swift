@@ -62,9 +62,9 @@ struct ReloadView: View {
     }
 
     private var countText: String {
-        if case .saving = phase { return String(localized: "Đang chuẩn bị danh sách…") }
+        if case .saving = phase { return L("Đang chuẩn bị danh sách…") }
         let added = callDirectory.progress?.added ?? 0
-        return String(localized: "Đã nạp \(added.formatted()) trong \(total.formatted()) số")
+        return L("Đã nạp \(added.formatted()) trong \(total.formatted()) số")
     }
 
     private func row(done: Bool, active: Bool, _ text: LocalizedStringKey) -> some View {
@@ -110,7 +110,7 @@ struct ReloadView: View {
 
     private func failed(_ message: String) -> some View {
         ScreenScaffold {
-            ScreenTitle(text: String(localized: "Chưa đưa được vào iPhone")).padding(.top, 36)
+            ScreenTitle(text: L("Chưa đưa được vào iPhone")).padding(.top, 36)
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
                     StatusIcon(systemName: "exclamationmark.circle.fill", color: .csRed, tint: .csRedTint)

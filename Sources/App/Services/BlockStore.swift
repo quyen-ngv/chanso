@@ -31,15 +31,15 @@ final class BlockStore: ObservableObject {
             switch self {
             case .invalid(let e):
                 switch e {
-                case .empty: return String(localized: "Bạn chưa gõ số.")
-                case .badCharacters: return String(localized: "Chỉ gõ chữ số và x.")
-                case .tooManyWildcards: return String(localized: "Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu.")
+                case .empty: return L("Bạn chưa gõ số.")
+                case .badCharacters: return L("Chỉ gõ chữ số và x.")
+                case .tooManyWildcards: return L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu.")
                 case .badLength(let allowed):
-                    return String(localized: "Số phải dài từ \(allowed.lowerBound) đến \(allowed.upperBound) chữ số.")
+                    return L("Số phải dài từ \(allowed.lowerBound) đến \(allowed.upperBound) chữ số.")
                 }
-            case .duplicate: return String(localized: "Số này đã có trong danh sách chặn.")
+            case .duplicate: return L("Số này đã có trong danh sách chặn.")
             case .overLimit(let total):
-                return String(localized: "Danh sách sẽ có \(total.formatted()) số, vượt mức iPhone nạp được. Hãy gõ thêm số đầu.")
+                return L("Danh sách sẽ có \(total.formatted()) số, vượt mức iPhone nạp được. Hãy gõ thêm số đầu.")
             }
         }
     }

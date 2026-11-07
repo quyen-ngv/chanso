@@ -16,8 +16,8 @@ enum OCRService {
 
         var errorDescription: String? {
             switch self {
-            case .noImage: return String(localized: "Không mở được ảnh.")
-            case .nothingFound: return String(localized: "Không thấy số điện thoại nào trong ảnh. Hãy chụp lại rõ hơn.")
+            case .noImage: return L("Không mở được ảnh.")
+            case .nothingFound: return L("Không thấy số điện thoại nào trong ảnh. Hãy chụp lại rõ hơn.")
             }
         }
     }

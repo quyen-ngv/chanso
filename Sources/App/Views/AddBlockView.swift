@@ -19,31 +19,31 @@ struct AddBlockView: View {
         let s = BlockPattern.normalize(raw)
         guard !s.isEmpty else {
             return isPattern
-                ? (String(localized: "Ví dụ: 0241 234 xxx"), String(localized: "Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."))
-                : (String(localized: "Ví dụ: 0938 123 456"), String(localized: "Chặn đúng một số."))
+                ? (L("Ví dụ: 0241 234 xxx"), L("Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."))
+                : (L("Ví dụ: 0938 123 456"), L("Chặn đúng một số."))
         }
         if let e = BlockPattern.validate(s, country: country) {
             switch e {
             case .badLength(let allowed):
-                return (String(localized: "Gõ tiếp cho đủ số"), String(localized: "Số thường dài \(allowed.lowerBound) đến \(allowed.upperBound) chữ số."))
+                return (L("Gõ tiếp cho đủ số"), L("Số thường dài \(allowed.lowerBound) đến \(allowed.upperBound) chữ số."))
             case .tooManyWildcards:
-                return (String(localized: "Nhiều x quá"), String(localized: "Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu."))
+                return (L("Nhiều x quá"), L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu."))
             default:
                 return nil
             }
         }
         let p = BlockPattern(raw: s, countryCode: country.code)
         if p.isPattern {
-            return (String(localized: "Sẽ chặn mọi số bắt đầu bằng \(p.displayPrefix)"),
-                    String(localized: "Tổng cộng \(p.expandedCount.formatted()) số."))
+            return (L("Sẽ chặn mọi số bắt đầu bằng \(p.displayPrefix)"),
+                    L("Tổng cộng \(p.expandedCount.formatted()) số."))
         }
-        return (String(localized: "Sẽ chặn đúng số này"), String(localized: "Cuộc gọi từ \(p.display) sẽ không đổ chuông."))
+        return (L("Sẽ chặn đúng số này"), L("Cuộc gọi từ \(p.display) sẽ không đổ chuông."))
     }
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Trang chính")) { router.pop() }
-            ScreenTitle(text: String(localized: "Chặn số mới"))
+            BackLink(title: L("Trang chính")) { router.pop() }
+            ScreenTitle(text: L("Chặn số mới"))
 
             segmented
 
@@ -136,9 +136,9 @@ struct AddBlockView: View {
             let p = try store.add(raw: raw)
             let summary: String
             if p.isPattern {
-                summary = String(localized: "\(p.expandedCount.formatted()) số bắt đầu bằng \(p.displayPrefix)")
+                summary = L("\(p.expandedCount.formatted()) số bắt đầu bằng \(p.displayPrefix)")
             } else {
-                summary = String(localized: "Số \(p.display)")
+                summary = L("Số \(p.display)")
             }
             raw = ""
             router.push(.reload(ReloadJob(summary: summary)))

@@ -178,7 +178,6 @@
   "Đã chặn xong": "All blocked",
   "Đã gửi": "Sent",
   "Đã lưu vào app": "Saved in the app",
-  "Đã mua rồi? Khôi phục": "Already bought? Restore",
   "Đã mua, cảm ơn bạn.": "Purchased, thank you.",
   "Đã nạp %@ trong %@ số": "Loaded %@ of %@ numbers",
   "Đóng": "Close",
@@ -189,5 +188,6 @@
   "Đổi quốc gia, hiện là %@": "Change country, currently %@",
   "Đủ mọi tính năng trong 3 ngày. Sau đó mua một lần %@, không thu phí hằng tháng.": "Every feature for 3 days. Then a one-time %@, no monthly fees.",
   "Ảnh chỉ được xử lý trên máy của bạn, không gửi đi đâu.": "Images are processed on your phone only and never uploaded.",
-  "Ở trên cùng bấm **Cuộc gọi nhỡ**. Muốn chặn cả số đã nghe mà làm phiền thì bấm **Tất cả**.": "At the top tap **Missed**. To also block nuisance calls you answered, tap **All**."
+  "Ở trên cùng bấm **Cuộc gọi nhỡ**. Muốn chặn cả số đã nghe mà làm phiền thì bấm **Tất cả**.": "At the top tap **Missed**. To also block nuisance calls you answered, tap **All**.",
+  "Ngôn ngữ": "Language"
 }

@@ -13,8 +13,8 @@ struct CommunityView: View {
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Trang chính")) { router.pop() }
-            ScreenTitle(text: String(localized: "Danh sách cộng đồng"))
+            BackLink(title: L("Trang chính")) { router.pop() }
+            ScreenTitle(text: L("Danh sách cộng đồng"))
             HStack(spacing: 12) {
                 Text("Người dùng khác chia sẻ, đã được duyệt.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                 Spacer(minLength: 0)
@@ -81,7 +81,7 @@ struct CommunityView: View {
             HStack(spacing: 12) {
                 Text(installed.name).font(CSFont.subheading).lineLimit(1)
                 Spacer()
-                CSBadge(text: String(localized: "Đang dùng"), tone: .green)
+                CSBadge(text: L("Đang dùng"), tone: .green)
             }
             Text(hasUpdate
                  ? "\(installed.patterns.count) dãy số · có bản mới"
@@ -138,7 +138,7 @@ struct CommunityView: View {
                                               version: detail.version, patterns: valid.map(BlockPattern.normalize),
                                               updatedAt: detail.updatedAt)
             store.install(list: list)
-            router.push(.reload(ReloadJob(summary: String(localized: "Danh sách \(detail.name)"))))
+            router.push(.reload(ReloadJob(summary: L("Danh sách \(detail.name)"))))
         } catch {
             self.error = error.localizedDescription
         }

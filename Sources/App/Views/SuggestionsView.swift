@@ -15,9 +15,9 @@ struct SuggestionsView: View {
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Quay lại")) { router.pop() }
+            BackLink(title: L("Quay lại")) { router.pop() }
             if pending.isEmpty && blocked.isEmpty {
-                ScreenTitle(text: String(localized: "Không thấy số lặp lại"))
+                ScreenTitle(text: L("Không thấy số lặp lại"))
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Đọc được \(numbers.count) số, nhưng chưa số nào gọi từ 2 lần hay cùng đầu số.")
                         .font(CSFont.body).foregroundStyle(Color.csText)
@@ -26,7 +26,7 @@ struct SuggestionsView: View {
                 }
                 .csCard()
             } else {
-                ScreenTitle(text: String(localized: "\(pending.count + blocked.count) nhóm gọi lặp lại"))
+                ScreenTitle(text: L("\(pending.count + blocked.count) nhóm gọi lặp lại"))
                 ForEach(blocked) { s in card(s, done: true) }
                 ForEach(pending) { s in card(s, done: false) }
             }
@@ -57,9 +57,9 @@ struct SuggestionsView: View {
                 Text(s.display(country: country)).font(CSFont.heading).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 Spacer()
                 if done {
-                    CSBadge(text: String(localized: "Đã chặn"), tone: .green)
+                    CSBadge(text: L("Đã chặn"), tone: .green)
                 } else {
-                    CSBadge(text: String(localized: "Gọi \(s.totalCalls) lần"), tone: s.totalCalls >= 3 ? .red : .orange)
+                    CSBadge(text: L("Gọi \(s.totalCalls) lần"), tone: s.totalCalls >= 3 ? .red : .orange)
                 }
             }
             Text(description(s)).font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).lineLimit(2)
@@ -75,10 +75,10 @@ struct SuggestionsView: View {
 
     private func description(_ s: Suggestion) -> String {
         switch s.kind {
-        case .exact: return String(localized: "Cùng một số gọi \(s.totalCalls) lần")
+        case .exact: return L("Cùng một số gọi \(s.totalCalls) lần")
         case .prefix:
             let prefix = BlockPattern(raw: s.raw, countryCode: country.code).displayPrefix
-            return String(localized: "\(s.members.count) số khác nhau cùng đầu \(prefix)")
+            return L("\(s.members.count) số khác nhau cùng đầu \(prefix)")
         }
     }
 
@@ -108,6 +108,6 @@ struct SuggestionsView: View {
 
     private func finish() {
         let n = blocked.count
-        router.push(.reload(ReloadJob(summary: String(localized: "\(n) nhóm số làm phiền"))))
+        router.push(.reload(ReloadJob(summary: L("\(n) nhóm số làm phiền"))))
     }
 }

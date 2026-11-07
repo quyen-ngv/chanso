@@ -15,8 +15,8 @@ struct ShareView: View {
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Cộng đồng")) { router.pop() }
-            ScreenTitle(text: String(localized: "Chia sẻ danh sách"))
+            BackLink(title: L("Cộng đồng")) { router.pop() }
+            ScreenTitle(text: L("Chia sẻ danh sách"))
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 16) {
@@ -73,14 +73,14 @@ struct ShareView: View {
     }
 
     private var defaultName: String {
-        String(localized: "Số làm phiền · \(Date().formatted(.dateTime.day().month()))")
+        L("Số làm phiền · \(Date().formatted(.dateTime.day().month()))")
     }
 
     private var summaryLine: String {
         let shown = (patterns + singles).prefix(4).map(\.display)
         let rest = store.data.patterns.count - shown.count
         var s = shown.joined(separator: " · ")
-        if rest > 0 { s += String(localized: " và \(rest) mục khác") }
+        if rest > 0 { s += L(" và \(rest) mục khác") }
         return s
     }
 

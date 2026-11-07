@@ -10,7 +10,7 @@ struct SettingsView: View {
 
     var body: some View {
         TabScreen {
-            ScreenTitle(text: String(localized: "Cài đặt"))
+            ScreenTitle(text: L("Cài đặt"))
 
             if callDirectory.status == .enabled {
                 HStack(spacing: 14) {
@@ -26,6 +26,17 @@ struct SettingsView: View {
             }
 
             VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Ngôn ngữ").font(CSFont.bodySemibold)
+                    HStack(spacing: 10) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            languageButton(lang)
+                        }
+                    }
+                }
+                .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                Divider().overlay(Color.csLine)
+
                 HStack {
                     Text("Chữ to hơn nữa").font(CSFont.body)
                     Spacer()
@@ -116,6 +127,29 @@ struct SettingsView: View {
             Text(text).font(CSFont.body)
         }
     }
+
+    /// Nút chọn ngôn ngữ: cờ + tên, cỡ nút vừa 52; đang chọn thì viền xanh.
+    private func languageButton(_ lang: AppLanguage) -> some View {
+        let selected = settings.language == lang
+        return Button {
+            settings.language = lang
+        } label: {
+            HStack(spacing: 10) {
+                FlagView(language: lang)
+                Text(lang.nativeName).font(CSFont.bodySemibold).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 8)
+            .foregroundStyle(selected ? Color.csBlue : Color.csText)
+            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52)
+            .background(selected ? Color.csBlueTint : Color.csBackground)
+            .overlay(RoundedRectangle(cornerRadius: CSRadius.mediumButton).stroke(selected ? Color.csBlue : Color.clear, lineWidth: 2))
+            .clipShape(RoundedRectangle(cornerRadius: CSRadius.mediumButton))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(lang.nativeName))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
 }
 
 struct CountryPickerView: View {
@@ -124,8 +158,8 @@ struct CountryPickerView: View {
 
     var body: some View {
         ScreenScaffold {
-            BackLink(title: String(localized: "Cài đặt")) { router.pop() }
-            ScreenTitle(text: String(localized: "Quốc gia"))
+            BackLink(title: L("Cài đặt")) { router.pop() }
+            ScreenTitle(text: L("Quốc gia"))
             Text("Chọn nước bạn đang dùng số điện thoại. Dãy số, cách tách số và danh sách cộng đồng sẽ theo nước này.")
                 .font(CSFont.body).foregroundStyle(Color.csTextSecondary)
             VStack(spacing: 0) {

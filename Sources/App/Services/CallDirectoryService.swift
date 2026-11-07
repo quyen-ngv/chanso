@@ -37,7 +37,7 @@ final class CallDirectoryService: ObservableObject {
         var errorDescription: String? {
             switch self {
             case .system(let m): return m
-            case .timeout: return String(localized: "iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.")
+            case .timeout: return L("iPhone chưa nạp xong. Hãy kiểm tra chanso đã bật trong Cài đặt rồi thử lại.")
             }
         }
     }
@@ -68,7 +68,7 @@ final class CallDirectoryService: ObservableObject {
         }
         progress = ReloadProgress.read()
         if let p = progress, p.state == .failed {
-            throw ReloadError.system(p.message ?? String(localized: "Không nạp được danh sách."))
+            throw ReloadError.system(p.message ?? L("Không nạp được danh sách."))
         }
         await refreshStatus()
     }
@@ -79,15 +79,15 @@ final class CallDirectoryService: ObservableObject {
            let code = CXErrorCodeCallDirectoryManagerError.Code(rawValue: ns.code) {
             switch code {
             case .extensionDisabled:
-                return String(localized: "chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.")
+                return L("chanso chưa được bật trong Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng.")
             case .maximumEntriesExceeded:
-                return String(localized: "Danh sách quá dài, iPhone không nạp hết. Hãy bỏ bớt dãy số có nhiều x.")
+                return L("Danh sách quá dài, iPhone không nạp hết. Hãy bỏ bớt dãy số có nhiều x.")
             case .noExtensionFound:
-                return String(localized: "Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.")
+                return L("Không tìm thấy phần chặn cuộc gọi của chanso. Hãy cài lại app.")
             case .loadingInterrupted:
-                return String(localized: "Việc nạp bị gián đoạn. Hãy thử lại.")
+                return L("Việc nạp bị gián đoạn. Hãy thử lại.")
             case .unknown:
-                return String(localized: "iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)")
+                return L("iPhone chưa chạy được phần chặn cuộc gọi của chanso. Hãy bật chanso trong Cài đặt rồi thử lại. (Trên máy giả lập việc này không hoạt động.)")
             default: break
             }
         }
