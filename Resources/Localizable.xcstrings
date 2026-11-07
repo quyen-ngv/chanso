@@ -1551,7 +1551,16 @@
       }
     },
     "Thử %@ số": {},
-    "Thử giới hạn iPhone (bản debug)": {},
+    "Thử giới hạn iPhone (bản debug)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test iPhone limit (debug)"
+          }
+        }
+      }
+    },
     "Thử lại": {
       "localizations": {
         "en": {

@@ -213,5 +213,6 @@
   "Gỡ khỏi máy": "Remove from this phone",
   "%lld dãy số · %@ người dùng": "%lld patterns · %@ users",
   "Chặn tới 10 triệu số làm phiền": "Block up to 10 million numbers",
-  "Đang nạp %@ / %@": "Loading %@ / %@"
+  "Đang nạp %@ / %@": "Loading %@ / %@",
+  "Thử giới hạn iPhone (bản debug)": "Test iPhone limit (debug)"
 }
