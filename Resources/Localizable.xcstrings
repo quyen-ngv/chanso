@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "vi",
   "strings": {
-    " và %lld mục khác": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " and %lld more"
-          }
-        }
-      }
-    },
     "%@\nCác số này sẽ gọi được đến bạn trở lại.": {
       "localizations": {
         "en": {
@@ -323,6 +313,16 @@
         }
       }
     },
+    "Bỏ chọn tất cả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deselect all"
+          }
+        }
+      }
+    },
     "Bỏ qua": {
       "localizations": {
         "en": {
@@ -623,12 +623,32 @@
         }
       }
     },
+    "Chọn mục muốn chia sẻ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what to share"
+          }
+        }
+      }
+    },
     "Chọn nước bạn đang dùng số điện thoại. Dãy số, cách tách số và danh sách cộng đồng sẽ theo nước này.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Choose the country of your phone number. Patterns, number formatting and community lists follow it."
+          }
+        }
+      }
+    },
+    "Chọn tất cả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all"
           }
         }
       }

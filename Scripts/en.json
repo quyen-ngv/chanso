@@ -1,5 +1,4 @@
 {
-  " và %lld mục khác": " and %lld more",
   "%@ số": "%@ numbers",
   "%@ số bắt đầu bằng %@": "%@ numbers starting with %@",
   "%@ đã vào danh sách chặn của iPhone.": "%@ are now in your iPhone's block list.",
@@ -215,5 +214,8 @@
   "Đang nạp %@ / %@": "Loading %@ / %@",
   "Thử giới hạn iPhone (bản debug)": "Test iPhone limit (debug)",
   "Thử %@ số": "Try %@ numbers",
-  "Ví dụ: 0111 123 456": "Example: 0111 123 456"
+  "Ví dụ: 0111 123 456": "Example: 0111 123 456",
+  "Chọn mục muốn chia sẻ": "Choose what to share",
+  "Bỏ chọn tất cả": "Deselect all",
+  "Chọn tất cả": "Select all"
 }

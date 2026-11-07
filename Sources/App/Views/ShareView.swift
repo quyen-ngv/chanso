@@ -8,10 +8,16 @@ struct ShareView: View {
     @State private var isSending = false
     @State private var error: String?
     @State private var sent = false
+    /// Các mục được chọn để gửi; mặc định chọn hết khi mở màn.
+    @State private var selected: Set<UUID> = []
+    @State private var didInit = false
 
     private var country: Country { store.country }
     private var patterns: [BlockPattern] { store.patterns }
     private var singles: [BlockPattern] { store.singleNumbers }
+    private var items: [BlockPattern] { patterns + singles }
+    private var chosen: [BlockPattern] { items.filter { selected.contains($0.id) } }
+    private var allSelected: Bool { !items.isEmpty && selected.count == items.count }
 
     var body: some View {
         ScreenScaffold {
@@ -22,13 +28,54 @@ struct ShareView: View {
                 HStack(spacing: 16) {
                     StatusIcon(systemName: "square.and.arrow.up", color: .csBlue, tint: .csBlueTint)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(patterns.count) dãy số và \(singles.count) số").font(CSFont.subheading)
+                        Text("\(chosen.filter(\.isPattern).count) dãy số và \(chosen.filter { !$0.isPattern }.count) số").font(CSFont.subheading)
                         Text("Sẽ gửi lên để người khác dùng").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                     }
                 }
-                Text(summaryLine).font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(2)
             }
             .csCard()
+
+            if !items.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        SectionHeader(text: L("Chọn mục muốn chia sẻ"))
+                        Spacer()
+                        Button(allSelected ? "Bỏ chọn tất cả" : "Chọn tất cả") {
+                            selected = allSelected ? [] : Set(items.map(\.id))
+                        }
+                        .buttonStyle(TextLinkStyle())
+                    }
+                    VStack(spacing: 0) {
+                        ForEach(items) { p in
+                            let on = selected.contains(p.id)
+                            Button {
+                                if on { selected.remove(p.id) } else { selected.insert(p.id) }
+                            } label: {
+                                HStack(spacing: 14) {
+                                    Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                        .font(.system(size: 28, weight: .regular))
+                                        .foregroundStyle(on ? Color.csBlue : Color.csSwitchOff)
+                                        .frame(width: 30)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(p.display).font(CSFont.subheading).foregroundStyle(Color.csText).monospacedDigit().lineLimit(1)
+                                        if p.isPattern {
+                                            Text("\(p.expandedCount.formatted()) số").font(CSFont.small).foregroundStyle(Color.csTextSecondary)
+                                        }
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(EdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18))
+                                .frame(minHeight: 64)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(on ? .isSelected : [])
+                            if p.id != items.last?.id { Divider().overlay(Color.csLine) }
+                        }
+                    }
+                    .csCard(padding: 0)
+                }
+            }
 
             Text("Tên danh sách ") .font(CSFont.body) + Text("(không bắt buộc)").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
 
@@ -61,8 +108,11 @@ struct ShareView: View {
         } footer: {
             Button(isSending ? "Đang gửi…" : "Gửi lên để duyệt") { Task { await send() } }
                 .buttonStyle(LargeButtonStyle())
-                .disabled(isSending || store.data.patterns.isEmpty)
-                .opacity(store.data.patterns.isEmpty ? 0.5 : 1)
+                .disabled(isSending || chosen.isEmpty)
+                .opacity(chosen.isEmpty ? 0.5 : 1)
+        }
+        .onAppear {
+            if !didInit { selected = Set(items.map(\.id)); didInit = true }
         }
         .alert("Đã gửi", isPresented: $sent) {
             Button("Xong") { router.pop() }
@@ -76,14 +126,6 @@ struct ShareView: View {
         L("Số làm phiền · \(Date().formatted(.dateTime.day().month()))")
     }
 
-    private var summaryLine: String {
-        let shown = (patterns + singles).prefix(4).map(\.display)
-        let rest = store.data.patterns.count - shown.count
-        var s = shown.joined(separator: " · ")
-        if rest > 0 { s += L(" và \(rest) mục khác") }
-        return s
-    }
-
     private func send() async {
         isSending = true
         error = nil
@@ -91,7 +133,7 @@ struct ShareView: View {
         let submission = CommunitySubmission(
             name: name.trimmingCharacters(in: .whitespaces).isEmpty ? defaultName : name,
             countryCode: country.code,
-            patterns: store.data.patterns.map(\.raw),
+            patterns: chosen.map(\.raw),
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         )
         do {
