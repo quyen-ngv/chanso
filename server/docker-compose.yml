@@ -1,0 +1,32 @@
+# Chạy trên máy chủ: docker compose up -d --build
+# Caddy tự lấy chứng chỉ HTTPS cho chanso.livyatan.buzz (cần trỏ DNS và mở cổng 80, 443).
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/chanso.db
+    volumes:
+      - chanso-data:/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  chanso-data:
+  caddy-data:
+  caddy-config:

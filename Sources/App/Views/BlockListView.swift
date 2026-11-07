@@ -33,7 +33,7 @@ struct BlockListView: View {
 
             if !store.patterns.isEmpty {
                 section(String(localized: "Dãy số · \(store.patterns.count)"), store.patterns) { p in
-                    "\(p.expandedCount.formatted()) số"
+                    String(localized: "\(p.expandedCount.formatted()) số")
                 }
             }
             if !store.singleNumbers.isEmpty {
