@@ -16,6 +16,13 @@ final class TrialManager: ObservableObject {
     @Published private(set) var startDate: Date
 
     init() {
+        #if DEBUG
+        // Chỉ bản debug: giả lập đã hết dùng thử (bắt đầu 4 ngày trước), không ghi vào Keychain hay iCloud.
+        if ProcessInfo.processInfo.arguments.contains("-chansoTrialExpired") {
+            startDate = Date().addingTimeInterval(-4 * 86_400)
+            return
+        }
+        #endif
         let kv = NSUbiquitousKeyValueStore.default
         kv.synchronize()
         let fromCloud = kv.object(forKey: Self.kvKey) as? Date
