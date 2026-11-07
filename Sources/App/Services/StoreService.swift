@@ -12,6 +12,10 @@ final class StoreService: ObservableObject {
     @Published private(set) var isPurchased: Bool = UserDefaults.standard.bool(forKey: StoreService.purchasedKey)
     @Published private(set) var isBusy = false
     @Published var lastError: String?
+    /// Giờ lần gần nhất hỏi App Store, và cửa hàng (quốc gia) StoreKit đang dùng, để thấy rõ app có gọi hay không.
+    @Published private(set) var lastAttempt: Date?
+    @Published private(set) var storefront: String?
+    @Published private(set) var isLoadingProduct = false
 
     private var updates: Task<Void, Never>?
 
@@ -29,6 +33,9 @@ final class StoreService: ObservableObject {
     deinit { updates?.cancel() }
 
     func load() async {
+        isLoadingProduct = true
+        defer { isLoadingProduct = false; lastAttempt = Date() }
+        if let sf = await Storefront.current { storefront = sf.countryCode }
         do {
             let products = try await Product.products(for: [Self.productID])
             product = products.first
