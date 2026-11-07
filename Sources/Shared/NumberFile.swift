@@ -98,6 +98,8 @@ struct ReloadProgress: Codable {
     var mode: Mode = .full
     /// Chế độ delta: đã gỡ xong các số cần gỡ chưa.
     var removalsDone: Bool = false
+    /// Ghi chú khi extension phải chuyển từ delta sang nạp đầy đủ (iOS không còn dữ liệu cũ).
+    var fallbackReason: String?
 
     /// Số lượng tối đa mỗi lần iOS gọi extension, để không vượt bộ nhớ rất thấp của extension.
     static let batchSize = 300_000

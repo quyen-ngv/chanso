@@ -117,9 +117,15 @@ final class BlockStore: ObservableObject {
 
     func prepareReload() throws -> ReloadPlan {
         if totalCount > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: totalCount) }
+        let fm = FileManager.default
+        // Chưa có bản sao (máy vừa cập nhật từ bản cũ): numbers.bin hiện tại chính là thứ iPhone đang giữ
+        // nếu lần nạp trước thành công, nên lấy nó làm mốc thay vì nạp lại cả danh sách.
+        if !fm.fileExists(atPath: AppGroup.loadedURL.path), data.lastReloadAt != nil, !isDirtyFromFailure,
+           NumberFile.count() == data.lastReloadCount, data.lastReloadCount > 0 {
+            try? fm.copyItem(at: AppGroup.numbersURL, to: AppGroup.loadedURL)
+        }
         let numbers = NumberFile.build(from: data.allPatterns)
         try NumberFile.write(numbers)
-        let fm = FileManager.default
         guard fm.fileExists(atPath: AppGroup.loadedURL.path), data.lastReloadAt != nil else {
             return ReloadPlan(mode: .full, total: numbers.count, finalCount: numbers.count)
         }
@@ -134,6 +140,9 @@ final class BlockStore: ObservableObject {
         try NumberFile.write(add, to: AppGroup.deltaAddURL)
         return ReloadPlan(mode: .delta, total: changes, finalCount: numbers.count)
     }
+
+    /// Lần nạp gần nhất thất bại: numbers.bin không chắc khớp với iPhone.
+    private var isDirtyFromFailure: Bool { ReloadProgress.read()?.state == .failed }
 
     /// Nạp thành công: numbers.bin trở thành bản iPhone đang giữ.
     func markReloaded(count: Int) {
