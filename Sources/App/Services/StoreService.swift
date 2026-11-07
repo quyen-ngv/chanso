@@ -50,8 +50,11 @@ final class StoreService: ObservableObject {
         }
     }
 
-    /// Giá hiển thị theo cửa hàng của người dùng; chưa tải được thì hiện giá Việt Nam.
-    var displayPrice: String { product?.displayPrice ?? "130.000₫" }
+    /// Nước đang chọn trong app, để chọn giá dự phòng khi chưa tải được giá thật từ App Store.
+    @Published var countryCode: String = Locale.current.region?.identifier ?? "VN"
+
+    /// Giá hiển thị theo cửa hàng của người dùng; chưa tải được thì hiện giá dự phòng theo nước.
+    var displayPrice: String { product?.displayPrice ?? (countryCode == "VN" ? "130.000₫" : "$4.99") }
 
     func purchase() async {
         guard let product else {

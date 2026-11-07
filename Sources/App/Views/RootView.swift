@@ -18,6 +18,8 @@ struct RootView: View {
                 WelcomeView()
             }
         }
+        .onAppear { storeKit.countryCode = store.country.code }
+        .onChange(of: store.country.code) { _, code in storeKit.countryCode = code }
         .onAppear {
             guard Demo.isEnabled else { return }
             Demo.seed(store)

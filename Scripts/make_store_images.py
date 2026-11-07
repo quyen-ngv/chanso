@@ -36,7 +36,7 @@ CAPTIONS = {
         "community": "Share block lists\nwith the community",
         "communityDetail": "See every pattern\nbefore you download",
         "settings": "Vietnamese, English,\n230+ countries",
-        "paywall": "10 million numbers, 3-day trial,\none-time purchase",
+        "paywall": "10 million numbers, 3-day trial,\none-time $4.99",
     },
 }
 

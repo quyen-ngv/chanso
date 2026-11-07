@@ -120,7 +120,7 @@ Luồng lần đầu: 1 → 2. Không có bước nhập danh sách chặn cũ (
 ## 10. Dùng thử và mua
 
 - Dùng thử 3 ngày, đủ mọi tính năng, không cần đăng nhập hay nhập thẻ.
-- Ngày bắt đầu lưu ở iCloud Key-Value Store và Keychain để xoá app cài lại không được thêm 3 ngày. Không có iCloud thì chỉ dùng Keychain.
+- Ngày bắt đầu lưu ở iCloud Key-Value Store và Keychain để xoá app cài lại không được thêm 3 ngày. Không có iCloud thì chỉ dùng Keychain. Riêng khi hết dùng thử đã quá 30 ngày mà cài lại app thì được thử lại 3 ngày.
 - Hết hạn: mở app hiện màn 8. Danh sách đã chặn vẫn hoạt động trong iPhone (extension vẫn giữ số). Không mua thì không thêm số mới, không đọc số từ ảnh, không nhận cập nhật cộng đồng.
 - Mua một lần 130.000₫ là sản phẩm không tiêu hao (non-consumable) qua StoreKit 2, có nút Khôi phục. Dùng thử là logic của app, không phải introductory offer của Apple (Apple chỉ cho introductory offer với gói đăng ký).
 - Trang chính và Cài đặt luôn hiện số ngày dùng thử còn lại (17/600 xanh).

@@ -9,6 +9,10 @@ final class TrialManager: ObservableObject {
     private static let keychainAccount = "buzz.livyatan.chanso.trialStart"
     private static let kvKey = "trialStart"
 
+    /// Hết dùng thử quá số ngày này mà cài lại app thì được thử lại 3 ngày.
+    static let renewAfterDays = 30
+    private static let installedKey = "chanso.installed"
+
     @Published private(set) var startDate: Date
 
     init() {
@@ -16,10 +20,19 @@ final class TrialManager: ObservableObject {
         kv.synchronize()
         let fromCloud = kv.object(forKey: Self.kvKey) as? Date
         let fromKeychain = Self.readKeychainDate()
-        let start = [fromCloud, fromKeychain].compactMap { $0 }.min() ?? Date()
+        var start = [fromCloud, fromKeychain].compactMap { $0 }.min() ?? Date()
+
+        // UserDefaults bị xoá khi gỡ app, Keychain và iCloud thì không: đó là dấu hiệu cài lại.
+        let freshInstall = !UserDefaults.standard.bool(forKey: Self.installedKey)
+        if freshInstall, fromCloud != nil || fromKeychain != nil {
+            let end = Calendar.current.date(byAdding: .day, value: Self.trialDays, to: start) ?? start
+            let renewAt = Calendar.current.date(byAdding: .day, value: Self.renewAfterDays, to: end) ?? end
+            if Date() >= renewAt { start = Date() }       // cài lại sau hơn 1 tháng: cho thử lại
+        }
+        UserDefaults.standard.set(true, forKey: Self.installedKey)
         startDate = start
-        if fromKeychain == nil { Self.writeKeychainDate(start) }
-        if fromCloud == nil { kv.set(start, forKey: Self.kvKey); kv.synchronize() }
+        if fromKeychain != start { Self.writeKeychainDate(start) }
+        if fromCloud != start { kv.set(start, forKey: Self.kvKey); kv.synchronize() }
     }
 
     var endDate: Date { Calendar.current.date(byAdding: .day, value: Self.trialDays, to: startDate) ?? startDate }
