@@ -46,7 +46,9 @@ function page(title, body) {
     </html>`;
 }
 
-const mail = html`<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+// Cloudflare (Email Address Obfuscation bật cho cả zone) mã hoá email, cần JavaScript mới hiện lại.
+// Bọc email_off để email đọc được cả khi không có JavaScript.
+const mail = html`<!--email_off--><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><!--/email_off-->`;
 
 export function privacyPage() {
   return page(

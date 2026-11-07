@@ -287,6 +287,8 @@ test('trang /privacy và /support song ngữ', async () => {
   for (const s of ['Chính sách quyền riêng tư', 'Privacy Policy', 'ngquangdat13@gmail.com', 'Vision', 'không ghi địa chỉ IP', 'does not log app users', 'id="vi"', 'id="en"']) {
     assert.ok(p.includes(s), `privacy thiếu: ${s}`);
   }
+  // Email nằm trong email_off để Cloudflare không mã hoá.
+  assert.ok(p.includes('<!--email_off--><a href="mailto:ngquangdat13@gmail.com">ngquangdat13@gmail.com</a><!--/email_off-->'));
   const sup = await app.request('/support');
   assert.equal(sup.status, 200);
   const t = await sup.text();
