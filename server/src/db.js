@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { numberCount, MAX_NUMBERS_PER_LIST } from './patterns.js';
@@ -37,6 +37,12 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS submissions_fp ON submissions (fingerprint);
 
+-- Giá trị đếm, ví dụ next_list_id: mã số kế tiếp cho danh sách (không dùng lại mã đã xoá).
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value INTEGER NOT NULL
+);
+
 -- Các bước sửa dữ liệu một lần (src/migrations.js) đã chạy.
 CREATE TABLE IF NOT EXISTS migrations (
   id         TEXT PRIMARY KEY,
@@ -56,9 +62,6 @@ function fingerprint(countryCode, patterns) {
   return createHash('sha256').update(countryCode + '|' + patterns.join(',')).digest('hex');
 }
 
-function newListId() {
-  return randomBytes(6).toString('hex');
-}
 
 function rowToList(r) {
   if (!r) return null;
@@ -116,7 +119,7 @@ export class Store {
       .prepare(
         `SELECT id, name, country_code, pattern_count, number_count, downloads, version, updated_at
            FROM lists WHERE country_code = ? AND hidden = 0 AND number_count <= ?
-          ORDER BY downloads DESC, name COLLATE NOCASE`,
+          ORDER BY downloads DESC, name COLLATE NOCASE, CAST(id AS INTEGER)`,
       )
       .all(countryCode, MAX_NUMBERS_PER_LIST)
       .map((r) => ({
@@ -133,14 +136,14 @@ export class Store {
 
   allLists() {
     return this.db
-      .prepare('SELECT * FROM lists ORDER BY country_code, name COLLATE NOCASE')
+      .prepare('SELECT * FROM lists ORDER BY country_code, name COLLATE NOCASE, CAST(id AS INTEGER)')
       .all()
       .map(rowToList);
   }
 
   listsForCountry(countryCode) {
     return this.db
-      .prepare('SELECT * FROM lists WHERE country_code = ? ORDER BY name COLLATE NOCASE')
+      .prepare('SELECT * FROM lists WHERE country_code = ? ORDER BY name COLLATE NOCASE, CAST(id AS INTEGER)')
       .all(countryCode)
       .map(rowToList);
   }
@@ -157,7 +160,36 @@ export class Store {
     this.db.prepare('UPDATE lists SET downloads = downloads + 1 WHERE id = ?').run(id);
   }
 
-  createList({ id = newListId(), name, countryCode, patterns }) {
+  /**
+   * Mã số kế tiếp cho danh sách, dạng chuỗi ("1", "2", …) vì app đọc id là String.
+   * Tăng dần, không dùng lại mã của danh sách đã xoá (app có thể vẫn giữ mã đó).
+   */
+  nextListId() {
+    const stored = this.db.prepare("SELECT value FROM meta WHERE key = 'next_list_id'").get()?.value ?? 1;
+    const maxNumeric =
+      this.db
+        .prepare("SELECT MAX(CAST(id AS INTEGER)) AS m FROM lists WHERE id GLOB '[1-9]*' AND id NOT GLOB '*[^0-9]*'")
+        .get().m ?? 0;
+    const id = Math.max(stored, maxNumeric + 1);
+    this.db
+      .prepare("INSERT INTO meta (key, value) VALUES ('next_list_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .run(id + 1);
+    return String(id);
+  }
+
+  /** Đổi mọi mã không phải số (bản cũ dùng mã chữ) sang mã số, theo thứ tự tạo. Trả về [[cũ, mới], …]. */
+  renumberListIds() {
+    const old = this.db
+      .prepare("SELECT id FROM lists WHERE NOT (id GLOB '[1-9]*' AND id NOT GLOB '*[^0-9]*') ORDER BY created_at, rowid")
+      .all();
+    return old.map(({ id }) => {
+      const next = this.nextListId();
+      this.db.prepare('UPDATE lists SET id = ? WHERE id = ?').run(next, id);
+      return [id, next];
+    });
+  }
+
+  createList({ id = this.nextListId(), name, countryCode, patterns }) {
     const now = isoNow();
     this.db
       .prepare(

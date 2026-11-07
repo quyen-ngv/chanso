@@ -338,7 +338,8 @@ ${d ? d.text : s.patterns.join('\n')}</textarea
             ? html`<div class="row">
                 <select name="target" aria-label="Gộp vào danh sách">
                   ${lists.map(
-                    (l) => html`<option value="${l.id}">${l.name} (${l.patternCount} dãy, v${l.version})</option>`,
+                    (l) =>
+                      html`<option value="${l.id}">#${l.id} ${l.name} (${l.patternCount} dãy, ${fmt(l.numberCount)} số, v${l.version})</option>`,
                   )}
                 </select>
                 <button name="action" value="merge">Gộp vào danh sách này</button>
@@ -358,6 +359,7 @@ function listsPage(store, msg) {
       <div class="card scroll">
         <table>
           <tr>
+            <th>Mã</th>
             <th>Tên</th>
             <th>Nước</th>
             <th>Dãy</th>
@@ -368,6 +370,7 @@ function listsPage(store, msg) {
           </tr>
           ${lists.map(
             (l) => html`<tr>
+              <td class="muted">#${l.id}</td>
               <td><a href="/admin/lists/${l.id}">${l.name}</a>${l.hidden ? html` <span class="tag">ẩn</span>` : ''}</td>
               <td>${l.countryCode}</td>
               <td>${l.patternCount}</td>
@@ -385,7 +388,7 @@ function listsPage(store, msg) {
 function editPage(list, { msg, error, draft } = {}) {
   return layout(
     list.name,
-    html`<h1>${list.name} <span class="tag">${list.countryCode}</span></h1>
+    html`<h1><span class="muted">#${list.id}</span> ${list.name} <span class="tag">${list.countryCode}</span></h1>
       ${flash(msg, error)}
       <form class="card" method="post" action="/admin/lists/${list.id}">
         <div class="muted">

@@ -28,7 +28,8 @@ export function apiRoutes(store, { maxPending = 5000 } = {}) {
     if (!list || list.hidden || list.numberCount > MAX_NUMBERS_PER_LIST) {
       return c.json({ error: 'Không có danh sách này.' }, 404);
     }
-    store.countDownload(list.id);
+    // ?preview=1: app chỉ mở xem các dãy bên trong (ví dụ để phân biệt danh sách trùng tên), không tính lượt tải.
+    if (c.req.query('preview') !== '1') store.countDownload(list.id);
     return c.json({
       id: list.id,
       name: list.name,

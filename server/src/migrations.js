@@ -4,30 +4,37 @@
 import { cleanPatterns, numberLimitError } from './patterns.js';
 
 export const VPBANK = {
-  id: 'vn-vpbank',
   name: 'VPBank',
   countryCode: 'VN',
   // Dạng nội địa. Tổng nở ra 3.101.000 số: 1.000 + 100.000 + 3 × 1.000.000.
   patterns: ['0248900xxx', '02xx8900xxx', '02xx889xxxx', '02x899xxxxx', '02xx899xxxx'],
 };
 
-/** Tạo danh sách, hoặc cập nhật danh sách cùng nước trùng tên/mã (giữ nguyên mã cũ, version tăng nếu dãy đổi). */
-export function upsertList(store, { id, name, countryCode, patterns }) {
+/** Tạo danh sách, hoặc cập nhật danh sách cùng nước trùng tên (tạo trước nhất; giữ mã, version tăng nếu dãy đổi). */
+export function upsertList(store, { name, countryCode, patterns }) {
   const { valid, invalid } = cleanPatterns(patterns);
   if (invalid.length) throw new Error(`${name}: dãy không hợp lệ ${invalid.map((i) => i.input).join(', ')}`);
   const err = numberLimitError(valid);
   if (err) throw new Error(`${name}: ${err}`);
-  const cur = store.getList(id) ?? store.findListByName(countryCode, name);
+  const cur = store.findListByName(countryCode, name);
   if (cur) return store.updateList(cur.id, { name, patterns: valid, hidden: false });
-  return store.createList({ id, name, countryCode, patterns: valid });
+  return store.createList({ name, countryCode, patterns: valid });
 }
 
 export const MIGRATIONS = [
   { id: '2026-11-07-vpbank', run: (store) => upsertList(store, VPBANK) },
+  // Mã danh sách thành số tăng dần ("1", "2", …); bản đầu dùng mã chữ như "vn-telesale-ha-noi".
+  // App đã tải danh sách theo mã cũ sẽ không nhận cập nhật cho tới khi tải lại.
+  {
+    id: '2026-11-07-numeric-ids',
+    run: (store, log) => {
+      for (const [from, to] of store.renumberListIds()) log(`Đổi mã danh sách ${from} -> ${to}.`);
+    },
+  },
 ];
 
 export function runMigrations(store, log = console.log) {
   for (const m of MIGRATIONS) {
-    if (store.runOnce(m.id, () => m.run(store))) log(`Đã chạy bước sửa dữ liệu ${m.id}.`);
+    if (store.runOnce(m.id, () => m.run(store, log))) log(`Đã chạy bước sửa dữ liệu ${m.id}.`);
   }
 }

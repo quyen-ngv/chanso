@@ -17,8 +17,12 @@ Ngày theo ISO 8601 dạng `2026-11-07T10:00:00Z`, không có phần mili giây,
 | Gọi | Kết quả |
 |---|---|
 | `GET /lists?country=VN` | `200` `[{id, name, countryCode, patternCount, numberCount, userCount, version, updatedAt}]`: các danh sách đã duyệt, không bị ẩn, trong giới hạn số, của nước đó. Thiếu hoặc sai `country` thì `400`. |
-| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt}`. Không có, bị ẩn hoặc vượt giới hạn số thì `404`. |
+| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt}`. Mỗi lần gọi tính một lượt tải (`userCount`); thêm `?preview=1` khi app chỉ mở xem các dãy bên trong thì không tính. Không có, bị ẩn hoặc vượt giới hạn số thì `404`. |
 | `POST /submissions` | Nhận `{name, countryCode, patterns, appVersion}`, trả `202` `{status: "pending", duplicate, accepted, rejected}`. Sai dữ liệu thì `422`; vượt giới hạn số thì `422` kèm `{error, code: "too_many_numbers", numberCount, maxNumberCount}`; hàng chờ đầy thì `503`. |
+
+**Mã danh sách** (`id`) là số tăng dần `"1"`, `"2"`, … nhưng trả dạng chuỗi JSON (app đọc `id` là `String`). Mã không bao giờ dùng lại, kể cả khi danh sách bị xoá, vì app giữ mã của danh sách đã tải để nhận bản cập nhật.
+
+**Cho phép trùng tên.** Nhiều danh sách cùng nước có thể cùng tên (ví dụ hai người cùng gửi "VPBank" với dãy khác nhau); mã số phân biệt chúng. App hiện từng danh sách với `patternCount`, `numberCount`, và khi người dùng chạm vào thì gọi `GET /lists/{id}?preview=1` để xem các dãy bên trong trước khi tải.
 
 Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ), dạng nội địa như người dùng gõ, dài 6–13 ký tự, tối đa 6 chữ `x`. Máy chủ bỏ khoảng trắng, dấu chấm, gạch, ngoặc; đổi `X * # ?` thành `x`; bỏ trùng rồi sắp xếp. Dãy sai bị bỏ, nếu không còn dãy nào hợp lệ thì trả `422`. Mỗi lần gửi tối đa 2000 dãy, thân yêu cầu tối đa 128 KB. Bản gửi giống hệt một bản đang chờ (cùng nước, cùng dãy số) thì không thêm lần nữa (`duplicate: true`).
 
@@ -44,8 +48,8 @@ Chống đoán PIN (đếm trong bộ nhớ, mất khi khởi động lại):
 Vì vậy PIN nên là số ngẫu nhiên, đừng dùng ngày sinh hay `12345678`.
 
 - **Hàng chờ**: xem từng bản gửi, sửa tên và dãy số rồi:
-  - *Duyệt thành danh sách mới* (version 1),
-  - *Gộp vào* một danh sách có sẵn cùng nước (hợp các dãy, version tăng 1 nếu có dãy mới),
+  - *Duyệt thành danh sách mới* (version 1, mã số mới), kể cả khi trùng tên danh sách có sẵn,
+  - *Gộp vào* một danh sách có sẵn cùng nước (ô chọn ghi `#mã tên (số dãy, số số, version)` để phân biệt danh sách trùng tên) (hợp các dãy, version tăng 1 nếu có dãy mới),
   - *Từ chối* (xoá bản gửi).
 - **Danh sách**: sửa tên, sửa dãy số, ẩn khỏi app, xoá. `version` chỉ tăng khi dãy số thay đổi; đổi tên hay ẩn/hiện chỉ cập nhật `updatedAt`.
 
@@ -81,7 +85,8 @@ Thay đổi dữ liệu cần có trên máy chủ thật được viết thành
 
 | Mã | Việc |
 |---|---|
-| `2026-11-07-vpbank` | Tạo danh sách VN "VPBank" (mã `vn-vpbank`), hoặc cập nhật danh sách VN đã có trùng tên: `0248900xxx`, `02xx8900xxx`, `02xx889xxxx`, `02x899xxxxx`, `02xx899xxxx`, tổng 3.101.000 số. |
+| `2026-11-07-vpbank` | Tạo danh sách VN "VPBank" (mã số tự cấp), hoặc cập nhật danh sách VN đã có trùng tên: `0248900xxx`, `02xx8900xxx`, `02xx889xxxx`, `02x899xxxxx`, `02xx899xxxx`, tổng 3.101.000 số. |
+| `2026-11-07-numeric-ids` | Đổi mã chữ của bản đầu (ví dụ `vn-telesale-ha-noi`) sang mã số theo thứ tự tạo. App đã tải danh sách theo mã cũ không nhận được cập nhật cho tới khi tải lại. |
 
 Thêm bước mới: thêm một mục vào `MIGRATIONS` với mã chưa dùng, rồi triển khai lại.
 
