@@ -27,24 +27,33 @@ enum OCRService {
         var merged: [String: Int] = [:]
         for image in images {
             let lines = try await recognizeLines(in: image)
+            // Màn Gần đây hiện một số hai lần trong cùng một dòng cuộc gọi: dòng chính và dòng xám bên dưới.
+            // Số trùng nằm cách nhau chưa tới hai lần chiều cao chữ là cùng một cuộc gọi, chỉ tính một lần.
+            var hits: [(typed: String, count: Int, midY: CGFloat, height: CGFloat)] = []
             for line in lines {
-                for (typed, count) in extractNumbers(from: line, country: country) {
-                    merged[typed, default: 0] += count
+                for (typed, count) in extractNumbers(from: line.text, country: country) {
+                    let midY = line.box.midY, h = line.box.height
+                    if let i = hits.firstIndex(where: { $0.typed == typed && abs($0.midY - midY) < 2 * max($0.height, h) }) {
+                        hits[i].count = max(hits[i].count, count)
+                    } else {
+                        hits.append((typed, count, midY, h))
+                    }
                 }
             }
+            for hit in hits { merged[hit.typed, default: 0] += hit.count }
         }
         if merged.isEmpty { throw OCRError.nothingFound }
         return merged.map { OCRNumber(typed: $0.key, count: $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.typed < $1.typed }
     }
 
-    private static func recognizeLines(in image: UIImage) async throws -> [String] {
+    private static func recognizeLines(in image: UIImage) async throws -> [(text: String, box: CGRect)] {
         guard let cgImage = image.cgImage else { throw OCRError.noImage }
         return try await withCheckedThrowingContinuation { cont in
             let request = VNRecognizeTextRequest { request, error in
                 if let error { cont.resume(throwing: error); return }
                 let lines = (request.results as? [VNRecognizedTextObservation])?
-                    .compactMap { $0.topCandidates(1).first?.string } ?? []
+                    .compactMap { o in o.topCandidates(1).first.map { (text: $0.string, box: o.boundingBox) } } ?? []
                 cont.resume(returning: lines)
             }
             request.recognitionLevel = .accurate

@@ -126,9 +126,10 @@ struct AddBlockView: View {
                 .lineLimit(1)
                 .foregroundStyle(selected ? Color.csBlue : Color.csText)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(selected ? Color.csCard : Color.clear)
+                .background(selected ? Color.csCard : Color.csLine)
                 .clipShape(RoundedRectangle(cornerRadius: 11))
                 .shadow(color: selected ? .black.opacity(0.12) : .clear, radius: 2, y: 1)
+                .contentShape(Rectangle())   // ấn vào chỗ trống của ô cũng chuyển được
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

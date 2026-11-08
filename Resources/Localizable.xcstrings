@@ -161,6 +161,16 @@
         }
       }
     },
+    "%lld số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld numbers"
+          }
+        }
+      }
+    },
     "%lld số khác nhau cùng kiểu, sẽ chặn %@ số": {
       "localizations": {
         "en": {
@@ -181,12 +191,32 @@
         }
       }
     },
+    "%lld số khác trong ảnh đã được chặn sẵn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld other numbers in the screenshot are already blocked."
+          }
+        }
+      }
+    },
     "%lld%%": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld/%lld số trong ảnh đã nằm trong danh sách chặn của bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld numbers in the screenshot are already on your block list."
           }
         }
       }
@@ -211,6 +241,16 @@
         }
       }
     },
+    "1 số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 number"
+          }
+        }
+      }
+    },
     "Bạn chưa gõ số.": {
       "localizations": {
         "en": {
@@ -227,6 +267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You could be the first to share one."
+          }
+        }
+      }
+    },
+    "Bạn tự thêm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added by you"
           }
         }
       }
@@ -730,6 +780,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Patterns it blocks · %lld"
+          }
+        }
+      }
+    },
+    "Các số còn lại chưa gọi từ 2 lần hay cùng kiểu số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rest didn't call twice or share a pattern."
           }
         }
       }
@@ -2041,6 +2101,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blocking %lld patterns and %lld numbers"
+          }
+        }
+      }
+    },
+    "Đã chặn sẵn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already blocked"
           }
         }
       }

@@ -1,4 +1,12 @@
 {
+  "1 số": "1 number",
+  "%lld số": "%lld numbers",
+  "Đã chặn sẵn": "Already blocked",
+  "%lld/%lld số trong ảnh đã nằm trong danh sách chặn của bạn.": "%lld of %lld numbers in the screenshot are already on your block list.",
+  "Các số còn lại chưa gọi từ 2 lần hay cùng kiểu số.": "The rest didn't call twice or share a pattern.",
+  "%lld số khác trong ảnh đã được chặn sẵn.": "%lld other numbers in the screenshot are already blocked.",
+  "Danh sách %@": "%@ list",
+  "Bạn tự thêm": "Added by you",
   "%@ số": "%@ numbers",
   "%@ số bắt đầu bằng %@": "%@ numbers starting with %@",
   "%@ đã vào danh sách chặn của iPhone.": "%@ are now in your iPhone's block list.",

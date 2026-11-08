@@ -5,7 +5,7 @@ import Foundation
 enum Demo {
     static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-chansoDemo") }
 
-    /// Màn mở thẳng khi khởi chạy: `-chansoDemoRoute suggestions|loading|done|addBlock|community|scan|share`.
+    /// Màn mở thẳng khi khởi chạy: `-chansoDemoRoute suggestions|suggestionsBlocked|loading|done|addBlock|community|scan|share`.
     static var route: String? {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-chansoDemoRoute"), i + 1 < args.count else { return nil }
@@ -36,6 +36,12 @@ enum Demo {
         OCRNumber(typed: "0112123456", count: 2), OCRNumber(typed: "0112123789", count: 1),
         OCRNumber(typed: "0111123456", count: 2),
         OCRNumber(typed: "0113555777", count: 1), OCRNumber(typed: "0114111222", count: 1),
+    ]
+
+    /// Số trong ảnh đều nằm trong danh sách cộng đồng mẫu: kiểm tra màn "Đã chặn sẵn".
+    static let ocrBlockedNumbers: [OCRNumber] = [
+        OCRNumber(typed: "0241555111", count: 1), OCRNumber(typed: "0241777222", count: 1),
+        OCRNumber(typed: "0242888333", count: 1), OCRNumber(typed: "0113555777", count: 1),
     ]
 
     @MainActor
