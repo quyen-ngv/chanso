@@ -124,6 +124,18 @@ test('quản trị: đăng nhập, duyệt, gộp, sửa tăng version', async (
   assert.equal((await app.request(`/api/v1/lists/${id}`)).status, 404);
 });
 
+test('không truyền adminPin thì không có trang /admin', async () => {
+  const store = openDb(':memory:');
+  seedIfEmpty(store, () => {});
+  const app = createApp(store, {});
+  assert.equal((await app.request('/admin')).status, 404);
+  assert.equal((await app.request('/admin/login')).status, 404);
+  assert.equal((await app.request('http://t/admin/login', form('', { pin: PIN }))).status, 404);
+  const privacy = await (await app.request('/privacy')).text();
+  assert.doesNotMatch(privacy, /PIN/);
+  assert.match(privacy, /Telegram/);
+});
+
 test('PIN: phải đúng 8 chữ số, sai nhiều lần thì bị chặn', async () => {
   const store = openDb(':memory:');
   for (const bad of ['', '1234567', '123456789', 'abcdefgh']) {

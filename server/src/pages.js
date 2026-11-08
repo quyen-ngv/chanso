@@ -50,7 +50,7 @@ function page(title, body) {
 // Bọc email_off để email đọc được cả khi không có JavaScript.
 const mail = html`<!--email_off--><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><!--/email_off-->`;
 
-export function privacyPage() {
+export function privacyPage({ adminWeb = false } = {}) {
   return page(
     'Chanso: Quyền riêng tư · Privacy Policy',
     html`<section id="vi" style="border:0;margin:0">
@@ -92,8 +92,9 @@ export function privacyPage() {
         <p>
           App <strong>không</strong> gửi tên của bạn, số điện thoại của bạn, danh bạ hay mã định danh thiết bị. Máy chủ
           lưu bản chia sẻ cùng ngày gửi (không có giờ) để người quản trị duyệt; duyệt hoặc từ chối xong thì bản gửi bị
-          xoá, danh sách được duyệt trở thành danh sách công khai cho người dùng cùng nước. Mỗi lần tải một danh sách,
-          máy chủ chỉ tăng một bộ đếm lượt tải, không ghi ai tải.
+          xoá, danh sách được duyệt trở thành danh sách công khai cho người dùng cùng nước. Để duyệt, máy chủ gửi tên
+          danh sách, mã nước và các dãy số tới người quản trị qua Telegram. Mỗi lần tải một danh sách, máy chủ chỉ tăng
+          một bộ đếm lượt tải, không ghi ai tải.
         </p>
 
         <h2>Địa chỉ IP và nhật ký máy chủ</h2>
@@ -107,10 +108,12 @@ export function privacyPage() {
           phải thấy địa chỉ IP để chuyển kết nối và xử lý theo
           <a href="https://www.cloudflare.com/privacypolicy/">chính sách của Cloudflare</a>.
         </p>
-        <p>
-          Riêng trang quản trị (không dành cho người dùng app), máy chủ giữ IP của lần đăng nhập sai trong bộ nhớ tối đa
-          15 phút để chặn dò mã PIN, không ghi ra đĩa.
-        </p>
+        ${adminWeb
+          ? html`<p>
+              Riêng trang quản trị (không dành cho người dùng app), máy chủ giữ IP của lần đăng nhập sai trong bộ nhớ
+              tối đa 15 phút để chặn dò mã PIN, không ghi ra đĩa.
+            </p>`
+          : ''}
 
         <h2>Trẻ em</h2>
         <p>Chanso không thu thập thông tin cá nhân của bất kỳ ai, kể cả trẻ em.</p>
@@ -158,7 +161,8 @@ export function privacyPage() {
         <p>
           The app does <strong>not</strong> send your name, your phone number, your contacts or any device identifier.
           The server keeps the shared list with the date (no time) for an administrator to review; after approval or
-          rejection the submission is deleted, and an approved list becomes public for users in the same country. Each
+          rejection the submission is deleted, and an approved list becomes public for users in the same country. For
+          review, the server sends the list name, country code and patterns to the administrator via Telegram. Each
           download only increments an anonymous download counter.
         </p>
 
@@ -173,10 +177,12 @@ export function privacyPage() {
           middle, Cloudflare sees IP addresses to route traffic and handles them under the
           <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.
         </p>
-        <p>
-          For the admin page only (not used by app users), the server keeps the IP of failed sign-in attempts in memory
-          for up to 15 minutes to stop PIN guessing; it is never written to disk.
-        </p>
+        ${adminWeb
+          ? html`<p>
+              For the admin page only (not used by app users), the server keeps the IP of failed sign-in attempts in
+              memory for up to 15 minutes to stop PIN guessing; it is never written to disk.
+            </p>`
+          : ''}
 
         <h2>Children</h2>
         <p>Chanso does not collect personal information from anyone, including children.</p>
@@ -270,13 +276,13 @@ export function supportPage() {
   );
 }
 
-export function pageRoutes() {
+export function pageRoutes({ adminWeb = false } = {}) {
   const r = new Hono();
   const send = (c, body) => {
     c.header('Cache-Control', 'public, max-age=3600');
     return c.html(body);
   };
-  r.get('/privacy', (c) => send(c, privacyPage()));
+  r.get('/privacy', (c) => send(c, privacyPage({ adminWeb })));
   r.get('/support', (c) => send(c, supportPage()));
   return r;
 }

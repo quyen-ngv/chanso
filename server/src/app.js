@@ -4,18 +4,36 @@ import { HTTPException } from 'hono/http-exception';
 import { apiRoutes } from './api.js';
 import { adminRoutes } from './admin.js';
 import { pageRoutes } from './pages.js';
+import { NO_EVENTS } from './moderation.js';
 
-/** Ghép ứng dụng. Tách khỏi index.js để kiểm thử không cần mở cổng. */
-export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending } = {}) {
+/**
+ * Ghép ứng dụng. Tách khỏi index.js để kiểm thử không cần mở cổng.
+ * telegram: kết quả createTelegram() (tuỳ chọn) — báo tin, webhook /telegram và Mini App /tg.
+ * adminPin: chỉ khi truyền vào mới có trang web /admin (đăng nhập PIN). Mặc định tắt, quản trị qua Telegram.
+ */
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram } = {}) {
   const app = new Hono();
-  app.use('*', secureHeaders());
+  const events = telegram?.events ?? NO_EVENTS;
+  const strict = secureHeaders();
+  // Mini App chạy trong khung của Telegram Web, nên /tg không gửi X-Frame-Options; chỉ cho Telegram nhúng.
+  const framed = secureHeaders({
+    xFrameOptions: false,
+    contentSecurityPolicy: { frameAncestors: ["'self'", 'https://web.telegram.org', 'https://*.telegram.org'] },
+  });
+  app.use('*', (c, next) => (c.req.path === '/tg' || c.req.path.startsWith('/tg/') ? framed(c, next) : strict(c, next)));
 
   app.get('/', (c) => c.text('chanso: máy chủ danh sách cộng đồng. API ở /api/v1.\n'));
   app.get('/healthz', (c) => c.json({ ok: true }));
 
-  app.route('/', pageRoutes());
-  app.route('/api/v1', apiRoutes(store, { maxPending }));
-  app.route('/admin', adminRoutes(store, { pin: adminPin, sessionSecret, secureCookie }));
+  const adminWeb = adminPin !== undefined;
+  app.route('/', pageRoutes({ adminWeb }));
+  app.route('/api/v1', apiRoutes(store, { maxPending, events }));
+  if (adminWeb) app.route('/admin', adminRoutes(store, { pin: adminPin, sessionSecret, secureCookie, events }));
+  if (telegram) {
+    app.route('/telegram', telegram.webhook);
+    app.get('/tg/', telegram.page);
+    app.route('/tg', telegram.miniApp);
+  }
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) return err.getResponse();

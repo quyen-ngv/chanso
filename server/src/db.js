@@ -43,6 +43,15 @@ CREATE TABLE IF NOT EXISTS meta (
   value INTEGER NOT NULL
 );
 
+-- Tin nhắn Telegram báo bản gửi mới (để sửa thành "Đã duyệt…" khi xử lý ở bất kỳ đâu).
+-- chat_id là của người quản trị, không phải người gửi.
+CREATE TABLE IF NOT EXISTS tg_messages (
+  submission_id INTEGER NOT NULL,
+  chat_id       INTEGER NOT NULL,
+  message_id    INTEGER NOT NULL,
+  PRIMARY KEY (submission_id, chat_id, message_id)
+);
+
 -- Các bước sửa dữ liệu một lần (src/migrations.js) đã chạy.
 CREATE TABLE IF NOT EXISTS migrations (
   id         TEXT PRIMARY KEY,
@@ -269,17 +278,17 @@ export class Store {
 
   // ---- Hàng chờ ----
 
-  /** Thêm bản gửi. Trả về false nếu đã có bản chờ duyệt giống hệt. */
+  /** Thêm bản gửi. Trả về mã bản gửi, hoặc false nếu đã có bản chờ duyệt giống hệt. */
   addSubmission({ name, countryCode, patterns }) {
     const fp = fingerprint(countryCode, patterns);
     const dup = this.db.prepare('SELECT 1 FROM submissions WHERE fingerprint = ?').get(fp);
     if (dup) return false;
-    this.db
+    const r = this.db
       .prepare(
         'INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on) VALUES (?, ?, ?, ?, ?)',
       )
       .run(name, countryCode, JSON.stringify(patterns), fp, isoNow().slice(0, 10));
-    return true;
+    return Number(r.lastInsertRowid);
   }
 
   pendingSubmissions() {
@@ -292,6 +301,24 @@ export class Store {
 
   getSubmission(id) {
     return rowToSubmission(this.db.prepare('SELECT * FROM submissions WHERE id = ?').get(id));
+  }
+
+  // ---- Tin nhắn Telegram ----
+
+  addTgMessage(submissionId, chatId, messageId) {
+    this.db
+      .prepare('INSERT OR IGNORE INTO tg_messages (submission_id, chat_id, message_id) VALUES (?, ?, ?)')
+      .run(submissionId, chatId, messageId);
+  }
+
+  tgMessages(submissionId) {
+    return this.db
+      .prepare('SELECT chat_id AS chatId, message_id AS messageId FROM tg_messages WHERE submission_id = ?')
+      .all(submissionId);
+  }
+
+  deleteTgMessages(submissionId) {
+    this.db.prepare('DELETE FROM tg_messages WHERE submission_id = ?').run(submissionId);
   }
 
   /** Duyệt hoặc từ chối xong thì xoá hẳn bản gửi, không giữ lại. */

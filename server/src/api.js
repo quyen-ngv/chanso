@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { NO_EVENTS } from './moderation.js';
 import { cleanPatterns, numberCount, numberLimitError, MAX_NUMBERS_PER_LIST, MAX_PATTERNS_PER_LIST } from './patterns.js';
 
 export const COUNTRY_RE = /^[A-Z]{2}$/;
@@ -10,7 +11,7 @@ export function cleanName(name) {
 }
 
 /** API công khai cho app: /api/v1 */
-export function apiRoutes(store, { maxPending = 5000 } = {}) {
+export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS } = {}) {
   const api = new Hono();
 
   api.get('/lists', (c) => {
@@ -29,7 +30,10 @@ export function apiRoutes(store, { maxPending = 5000 } = {}) {
       return c.json({ error: 'Không có danh sách này.' }, 404);
     }
     // ?preview=1: app chỉ mở xem các dãy bên trong (ví dụ để phân biệt danh sách trùng tên), không tính lượt tải.
-    if (c.req.query('preview') !== '1') store.countDownload(list.id);
+    if (c.req.query('preview') !== '1') {
+      store.countDownload(list.id);
+      events.listDownloaded({ ...list, userCount: list.userCount + 1 });
+    }
     return c.json({
       id: list.id,
       name: list.name,
@@ -73,6 +77,7 @@ export function apiRoutes(store, { maxPending = 5000 } = {}) {
         return c.json({ error: 'Hàng chờ đang đầy, hãy thử lại sau.' }, 503);
       }
       const added = store.addSubmission({ name, countryCode, patterns: valid });
+      if (added) events.submissionAdded(store.getSubmission(added));
       return c.json({ status: 'pending', duplicate: !added, accepted: valid.length, rejected: invalid.length }, 202);
     },
   );

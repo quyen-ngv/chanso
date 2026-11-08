@@ -1,0 +1,227 @@
+// Trang Mini App quản trị (mở từ bot Telegram). Mọi dữ liệu lấy qua /tg/api kèm initData, không dùng cookie.
+// Tên danh sách do người dùng app gửi lên: luôn đưa vào trang bằng textContent, không ghép HTML.
+
+const CSS = `
+:root{--bg:var(--tg-theme-secondary-bg-color,#f1f2f5);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));
+--text:var(--tg-theme-text-color,#1b1f24);--hint:var(--tg-theme-hint-color,#7a828c);--accent:var(--tg-theme-button-color,#2a8bd6);
+--accent-text:var(--tg-theme-button-text-color,#fff);--bad:var(--tg-theme-destructive-text-color,#d63a2f);--line:rgba(127,127,127,.22);--ok:#2e9a52}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.tabs{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:10px 12px;background:var(--bg)}
+.tabs button{flex:1;padding:9px 0;border:0;border-radius:10px;background:var(--card);color:var(--text);font:inherit;font-weight:600}
+.tabs button.on{background:var(--accent);color:var(--accent-text)}
+main{padding:0 12px 40px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px;transition:box-shadow .3s}
+.card.focus{box-shadow:0 0 0 2px var(--accent)}
+h2{font-size:17px;margin:0 0 2px;word-break:break-word}h1{font-size:19px;margin:4px 0 10px;word-break:break-word}
+.hint{color:var(--hint);font-size:14px}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--hint);margin-left:6px;vertical-align:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 4px}
+input[type=text],textarea,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+textarea{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row>*{flex:1}.row select{flex:2;min-width:0}
+button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+button.danger{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
+.warn{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(214,58,47,.12);color:var(--bad);font-size:14px}
+.err{margin-top:10px;color:var(--bad);font-size:14px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}.item .grow{flex:1;min-width:0}.item b{display:block;word-break:break-word}
+.list{padding:0}.empty{text-align:center;color:var(--hint);padding:40px 16px}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
+#toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:5;padding:12px 14px;border-radius:12px;background:#1f2329;color:#fff;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+`;
+
+const SCRIPT = String.raw`(() => {
+const tg = window.Telegram && window.Telegram.WebApp;
+const initData = (tg && tg.initData) || '';
+if (tg) { tg.ready(); tg.expand(); }
+const params = new URLSearchParams(location.search);
+const view = document.getElementById('view');
+const fmt = (n) => Number(n).toLocaleString('vi-VN');
+let tab = params.get('list') ? 'lists' : 'queue';
+let focusSub = params.get('sub');
+let openList = params.get('list');
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+
+async function api(path, body) {
+  try {
+    const res = await fetch('/tg/api' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: Object.assign({ 'x-telegram-init-data': initData }, body ? { 'content-type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const d = await res.json().catch(() => ({}));
+    return Object.assign({ ok: res.ok, error: res.ok ? null : 'Lỗi máy chủ (' + res.status + ').' }, d, { status: res.status });
+  } catch {
+    return { ok: false, error: 'Không kết nối được máy chủ.' };
+  }
+}
+
+let toastTimer;
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+const haptic = (kind) => { try { tg.HapticFeedback.notificationOccurred(kind); } catch {} };
+function confirmBox(text) {
+  return new Promise((ok) => (tg && tg.showConfirm ? tg.showConfirm(text, ok) : ok(window.confirm(text))));
+}
+
+function setTabs() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tg) tg.BackButton[openList && tab === 'lists' ? 'show' : 'hide']();
+}
+
+function fail(msg) {
+  view.replaceChildren(h('div', { class: 'empty' }, msg));
+}
+
+async function render() {
+  setTabs();
+  if (!initData) return fail('Mở trang này từ nút “Quản trị” trong bot Telegram của Chanso.');
+  if (tab === 'queue') return renderQueue();
+  if (openList) return renderList(openList);
+  return renderLists();
+}
+
+async function renderQueue() {
+  const d = await api('/queue');
+  if (!d.ok) return fail(d.error);
+  document.getElementById('qn').textContent = d.submissions.length ? '(' + d.submissions.length + ')' : '';
+  if (!d.submissions.length) {
+    if (focusSub) toast('Bản gửi #' + focusSub + ' đã được xử lý.');
+    focusSub = null;
+    return view.replaceChildren(h('div', { class: 'empty' }, 'Không có bản gửi nào đang chờ.'));
+  }
+  view.replaceChildren(...d.submissions.map((s) => subCard(s, d.lists.filter((l) => l.countryCode === s.countryCode), d.maxNumbers)));
+  if (focusSub) {
+    const el = document.getElementById('sub-' + focusSub);
+    if (el) { el.classList.add('focus'); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    else toast('Bản gửi #' + focusSub + ' đã được xử lý.');
+    focusSub = null;
+  }
+}
+
+function subCard(s, targets, maxNumbers) {
+  const name = h('input', { type: 'text', maxlength: 80, value: s.name });
+  const pats = h('textarea', { rows: Math.min(12, s.patterns.length + 1) });
+  pats.value = s.patterns.join('\n');
+  const err = h('div', { class: 'err' });
+  const select = targets.length
+    ? h('select', { 'aria-label': 'Gộp vào danh sách' }, targets.map((l) =>
+        h('option', { value: l.id }, '#' + l.id + ' ' + l.name + ' (' + l.patternCount + ' dãy, v' + l.version + ')')))
+    : null;
+  const card = h('div', { class: 'card', id: 'sub-' + s.id });
+  const buttons = [];
+  const act = async (action) => {
+    if (action === 'reject' && !(await confirmBox('Từ chối “' + s.name + '”? Bản gửi sẽ bị xoá.'))) return;
+    buttons.forEach((b) => (b.disabled = true));
+    err.textContent = '';
+    const body = { action };
+    if (action !== 'reject') Object.assign(body, { name: name.value, patterns: pats.value });
+    if (action === 'merge') body.target = select.value;
+    const r = await api('/submissions/' + s.id, body);
+    buttons.forEach((b) => (b.disabled = false));
+    if (!r.ok) { haptic('error'); err.textContent = r.error; return; }
+    haptic('success');
+    toast(r.message);
+    render();
+  };
+  const btn = (text, cls, action) => { const b = h('button', { class: cls, onclick: () => act(action) }, text); buttons.push(b); return b; };
+  card.append(...[
+    h('h2', {}, s.name, h('span', { class: 'tag' }, s.countryCode)),
+    h('div', { class: 'hint' }, '#' + s.id + ' · ' + s.counts + ' · gửi ngày ' + s.createdOn),
+    s.numberCount > maxNumbers ? h('div', { class: 'warn' }, 'Vượt giới hạn ' + fmt(maxNumbers) + ' số: bớt dãy trước khi duyệt.') : null,
+    h('label', {}, 'Tên danh sách'), name,
+    h('label', {}, 'Dãy số (mỗi dòng một dãy, sửa được trước khi duyệt)'), pats,
+    h('div', { class: 'row' }, btn('Duyệt', 'primary', 'approve'), btn('Từ chối', 'danger', 'reject')),
+    select ? h('div', { class: 'row' }, select, btn('Gộp vào', '', 'merge')) : null,
+    err,
+  ].filter(Boolean));
+  return card;
+}
+
+async function renderLists() {
+  const d = await api('/lists');
+  if (!d.ok) return fail(d.error);
+  if (!d.lists.length) return view.replaceChildren(h('div', { class: 'empty' }, 'Chưa có danh sách nào.'));
+  view.replaceChildren(h('div', { class: 'card list' }, d.lists.map((l) =>
+    h('div', { class: 'item', onclick: () => { openList = l.id; render(); window.scrollTo(0, 0); } },
+      h('div', { class: 'grow' },
+        h('b', {}, l.name, l.hidden ? h('span', { class: 'tag' }, 'ẩn') : null, l.numberCount > d.maxNumbers ? h('span', { class: 'tag' }, 'vượt giới hạn') : null),
+        h('div', { class: 'hint' }, '#' + l.id + ' · ' + l.countryCode + ' · ' + l.patternCount + ' dãy · ' + fmt(l.numberCount) + ' số · ' + fmt(l.userCount) + ' lượt tải · v' + l.version)),
+      h('span', { class: 'hint' }, '›')))));
+}
+
+async function renderList(id) {
+  const d = await api('/lists/' + encodeURIComponent(id));
+  if (!d.ok) { openList = null; toast(d.error); return renderLists(); }
+  const l = d.list;
+  const name = h('input', { type: 'text', maxlength: 80, value: l.name });
+  const pats = h('textarea', { rows: Math.min(18, l.patternCount + 2) });
+  pats.value = l.patterns.join('\n');
+  const hidden = h('input', { type: 'checkbox', checked: l.hidden });
+  const err = h('div', { class: 'err' });
+  const save = async (action) => {
+    if (action === 'delete' && !(await confirmBox('Xoá hẳn danh sách “' + l.name + '”?'))) return;
+    err.textContent = '';
+    const r = await api('/lists/' + encodeURIComponent(l.id), { action, name: name.value, patterns: pats.value, hidden: hidden.checked });
+    if (!r.ok) { haptic('error'); err.textContent = r.error; return; }
+    haptic('success');
+    toast(r.message);
+    if (r.deleted) openList = null;
+    render();
+  };
+  view.replaceChildren(h('div', { class: 'card' },
+    h('h1', {}, l.name, h('span', { class: 'tag' }, l.countryCode)),
+    h('div', { class: 'hint' }, '#' + l.id + ' · phiên bản ' + l.version + ' · ' + l.patternCount + ' dãy · ' + fmt(l.numberCount) + ' số · ' + fmt(l.userCount) + ' lượt tải · cập nhật ' + l.updatedAt.slice(0, 10)),
+    h('label', {}, 'Tên danh sách'), name,
+    h('label', {}, 'Dãy số (đổi dãy thì phiên bản tăng 1, app sẽ thấy bản mới)'), pats,
+    h('label', { class: 'check' }, hidden, 'Ẩn khỏi app'),
+    h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => save('save') }, 'Lưu'), h('button', { class: 'danger', onclick: () => save('delete') }, 'Xoá')),
+    err));
+}
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  tab = b.dataset.tab; openList = null; render(); window.scrollTo(0, 0);
+}));
+if (tg) tg.BackButton.onClick(() => { openList = null; render(); });
+render();
+})();
+`;
+
+export function miniAppPage() {
+  return `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Quản trị Chanso</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>${CSS}</style>
+</head>
+<body>
+<nav class="tabs"><button data-tab="queue">Hàng chờ <span id="qn"></span></button><button data-tab="lists">Danh sách</button></nav>
+<main id="view"><div class="empty">Đang tải…</div></main>
+<div id="toast" role="status"></div>
+<script>${SCRIPT}</script>
+</body>
+</html>`;
+}

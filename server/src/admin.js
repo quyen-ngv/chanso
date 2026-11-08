@@ -3,8 +3,8 @@ import { html, raw } from 'hono/html';
 import { csrf } from 'hono/csrf';
 import { getSignedCookie, setSignedCookie, deleteCookie } from 'hono/cookie';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { cleanPatterns, numberCount, numberLimitError, splitPatternText, MAX_NUMBERS_PER_LIST } from './patterns.js';
-import { cleanName } from './api.js';
+import { numberCount, MAX_NUMBERS_PER_LIST } from './patterns.js';
+import { resolveSubmission, editList, NO_EVENTS } from './moderation.js';
 
 const COOKIE = 'chanso_admin';
 const SESSION_HOURS = 12;
@@ -52,7 +52,7 @@ class FailCounter {
 }
 
 /** Trang quản trị: /admin. Đăng nhập bằng mã PIN 8 chữ số (ADMIN_PIN). */
-export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
+export function adminRoutes(store, { pin, sessionSecret, secureCookie, events = NO_EVENTS }) {
   if (!PIN_RE.test(pin ?? '')) throw new Error('ADMIN_PIN phải gồm đúng 8 chữ số.');
   const admin = new Hono();
   // Đổi PIN thì mọi phiên cũ hết hiệu lực.
@@ -126,61 +126,16 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
 
   admin.post('/submissions/:id', async (c) => {
     const id = Number(c.req.param('id'));
-    const sub = store.getSubmission(id);
-    if (!sub) return c.redirect('/admin?msg=' + encodeURIComponent('Bản gửi không còn trong hàng chờ.'), 303);
     const form = await c.req.parseBody();
-    const action = form.action;
-
-    if (action === 'reject') {
-      store.deleteSubmission(id);
-      return c.redirect('/admin?msg=' + encodeURIComponent(`Đã từ chối “${sub.name}”.`), 303);
+    const input = { action: form.action, target: form.target };
+    if (form.action !== 'reject') Object.assign(input, { name: form.name, patterns: form.patterns });
+    const r = resolveSubmission(store, id, input, { events, by: 'trang web' });
+    if (r.ok || r.status === 404) {
+      return c.redirect('/admin?msg=' + encodeURIComponent(r.ok ? r.message : r.error), 303);
     }
-
-    const name = cleanName(form.name);
-    const { valid, invalid } = cleanPatterns(splitPatternText(form.patterns));
+    if (r.status === 400) return c.text(r.error, 400);
     const draft = { id, name: form.name, text: form.patterns };
-    if (invalid.length) {
-      const err = 'Dãy không hợp lệ: ' + invalid.map((i) => `${i.input} (${i.reason})`).join(', ');
-      return c.html(queuePage(store, { error: err, draft }), 422);
-    }
-    if (!valid.length) return c.html(queuePage(store, { error: 'Không còn dãy số nào.', draft }), 422);
-
-    if (action === 'approve') {
-      if (!name) return c.html(queuePage(store, { error: 'Cần tên danh sách.', draft }), 422);
-      const limitErr = numberLimitError(valid);
-      if (limitErr) return c.html(queuePage(store, { error: limitErr, draft }), 422);
-      const list = store.tx(() => {
-        const l = store.createList({ name, countryCode: sub.countryCode, patterns: valid });
-        store.deleteSubmission(id);
-        return l;
-      });
-      return c.redirect('/admin?msg=' + encodeURIComponent(`Đã duyệt “${list.name}” (${list.countryCode}).`), 303);
-    }
-
-    if (action === 'merge') {
-      const target = store.getList(String(form.target ?? ''));
-      if (!target || target.countryCode !== sub.countryCode) {
-        return c.html(queuePage(store, { error: 'Chọn danh sách cùng nước để gộp vào.', draft }), 422);
-      }
-      const merged = [...new Set([...target.patterns, ...valid])];
-      const limitErr = numberLimitError(merged);
-      if (limitErr) {
-        return c.html(queuePage(store, { error: `Gộp vào “${target.name}”: ${limitErr}`, draft }), 422);
-      }
-      const before = target.patternCount;
-      const list = store.tx(() => {
-        const l = store.mergeIntoList(target.id, valid);
-        store.deleteSubmission(id);
-        return l;
-      });
-      const added = list.patternCount - before;
-      return c.redirect(
-        '/admin?msg=' +
-          encodeURIComponent(`Đã gộp vào “${list.name}”: thêm ${added} dãy, phiên bản ${list.version}.`),
-        303,
-      );
-    }
-    return c.text('Hành động không rõ.', 400);
+    return c.html(queuePage(store, { error: r.error, draft }), r.status);
   });
 
   // ---- Danh sách đã duyệt ----
@@ -197,25 +152,12 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie }) {
     const list = store.getList(c.req.param('id'));
     if (!list) return c.notFound();
     const form = await c.req.parseBody();
-    if (form.action === 'delete') {
-      store.deleteList(list.id);
-      return c.redirect('/admin/lists?msg=' + encodeURIComponent(`Đã xoá “${list.name}”.`), 303);
-    }
-    const name = cleanName(form.name);
-    const { valid, invalid } = cleanPatterns(splitPatternText(form.patterns));
-    const draft = { name: form.name, text: form.patterns, hidden: form.hidden === 'on' };
-    if (!name) return c.html(editPage(list, { error: 'Cần tên danh sách.', draft }), 422);
-    if (invalid.length) {
-      const err = 'Dãy không hợp lệ: ' + invalid.map((i) => `${i.input} (${i.reason})`).join(', ');
-      return c.html(editPage(list, { error: err, draft }), 422);
-    }
-    if (!valid.length) return c.html(editPage(list, { error: 'Danh sách cần ít nhất một dãy số.', draft }), 422);
-    const limitErr = numberLimitError(valid);
-    if (limitErr) return c.html(editPage(list, { error: limitErr, draft }), 422);
-    const updated = store.updateList(list.id, { name, patterns: valid, hidden: form.hidden === 'on' });
-    const msg =
-      updated.version !== list.version ? `Đã lưu, phiên bản ${updated.version}.` : 'Đã lưu (dãy số không đổi).';
-    return c.redirect(`/admin/lists/${list.id}?msg=` + encodeURIComponent(msg), 303);
+    const hidden = form.hidden === 'on';
+    const r = editList(store, list.id, { action: form.action, name: form.name, patterns: form.patterns, hidden });
+    if (r.ok && r.deleted) return c.redirect('/admin/lists?msg=' + encodeURIComponent(r.message), 303);
+    if (r.ok) return c.redirect(`/admin/lists/${list.id}?msg=` + encodeURIComponent(r.message), 303);
+    const draft = { name: form.name, text: form.patterns, hidden };
+    return c.html(editPage(list, { error: r.error, draft }), r.status);
   });
 
   return admin;

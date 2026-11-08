@@ -44,9 +44,11 @@ Mỗi danh sách nở ra **tối đa 10.000.000 số** (`MAX_NUMBERS_PER_LIST` t
 
 Nội dung ở `src/pages.js`. Trang quyền riêng tư nói máy chủ không ghi IP người dùng app, đúng với cấu hình hiện tại: Hono không có access log, cơ sở dữ liệu không có cột IP, cloudflared của tunnel chạy mức log mặc định chỉ ghi lỗi và sự kiện kết nối (không ghi IP người gửi yêu cầu). Nếu bật access log ở proxy (ví dụ dùng Caddy với `log`, hoặc cloudflared `--loglevel debug`) thì phải sửa trang này.
 
-## Trang quản trị (`/admin`)
+## Trang quản trị web (`/admin`): tắt mặc định
 
-Đăng nhập bằng mã PIN 8 chữ số đặt qua biến `ADMIN_PIN` (ô nhập là bàn phím số trên điện thoại). Thiếu `ADMIN_PIN` hoặc không đúng 8 chữ số thì máy chủ báo lỗi và không chạy.
+Từ 08/11/2026 quản trị qua bot Telegram (xem mục Bot Telegram bên dưới); `/admin` trả 404. Muốn bật lại (ví dụ khi Telegram có sự cố), đặt `ADMIN_WEB=true` trong `.env` rồi khởi động lại dịch vụ. Phần dưới mô tả trang này khi được bật. Lúc bật, trang Quyền riêng tư tự hiện thêm đoạn về việc giữ IP đăng nhập sai.
+
+Đăng nhập bằng mã PIN 8 chữ số đặt qua biến `ADMIN_PIN` (ô nhập là bàn phím số trên điện thoại). Khi `ADMIN_WEB=true` mà thiếu `ADMIN_PIN` hoặc không đúng 8 chữ số thì máy chủ báo lỗi và không chạy.
 
 Chống đoán PIN (đếm trong bộ nhớ, mất khi khởi động lại):
 
@@ -68,7 +70,8 @@ Cookie đăng nhập ký HMAC (đổi PIN thì mọi phiên cũ mất hiệu l�
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `ADMIN_PIN` | (bắt buộc) | Mã PIN 8 chữ số vào trang quản trị. |
+| `ADMIN_WEB` | `false` | `true` thì bật trang web `/admin`. |
+| `ADMIN_PIN` | | Mã PIN 8 chữ số vào trang `/admin`, bắt buộc khi `ADMIN_WEB=true`. |
 | `SESSION_SECRET` | ngẫu nhiên mỗi lần chạy | Khoá ký cookie. Đặt cố định để không phải đăng nhập lại sau mỗi lần khởi động lại. |
 | `DATABASE_PATH` | `./data/chanso.db` | Tệp SQLite (Docker: `/data/chanso.db`). |
 | `PORT`, `HOST` | `3000`, `0.0.0.0` | Cổng lắng nghe. |
@@ -132,7 +135,7 @@ Chạy chung VM `tcbs-agent` (GCP, zone `us-central1-a`, Debian 12, e2-micro 1 G
 | Thư mục | `~/chanso-server` (Node riêng ở `~/chanso-server/node`, không cài gói hệ thống) |
 | Cổng | `127.0.0.1:8001` (tcbs-agent dùng `8000`) |
 | Dịch vụ | `chanso-server` ([deploy/chanso-server.service](deploy/chanso-server.service)), `MemoryMax=200M` |
-| Bí mật | `~/chanso-server/.env` trên VM (quyền 600, không có trong git): `ADMIN_PIN`, `SESSION_SECRET`, `PORT`, `HOST`, `DATABASE_PATH` |
+| Bí mật | `~/chanso-server/.env` trên VM (quyền 600, không có trong git): `ADMIN_PIN`, `SESSION_SECRET`, `PORT`, `HOST`, `DATABASE_PATH`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_IDS`, `PUBLIC_URL` |
 | Dữ liệu | `~/chanso-server/data/chanso.db` |
 
 ### 1. Triển khai (lần đầu và mỗi lần cập nhật)
@@ -170,7 +173,7 @@ Lưu ý: cloudflared đang là tiến trình con của tcbs-agent (`run.py`), n�
 curl -s 'https://chanso.livyatan.buzz/api/v1/lists?country=VN'
 ```
 
-Rồi đăng nhập <https://chanso.livyatan.buzz/admin> bằng PIN.
+Rồi nhắn `/start` cho @chanso_livyatan_bot và mở nút **Quản trị**.
 
 Log và trạng thái:
 
@@ -186,6 +189,41 @@ gcloud compute ssh tcbs-agent --zone us-central1-a --tunnel-through-iap --comman
 
 ```bash
 gcloud compute scp --zone us-central1-a --tunnel-through-iap tcbs-agent:/tmp/chanso-backup.db ./chanso-backup-$(date +%F).db
+```
+
+## Bot Telegram quản trị (@chanso_livyatan_bot)
+
+Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ chạy như cũ.
+
+- **Bản gửi mới.** Bot nhắn cho từng người quản trị: tên, nước, số dãy, tổng số và tối đa 25 dãy đầu. Tin có nút **✅ Duyệt**, **❌ Từ chối**, **⏳ Để sau** và **✏️ Sửa hoặc gộp** (mở Mini App ở đúng bản gửi đó).
+- **Bấm xong, tin tự đổi trạng thái.** Ví dụ "✅ Đã duyệt thành danh sách #6 … · Đạt", "❌ Đã từ chối", hay "⏳ Để sau · vẫn trong hàng chờ" (bỏ nút Để sau, còn Duyệt và Từ chối).
+  - Xử lý trong Mini App (hoặc ở `/admin` nếu bật lại) thì tin Telegram cũng được sửa theo.
+  - Duyệt bằng nút trong tin là dùng nguyên tên và dãy người dùng gửi. Muốn sửa tên, bớt dãy hay gộp vào danh sách có sẵn thì dùng "Sửa hoặc gộp".
+- **Lượt tải.** Mỗi lần app tải một danh sách (không tính xem trước), bot gom trong 30 giây rồi nhắn một tin: "📥 Có người tải danh sách · VPBank (#4): +2 lượt · tổng 120". Không có thông tin gì về người tải.
+- **Lệnh trong bot.**
+  - `/start`: số bản đang chờ và nút mở trang quản trị.
+  - `/cho`: gửi lại các bản đang chờ, tối đa 10, kèm nút.
+- **Mini App.** Ở `/tg`, mở bằng nút **Quản trị** cạnh ô chat. Có hai tab:
+  - **Hàng chờ:** sửa tên và dãy, duyệt, từ chối, gộp.
+  - **Danh sách:** sửa, ẩn, xoá.
+- **Bảo mật.**
+  - Mini App không dùng PIN. Máy chủ kiểm chữ ký `initData` của Telegram bằng token bot (hạn 24 giờ) và chỉ nhận ID trong `TELEGRAM_ADMIN_IDS`.
+  - Webhook `/telegram/webhook` chỉ nhận yêu cầu có `X-Telegram-Bot-Api-Secret-Token` đúng. Mã này băm từ token, nên không cần đặt riêng.
+  - Người lạ nhắn bot chỉ nhận lại ID của chính họ.
+
+Mã: `src/telegram.js` (bot, webhook, API Mini App), `src/miniapp.js` (giao diện), `src/moderation.js` (duyệt, gộp, từ chối, sửa: dùng chung cho `/admin`, bot và Mini App).
+
+### Cài lần đầu
+
+1. Triển khai mã: `./server/deploy/deploy-vm.sh`.
+2. Đặt token: `./server/deploy/telegram-env.sh`. Script hỏi token (nhập ẩn); ô ID để trống. Lúc khởi động, máy chủ tự gọi `setWebhook` tới `https://chanso.livyatan.buzz/telegram/webhook`.
+3. Nhắn `/start` cho @chanso_livyatan_bot. Bot trả lời "ID Telegram của bạn: …".
+4. Chạy lại `./server/deploy/telegram-env.sh`. Lần này Enter để giữ token, rồi nhập ID đó. Khởi động lại xong, nút **Quản trị** hiện cạnh ô chat.
+
+Kiểm tra webhook:
+
+```bash
+gcloud compute ssh tcbs-agent --zone us-central1-a --tunnel-through-iap --command 'sudo journalctl -u chanso-server -n 30 --no-pager | grep -i telegram'
 ```
 
 ## Triển khai khác: máy chủ riêng với Docker + Caddy

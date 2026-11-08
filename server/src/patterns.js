@@ -71,3 +71,17 @@ export function splitPatternText(text) {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+/**
+ * Mô tả ngắn số dãy / số trong một bản gửi, tách số lẻ (không có x) với dãy có x:
+ * "1 số", "3 dãy · 30.000 số", "2 dãy + 3 số · tổng 20.003 số".
+ */
+export function describeCounts(patterns) {
+  const f = (x) => x.toLocaleString('vi-VN');
+  const ranges = patterns.filter((p) => p.includes('x')).length;
+  const singles = patterns.length - ranges;
+  const total = numberCount(patterns);
+  if (!ranges) return `${f(singles)} số`;
+  if (!singles) return `${f(ranges)} dãy · ${f(total)} số`;
+  return `${f(ranges)} dãy + ${f(singles)} số · tổng ${f(total)} số`;
+}
