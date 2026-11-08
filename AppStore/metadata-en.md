@@ -4,7 +4,7 @@
 **Subtitle (30 chars):** Block ranges, 10M numbers
 **Category:** Utilities · Secondary: Productivity
 **Price:** free download, one-time in-app purchase at the $4.99 tier.
-**Keywords (100 chars):** call blocker,spam calls,block number,robocall,telemarketing,nuisance,prefix,unknown caller,scam
+**Keywords (100 chars):** chanso,chan so,call blocker,spam,block calls,robocall,telemarketer,scam,unknown caller,prefix,range
 
 ## Description
 
@@ -35,9 +35,12 @@ Note: Chanso uses iOS Call Blocking & Identification. After installing, turn Cha
 
 Type one pattern, block a thousand telemarketing numbers. Screenshot your calls and Chanso finds the spam. 3-day free trial.
 
-## What's New (1.0)
+## What's New (1.1)
 
-First release.
+• Screenshot scanning now finds shared patterns even when the area code differs, e.g. 02xx 889x xxx.
+• Numbers in your screenshot that are already blocked now show which pattern and list covers them.
+• A call shown twice in Recents is no longer counted as two calls.
+• Tap anywhere on the One number / Pattern switch to change it.
 
 ## URLs
 

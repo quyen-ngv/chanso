@@ -15,7 +15,7 @@ for lang in vi en; do
   for r in $routes; do
     xcrun simctl terminate $UDID buzz.livyatan.chanso 2>/dev/null || true
     xcrun simctl launch $UDID buzz.livyatan.chanso -chansoDemo -chansoDemoRoute $r -AppleLanguages "($lang)" -AppleLocale "${lang}_$( [ $lang = vi ] && echo VN || echo US )" >/dev/null
-    sleep 3
+    sleep 3; [ $r = done ] && sleep 6
     xcrun simctl io $UDID screenshot --type png "screenshots/raw/$lang/$(printf %02d $i)-$r.png" >/dev/null
     i=$((i+1))
   done

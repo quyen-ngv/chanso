@@ -4,7 +4,7 @@
 **Phụ đề (30 ký tự):** Chặn cả dãy số, 10 triệu số
 **Danh mục:** Tiện ích (Utilities) · Phụ: Năng suất
 **Giá:** mua trong app một lần, bậc tương đương 130.000₫ (4,99 USD). App tải miễn phí.
-**Từ khoá (100 ký tự):** chặn số,chặn cuộc gọi,spam,telesale,số lạ,làm phiền,chặn đầu số,call blocker,quấy rối,lừa đảo
+**Từ khoá (100 ký tự):** chanso,chan so,chặn số,chặn cuộc gọi,chan cuoc goi,số lạ,spam,telesale,lừa đảo,quảng cáo,đầu số
 
 ## Mô tả
 
@@ -35,9 +35,12 @@ Lưu ý: Chanso dùng cơ chế Chặn cuộc gọi & Nhận dạng của iOS. S
 
 Gõ một dãy số, chặn cả nghìn số telesale. Chụp màn hình cuộc gọi, Chanso tự tìm số làm phiền. Dùng thử 3 ngày miễn phí.
 
-## Có gì mới (phiên bản 1.0)
+## Có gì mới (phiên bản 1.1)
 
-Phiên bản đầu tiên.
+• Đọc ảnh cuộc gọi tìm ra dãy số chung kể cả khi đầu vùng khác nhau, ví dụ 02xx 889x xxx.
+• Số trong ảnh đã được chặn sẵn thì báo rõ thuộc dãy nào, danh sách nào.
+• Không đếm một cuộc gọi thành hai khi đọc ảnh màn Gần đây.
+• Ấn vào chỗ nào của ô Một số / Dãy số cũng chuyển được.
 
 ## URL
 
