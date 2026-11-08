@@ -1,5 +1,5 @@
 // Xử lý hàng chờ và sửa danh sách, dùng chung cho trang /admin, nút trong tin nhắn Telegram và Mini App.
-import { cleanPatterns, numberLimitError, splitPatternText } from './patterns.js';
+import { cleanPatterns, compactPatterns, describeCounts, numberCount, numberLimitError, splitPatternText } from './patterns.js';
 import { cleanName } from './api.js';
 
 /** Sự kiện để báo ra ngoài (Telegram). Mặc định không làm gì. */
@@ -14,11 +14,108 @@ function invalidMsg(invalid) {
   return 'Dãy không hợp lệ: ' + invalid.map((i) => `${i.input} (${i.reason})`).join(', ');
 }
 
+const plural = (n) => n.toLocaleString('vi-VN');
+const droppedNote = (covered, dup = 0) => {
+  const parts = [];
+  if (dup) parts.push(`${plural(dup)} dòng đã có`);
+  if (covered) parts.push(`${plural(covered)} dòng nằm trong dãy khác`);
+  return parts.length ? `, bỏ ${parts.join(' và ')}` : '';
+};
+
+/** Lấy dãy số từ input (thiếu thì dùng bản gửi), chuẩn hoá. Trả về { valid } hoặc { error }. */
+function readPatterns(sub, input) {
+  const raw =
+    input.patterns === undefined
+      ? sub.patterns
+      : Array.isArray(input.patterns)
+        ? input.patterns
+        : splitPatternText(input.patterns);
+  const { valid, invalid } = cleanPatterns(raw);
+  if (invalid.length) return { error: { ok: false, status: 422, error: invalidMsg(invalid) } };
+  if (!valid.length) return { error: { ok: false, status: 422, error: 'Không còn dãy số nào.' } };
+  return { valid };
+}
+
+/**
+ * Tính kết quả gộp bản gửi vào một danh sách, chưa ghi gì.
+ * Trả về { ok: true, target, after, added, removed, skipped, limitError } hoặc { ok: false, status, error }.
+ * - added: dòng mới có trong danh sách sau khi gộp.
+ * - removed: dòng cũ của danh sách bị bỏ vì nằm trong một dãy mới gửi ({ pattern, by }).
+ * - skipped: dòng gửi lên không được thêm, vì đã có y hệt (by: null) hoặc nằm trong dãy khác ({ pattern, by }).
+ */
+function planMerge(store, sub, input) {
+  const read = readPatterns(sub, input);
+  if (read.error) return read.error;
+  const target = store.getList(String(input.target ?? ''));
+  if (!target || target.countryCode !== sub.countryCode) {
+    return { ok: false, status: 422, error: 'Chọn danh sách cùng nước để gộp vào.' };
+  }
+  const before = new Set(target.patterns);
+  const { kept, dropped } = compactPatterns([...target.patterns, ...read.valid]);
+  const keptSet = new Set(kept);
+  const coveredBy = new Map(dropped.map((d) => [d.pattern, d.by]));
+  const added = kept.filter((p) => !before.has(p));
+  const removed = dropped.filter((d) => before.has(d.pattern));
+  // Dòng gửi lên đã có y hệt (giữ nguyên trong danh sách), hoặc mới mà nằm trong dãy khác.
+  // Dòng cũ bị dãy mới chứa thì đã ở `removed`.
+  const skipped = read.valid
+    .filter((p) => (before.has(p) ? keptSet.has(p) : !keptSet.has(p)))
+    .map((p) => ({ pattern: p, by: coveredBy.get(p) ?? null }));
+  const limitError = numberLimitError(kept);
+  return {
+    ok: true,
+    target,
+    after: kept,
+    added,
+    removed,
+    skipped,
+    changed: JSON.stringify(kept) !== JSON.stringify(target.patterns),
+    limitError: limitError && `Gộp vào “${target.name}”: ${limitError}`,
+  };
+}
+
+/**
+ * Xem trước khi gộp: danh sách sau khi gộp và những dòng thêm / bỏ. Không ghi gì.
+ * input: { target, patterns? }
+ */
+export function previewMerge(store, id, input) {
+  const sub = store.getSubmission(Number(id));
+  if (!sub) return { ok: false, status: 404, error: 'Bản gửi không còn trong hàng chờ.' };
+  const plan = planMerge(store, sub, input ?? {});
+  if (!plan.ok) return plan;
+  const { target, after } = plan;
+  return {
+    ok: true,
+    target: {
+      id: target.id,
+      name: target.name,
+      version: target.version,
+      patternCount: target.patternCount,
+      numberCount: target.numberCount,
+      counts: describeCounts(target.patterns),
+    },
+    after: {
+      patterns: after,
+      patternCount: after.length,
+      numberCount: numberCount(after),
+      counts: describeCounts(after),
+      version: target.version + (plan.changed ? 1 : 0),
+    },
+    added: plan.added,
+    removed: plan.removed,
+    skipped: plan.skipped,
+    changed: plan.changed,
+    limitError: plan.limitError,
+  };
+}
+
 /**
  * Duyệt / gộp / từ chối một bản gửi.
- * input: { action: 'approve' | 'merge' | 'reject', name?, patterns?: string | string[], target? }
+ * input: { action: 'approve' | 'merge' | 'reject', name?, patterns?: string | string[], target?, version? }
  * Thiếu name/patterns thì dùng đúng nội dung người dùng gửi (nút trong tin nhắn Telegram).
- * Trả về { ok: true, kind, list?, added?, message } hoặc { ok: false, error, status }.
+ * Gộp có `version` (từ lúc xem trước) mà danh sách đã sang phiên bản khác thì báo 409 để xem trước lại.
+ * Dãy nằm trọn trong dãy khác bị bỏ khi duyệt và khi gộp.
+ * Trả về { ok: true, kind, list?, added?, dropped?, message } hoặc { ok: false, error, status }.
  * Thành công thì bản gửi bị xoá khỏi hàng chờ và events.submissionResolved được gọi.
  */
 export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } = {}) {
@@ -36,46 +133,52 @@ export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } =
   }
   if (action !== 'approve' && action !== 'merge') return { ok: false, status: 400, error: 'Hành động không rõ.' };
 
-  const name = input.name === undefined ? sub.name : cleanName(input.name);
-  const raw =
-    input.patterns === undefined
-      ? sub.patterns
-      : Array.isArray(input.patterns)
-        ? input.patterns
-        : splitPatternText(input.patterns);
-  const { valid, invalid } = cleanPatterns(raw);
-  if (invalid.length) return { ok: false, status: 422, error: invalidMsg(invalid) };
-  if (!valid.length) return { ok: false, status: 422, error: 'Không còn dãy số nào.' };
-
   if (action === 'approve') {
+    const name = input.name === undefined ? sub.name : cleanName(input.name);
+    const read = readPatterns(sub, input);
+    if (read.error) return read.error;
     if (!name) return { ok: false, status: 422, error: 'Cần tên danh sách.' };
-    const limitErr = numberLimitError(valid);
+    const { kept, dropped } = compactPatterns(read.valid);
+    const limitErr = numberLimitError(kept);
     if (limitErr) return { ok: false, status: 422, error: limitErr };
     const list = store.tx(() => {
-      const l = store.createList({ name, countryCode: sub.countryCode, patterns: valid });
+      const l = store.createList({ name, countryCode: sub.countryCode, patterns: kept });
       store.deleteSubmission(sub.id);
       return l;
     });
-    return done({ kind: 'approved', list, message: `Đã duyệt “${list.name}” (${list.countryCode}).` });
+    return done({
+      kind: 'approved',
+      list,
+      dropped: dropped.length,
+      message: `Đã duyệt “${list.name}” (${list.countryCode})${droppedNote(dropped.length)}.`,
+    });
   }
 
-  const target = store.getList(String(input.target ?? ''));
-  if (!target || target.countryCode !== sub.countryCode) {
-    return { ok: false, status: 422, error: 'Chọn danh sách cùng nước để gộp vào.' };
+  const plan = planMerge(store, sub, input);
+  if (!plan.ok) return plan;
+  if (input.version !== undefined && Number(input.version) !== plan.target.version) {
+    return {
+      ok: false,
+      status: 409,
+      error: `“${plan.target.name}” vừa được sửa (phiên bản ${plan.target.version}). Hãy xem trước lại.`,
+    };
   }
-  const limitErr = numberLimitError([...new Set([...target.patterns, ...valid])]);
-  if (limitErr) return { ok: false, status: 422, error: `Gộp vào “${target.name}”: ${limitErr}` };
+  if (plan.limitError) return { ok: false, status: 422, error: plan.limitError };
   const list = store.tx(() => {
-    const l = store.mergeIntoList(target.id, valid);
+    const l = store.updateList(plan.target.id, { patterns: plan.after });
     store.deleteSubmission(sub.id);
     return l;
   });
-  const added = list.patternCount - target.patternCount;
+  const added = plan.added.length;
+  const dup = plan.skipped.filter((x) => !x.by).length;
+  const covered = plan.removed.length + plan.skipped.length - dup;
+  const what = added ? `thêm ${plural(added)} dãy` : 'không có dãy mới';
   return done({
     kind: 'merged',
     list,
     added,
-    message: `Đã gộp vào “${list.name}”: thêm ${added} dãy, phiên bản ${list.version}.`,
+    dropped: dup + covered,
+    message: `Đã gộp vào “${list.name}”: ${what}${droppedNote(covered, dup)}, phiên bản ${list.version}.`,
   });
 }
 
@@ -96,10 +199,12 @@ export function editList(store, id, input) {
   if (!name) return { ok: false, status: 422, error: 'Cần tên danh sách.' };
   if (invalid.length) return { ok: false, status: 422, error: invalidMsg(invalid) };
   if (!valid.length) return { ok: false, status: 422, error: 'Danh sách cần ít nhất một dãy số.' };
-  const limitErr = numberLimitError(valid);
+  const { kept, dropped } = compactPatterns(valid);
+  const limitErr = numberLimitError(kept);
   if (limitErr) return { ok: false, status: 422, error: limitErr };
-  const updated = store.updateList(list.id, { name, patterns: valid, hidden: !!input.hidden });
+  const updated = store.updateList(list.id, { name, patterns: kept, hidden: !!input.hidden });
   const message =
-    updated.version !== list.version ? `Đã lưu, phiên bản ${updated.version}.` : 'Đã lưu (dãy số không đổi).';
+    (updated.version !== list.version ? `Đã lưu, phiên bản ${updated.version}` : 'Đã lưu (dãy số không đổi)') +
+    `${droppedNote(dropped.length)}.`;
   return { ok: true, list: updated, message };
 }

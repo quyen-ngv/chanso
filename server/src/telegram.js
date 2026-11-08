@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js';
-import { resolveSubmission, editList } from './moderation.js';
+import { resolveSubmission, editList, previewMerge } from './moderation.js';
 import { miniAppPage } from './miniapp.js';
 
 const fmt = (n) => n.toLocaleString('vi-VN');
@@ -89,7 +89,8 @@ function statusLine(out) {
   const by = out.by ? ` · ${esc(out.by)}` : '';
   if (out.kind === 'approved') return `✅ <b>Đã duyệt</b> thành danh sách #${out.list.id} “${esc(out.list.name)}”${by}`;
   if (out.kind === 'merged') {
-    return `🔀 <b>Đã gộp</b> vào #${out.list.id} “${esc(out.list.name)}”: thêm ${out.added} dãy, phiên bản ${out.list.version}${by}`;
+    const dropped = out.dropped ? `, bỏ ${out.dropped} dòng trùng` : '';
+    return `🔀 <b>Đã gộp</b> vào #${out.list.id} “${esc(out.list.name)}”: thêm ${out.added} dãy${dropped}, phiên bản ${out.list.version}${by}`;
   }
   if (out.kind === 'rejected') return `❌ <b>Đã từ chối</b>${by}`;
   return `⏳ <b>Để sau</b> · vẫn trong hàng chờ${by}`;
@@ -314,9 +315,14 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
       lists: store.allLists().map(summary),
     }),
   );
+  miniApp.post('/api/submissions/:id/preview', limit, async (c) => {
+    const b = await readJson(c);
+    const r = previewMerge(store, c.req.param('id'), { target: b.target, patterns: b.patterns });
+    return c.json(r, r.ok ? 200 : r.status);
+  });
   miniApp.post('/api/submissions/:id', limit, async (c) => {
     const b = await readJson(c);
-    const input = { action: b.action, target: b.target };
+    const input = { action: b.action, target: b.target, version: b.version };
     if (b.action !== 'reject') Object.assign(input, { name: b.name, patterns: b.patterns });
     const r = resolveSubmission(store, c.req.param('id'), input, { events, by: userName(c) });
     return c.json(r.ok ? { ok: true, kind: r.kind, message: r.message, listId: r.list?.id } : r, r.ok ? 200 : r.status);

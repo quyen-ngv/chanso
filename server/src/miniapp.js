@@ -27,6 +27,13 @@ button.danger{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.
 .item:last-child{border-bottom:0}.item .grow{flex:1;min-width:0}.item b{display:block;word-break:break-word}
 .list{padding:0}.empty{text-align:center;color:var(--hint);padding:40px 16px}
 .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
+h3{font-size:16px;margin:0 0 4px;word-break:break-word}
+.pv{margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:12px}
+.sec{font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 2px}
+.ln{font:14px/1.55 ui-monospace,Menlo,monospace;word-break:break-all}.ln .why{font:13px/1.4 -apple-system,system-ui,sans-serif;color:var(--hint);margin-left:8px}
+.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
+.full{margin-top:6px;max-height:50vh;overflow:auto;padding:8px 10px;border-radius:10px;background:var(--bg)}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:5;padding:12px 14px;border-radius:12px;background:#1f2329;color:#fff;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:none}
 `;
@@ -52,7 +59,7 @@ function h(tag, props, ...kids) {
     else if (k === 'checked') el.checked = !!v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
   return el;
 }
 
@@ -118,40 +125,93 @@ async function renderQueue() {
   }
 }
 
+function lines(items, cls, max) {
+  const shown = items.slice(0, max).map(cls);
+  if (items.length > max) shown.push(h('div', { class: 'hint' }, '… và ' + fmt(items.length - max) + ' dòng nữa'));
+  return shown;
+}
+
+function previewBox(p, onMerge, onCancel) {
+  const addedSet = new Set(p.added);
+  const dup = p.skipped.filter((x) => !x.by);
+  const covered = p.skipped.filter((x) => x.by);
+  const why = (x) => h('span', { class: 'why' }, x.by ? 'nằm trong ' + x.by : 'đã có');
+  const mergeBtn = h('button', { class: 'primary', onclick: () => onMerge(mergeBtn) }, 'Gộp vào #' + p.target.id);
+  if (p.limitError) mergeBtn.disabled = true;
+  return h('div', { class: 'pv' },
+    h('h3', {}, 'Xem trước: gộp vào #' + p.target.id + ' “' + p.target.name + '”'),
+    h('div', { class: 'hint' }, 'Bây giờ: ' + p.target.counts + ' · v' + p.target.version),
+    h('div', { class: 'hint' }, 'Sau khi gộp: ' + p.after.counts + ' · v' + p.after.version),
+    p.limitError ? h('div', { class: 'warn' }, p.limitError) : null,
+    p.changed ? null : h('div', { class: 'warn' }, 'Danh sách không đổi: mọi dòng gửi lên đã có. Gộp chỉ xoá bản gửi khỏi hàng chờ.'),
+    p.added.length ? [h('div', { class: 'sec' }, 'Thêm mới (' + fmt(p.added.length) + ')'),
+      lines(p.added, (x) => h('div', { class: 'ln add' }, '+ ' + x), 200)] : null,
+    p.removed.length ? [h('div', { class: 'sec' }, 'Bỏ khỏi danh sách vì dãy mới đã chứa (' + fmt(p.removed.length) + ')'),
+      lines(p.removed, (x) => h('div', { class: 'ln del' }, x.pattern, why(x)), 200)] : null,
+    covered.length ? [h('div', { class: 'sec' }, 'Không thêm vì nằm trong dãy khác (' + fmt(covered.length) + ')'),
+      lines(covered, (x) => h('div', { class: 'ln' }, x.pattern, why(x)), 200)] : null,
+    dup.length ? [h('div', { class: 'sec' }, 'Không thêm vì đã có (' + fmt(dup.length) + ')'),
+      lines(dup, (x) => h('div', { class: 'ln' }, x.pattern), 200)] : null,
+    h('details', {},
+      h('summary', {}, 'Toàn bộ danh sách sau khi gộp (' + fmt(p.after.patternCount) + ' dòng)'),
+      h('div', { class: 'full' }, p.after.patterns.map((x) =>
+        h('div', { class: addedSet.has(x) ? 'ln add' : 'ln' }, (addedSet.has(x) ? '+ ' : '  ') + x)))),
+    h('div', { class: 'row' }, mergeBtn, h('button', { onclick: onCancel }, 'Huỷ')));
+}
+
 function subCard(s, targets, maxNumbers) {
   const name = h('input', { type: 'text', maxlength: 80, value: s.name });
   const pats = h('textarea', { rows: Math.min(12, s.patterns.length + 1) });
   pats.value = s.patterns.join('\n');
   const err = h('div', { class: 'err' });
+  const pv = h('div', {});
+  const clearPreview = () => pv.replaceChildren();
   const select = targets.length
-    ? h('select', { 'aria-label': 'Gộp vào danh sách' }, targets.map((l) =>
+    ? h('select', { 'aria-label': 'Gộp vào danh sách', onchange: clearPreview }, targets.map((l) =>
         h('option', { value: l.id }, '#' + l.id + ' ' + l.name + ' (' + l.patternCount + ' dãy, v' + l.version + ')')))
     : null;
+  pats.addEventListener('input', clearPreview);
   const card = h('div', { class: 'card', id: 'sub-' + s.id });
   const buttons = [];
-  const act = async (action) => {
+  const busy = (on) => buttons.forEach((b) => (b.disabled = on));
+  const act = async (action, extra) => {
     if (action === 'reject' && !(await confirmBox('Từ chối “' + s.name + '”? Bản gửi sẽ bị xoá.'))) return;
-    buttons.forEach((b) => (b.disabled = true));
+    busy(true);
     err.textContent = '';
-    const body = { action };
+    const body = Object.assign({ action }, extra);
     if (action !== 'reject') Object.assign(body, { name: name.value, patterns: pats.value });
     if (action === 'merge') body.target = select.value;
     const r = await api('/submissions/' + s.id, body);
-    buttons.forEach((b) => (b.disabled = false));
-    if (!r.ok) { haptic('error'); err.textContent = r.error; return; }
+    busy(false);
+    if (!r.ok) {
+      haptic('error');
+      err.textContent = r.error;
+      if (r.status === 409) preview();
+      return;
+    }
     haptic('success');
     toast(r.message);
     render();
   };
-  const btn = (text, cls, action) => { const b = h('button', { class: cls, onclick: () => act(action) }, text); buttons.push(b); return b; };
+  const preview = async () => {
+    busy(true);
+    err.textContent = '';
+    const p = await api('/submissions/' + s.id + '/preview', { target: select.value, patterns: pats.value });
+    busy(false);
+    if (!p.ok) { haptic('error'); err.textContent = p.error; clearPreview(); return; }
+    pv.replaceChildren(previewBox(p, (b) => { b.disabled = true; act('merge', { version: p.target.version }); }, clearPreview));
+    pv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const btn = (text, cls, onclick) => { const b = h('button', { class: cls, onclick }, text); buttons.push(b); return b; };
   card.append(...[
     h('h2', {}, s.name, h('span', { class: 'tag' }, s.countryCode)),
     h('div', { class: 'hint' }, '#' + s.id + ' · ' + s.counts + ' · gửi ngày ' + s.createdOn),
     s.numberCount > maxNumbers ? h('div', { class: 'warn' }, 'Vượt giới hạn ' + fmt(maxNumbers) + ' số: bớt dãy trước khi duyệt.') : null,
     h('label', {}, 'Tên danh sách'), name,
     h('label', {}, 'Dãy số (mỗi dòng một dãy, sửa được trước khi duyệt)'), pats,
-    h('div', { class: 'row' }, btn('Duyệt', 'primary', 'approve'), btn('Từ chối', 'danger', 'reject')),
-    select ? h('div', { class: 'row' }, select, btn('Gộp vào', '', 'merge')) : null,
+    h('div', { class: 'row' }, btn('Duyệt', 'primary', () => act('approve')), btn('Từ chối', 'danger', () => act('reject'))),
+    select ? h('div', { class: 'row' }, select, btn('Xem trước khi gộp', '', preview)) : null,
+    pv,
     err,
   ].filter(Boolean));
   return card;

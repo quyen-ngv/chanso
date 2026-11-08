@@ -205,6 +205,9 @@ Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ 
   - `/cho`: gửi lại các bản đang chờ, tối đa 10, kèm nút.
 - **Mini App.** Ở `/tg`, mở bằng nút **Quản trị** cạnh ô chat. Có hai tab:
   - **Hàng chờ:** sửa tên và dãy, duyệt, từ chối, gộp.
+    - Gộp phải qua bước **Xem trước khi gộp**: hiện danh sách sau khi gộp, dòng thêm mới, dòng cũ bị bỏ vì dãy mới đã chứa, và dòng gửi lên không được thêm (đã có, hoặc nằm trong dãy khác).
+    - Nếu danh sách bị sửa sau lúc xem trước thì máy chủ không gộp (409) và Mini App tự xem trước lại.
+  - Khi duyệt, gộp và lưu, dòng nằm trọn trong một dãy khác cùng độ dài bị bỏ (vd. `02738891234` nằm trong `0273889xxxx`, `0273889xxxx` nằm trong `02xx889xxxx`). Hai dãy chỉ chồng một phần thì giữ cả hai, nên tổng số vẫn có thể hơi dư.
   - **Danh sách:** sửa, ẩn, xoá.
 - **Bảo mật.**
   - Mini App không dùng PIN. Máy chủ kiểm chữ ký `initData` của Telegram bằng token bot (hạn 24 giờ) và chỉ nhận ID trong `TELEGRAM_ADMIN_IDS`.

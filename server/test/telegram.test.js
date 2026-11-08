@@ -180,3 +180,87 @@ test('lượt tải gom lại thành một tin', async () => {
   assert.match(calls[0].params.text, /\(#1\): \+2 lượt/);
   assert.match(calls[0].params.text, /\(#2\): \+1 lượt/);
 });
+
+test('gom dãy: bỏ dòng nằm trọn trong dãy khác, giữ dãy chồng một phần', async () => {
+  const { compactPatterns, covers } = await import('../src/patterns.js');
+  assert.ok(covers('0273889xxxx', '02738891234'));
+  assert.ok(covers('02xx889xxxx', '0273889xxxx'));
+  assert.ok(!covers('0273889xxxx', '0273889xxxx'));
+  assert.ok(!covers('0273889xxxx', '027388912345')); // khác độ dài
+  assert.ok(!covers('027x889xxxx', '02x3889xxxx')); // chỉ chồng một phần
+  const r = compactPatterns(['02738891234', '0273889xxxx', '02xx889xxxx', '027x889xxxx', '02x3889xxxx', '0912345678']);
+  assert.deepEqual(r.kept, ['02xx889xxxx', '0912345678']);
+  assert.deepEqual(r.dropped, [
+    { pattern: '02738891234', by: '02xx889xxxx' },
+    { pattern: '0273889xxxx', by: '02xx889xxxx' },
+    { pattern: '027x889xxxx', by: '02xx889xxxx' },
+    { pattern: '02x3889xxxx', by: '02xx889xxxx' },
+  ]);
+  assert.deepEqual(compactPatterns(['027x889xxxx', '02x3889xxxx']).kept, ['027x889xxxx', '02x3889xxxx']);
+});
+
+test('Mini App: xem trước khi gộp, gộp bỏ dòng trùng, danh sách đổi giữa chừng thì báo 409', async () => {
+  const { app, store, telegram, calls } = setup();
+  const init = signInitData({ id: ADMIN, first_name: 'Đạt' });
+  const post = async (path, body) => {
+    const res = await app.request('/tg/api' + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-telegram-init-data': init },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const list = store.createList({ name: 'Dãy 889', countryCode: 'VN', patterns: ['0273889xxxx', '0912345678'] });
+  const subId = store.addSubmission({
+    name: 'Mới', countryCode: 'VN', patterns: ['02738891234', '0912345678', '0283889xxxx', '0283889xxxx'],
+  });
+  telegram.events.submissionAdded(store.getSubmission(subId));
+  await telegram.idle();
+
+  // Xem trước không ghi gì.
+  let r = await post(`/submissions/${subId}/preview`, { target: list.id });
+  assert.equal(r.status, 200);
+  const p = r.body;
+  assert.deepEqual(p.added, ['0283889xxxx']);
+  assert.deepEqual(p.removed, []);
+  assert.deepEqual(p.skipped, [
+    { pattern: '02738891234', by: '0273889xxxx' },
+    { pattern: '0912345678', by: null },
+  ]);
+  assert.deepEqual(p.after.patterns, ['0273889xxxx', '0283889xxxx', '0912345678']);
+  assert.equal(p.after.numberCount, 20_001);
+  assert.equal(p.after.version, list.version + 1);
+  assert.equal(p.target.version, list.version);
+  assert.equal(store.getList(list.id).version, list.version);
+  assert.ok(store.getSubmission(subId));
+
+  // Sửa dãy trong ô trước khi xem trước: dãy rộng hơn thì bỏ dòng cũ của danh sách.
+  r = await post(`/submissions/${subId}/preview`, { target: list.id, patterns: '02xx889xxxx' });
+  assert.deepEqual(r.body.removed, [{ pattern: '0273889xxxx', by: '02xx889xxxx' }]);
+  assert.deepEqual(r.body.after.patterns, ['02xx889xxxx', '0912345678']);
+
+  // Danh sách bị sửa sau khi xem trước: không gộp, yêu cầu xem trước lại.
+  store.updateList(list.id, { patterns: ['0273889xxxx', '0912345678', '0999999999'] });
+  r = await post(`/submissions/${subId}`, { action: 'merge', target: list.id, version: p.target.version });
+  assert.equal(r.status, 409);
+  assert.ok(store.getSubmission(subId));
+
+  // Gộp theo phiên bản mới.
+  const v = store.getList(list.id).version;
+  r = await post(`/submissions/${subId}`, { action: 'merge', target: list.id, version: v });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.message, 'Đã gộp vào “Dãy 889”: thêm 1 dãy, bỏ 1 dòng đã có và 1 dòng nằm trong dãy khác, phiên bản 3.');
+  assert.deepEqual(store.getList(list.id).patterns, ['0273889xxxx', '0283889xxxx', '0912345678', '0999999999']);
+  assert.equal(store.getSubmission(subId), null);
+  await telegram.idle();
+  assert.ok(calls.some((c) => /thêm 1 dãy, bỏ 2 dòng trùng/.test(c.params.text ?? '')));
+
+  // Duyệt và lưu cũng bỏ dòng nằm trong dãy khác.
+  const sub2 = store.addSubmission({ name: 'Duyệt', countryCode: 'VN', patterns: ['0241234xxxx', '02412345678'] });
+  r = await post(`/submissions/${sub2}`, { action: 'approve' });
+  assert.match(r.body.message, /bỏ 1 dòng nằm trong dãy khác/);
+  const approved = store.getList(String(r.body.listId));
+  assert.deepEqual(approved.patterns, ['0241234xxxx']);
+  r = await post(`/lists/${approved.id}`, { action: 'save', name: 'Duyệt', patterns: '0241234xxxx\n02412340000' });
+  assert.equal(r.body.message, 'Đã lưu (dãy số không đổi), bỏ 1 dòng nằm trong dãy khác.');
+});

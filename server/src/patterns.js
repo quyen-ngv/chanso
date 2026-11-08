@@ -85,3 +85,36 @@ export function describeCounts(patterns) {
   if (!singles) return `${f(ranges)} dãy · ${f(total)} số`;
   return `${f(ranges)} dãy + ${f(singles)} số · tổng ${f(total)} số`;
 }
+
+/** Dãy `a` chứa trọn dãy `b` (khác nhau): cùng độ dài, mỗi vị trí của `a` là x hoặc trùng ký tự của `b`. */
+export function covers(a, b) {
+  if (a === b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== 'x' && a[i] !== b[i]) return false;
+  return true;
+}
+
+/**
+ * Bỏ trùng và bỏ dãy nằm trọn trong dãy khác (vd. 02738891234 nằm trong 0273889xxxx).
+ * Hai dãy chỉ chồng một phần thì giữ cả hai. Trả về { kept (đã sắp xếp), dropped: [{ pattern, by }] }.
+ */
+export function compactPatterns(patterns) {
+  const uniq = [...new Set(patterns)];
+  // Dãy nhiều x hơn xét trước: dãy chứa luôn có nhiều x hơn dãy bị chứa.
+  uniq.sort((a, b) => wildcards(b) - wildcards(a) || (a < b ? -1 : a > b ? 1 : 0));
+  const byLength = new Map();
+  const kept = [];
+  const dropped = [];
+  for (const p of uniq) {
+    const same = byLength.get(p.length);
+    const by = same?.find((k) => covers(k, p));
+    if (by) {
+      dropped.push({ pattern: p, by });
+    } else {
+      kept.push(p);
+      if (same) same.push(p);
+      else byLength.set(p.length, [p]);
+    }
+  }
+  const byPattern = (x, y) => (x.pattern < y.pattern ? -1 : 1);
+  return { kept: kept.sort(), dropped: dropped.sort(byPattern) };
+}

@@ -243,14 +243,6 @@ export class Store {
     return this.getList(id);
   }
 
-  /** Gộp thêm dãy số vào danh sách có sẵn (hợp, bỏ trùng). */
-  mergeIntoList(id, patterns) {
-    const cur = this.getList(id);
-    if (!cur) return null;
-    const merged = [...new Set([...cur.patterns, ...patterns])].sort();
-    return this.updateList(id, { patterns: merged });
-  }
-
   deleteList(id) {
     return this.db.prepare('DELETE FROM lists WHERE id = ?').run(id).changes > 0;
   }
