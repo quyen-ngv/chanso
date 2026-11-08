@@ -16,7 +16,8 @@ h2{font-size:17px;margin:0 0 2px;word-break:break-word}h1{font-size:19px;margin:
 .hint{color:var(--hint);font-size:14px}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--hint);margin-left:6px;vertical-align:2px}
 label{display:block;font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 4px}
 input[type=text],textarea,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
-textarea{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:110px;resize:vertical}
+/* iPhone tự phóng to khi chạm vào ô nhập có chữ dưới 16px, nên mọi ô nhập giữ đúng 16px. */
+textarea{font:16px/1.45 ui-monospace,Menlo,monospace;min-height:110px;resize:vertical}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row>*{flex:1}.row select{flex:2;min-width:0}
 button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:600}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
@@ -245,8 +246,9 @@ async function renderList(id) {
     if (!r.ok) { haptic('error'); err.textContent = r.error; return; }
     haptic('success');
     toast(r.message);
-    if (r.deleted) openList = null;
+    openList = null; // Lưu hay xoá xong đều về màn danh sách.
     render();
+    window.scrollTo(0, 0);
   };
   view.replaceChildren(h('div', { class: 'card' },
     h('h1', {}, l.name, h('span', { class: 'tag' }, l.countryCode)),
