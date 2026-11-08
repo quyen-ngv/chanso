@@ -161,6 +161,16 @@
         }
       }
     },
+    "%lld số khác nhau cùng kiểu, sẽ chặn %@ số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld different numbers share this pattern, blocks %@ numbers"
+          }
+        }
+      }
+    },
     "%lld số khác nhau cùng đầu %@": {
       "localizations": {
         "en": {
@@ -2131,6 +2141,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Later"
+          }
+        }
+      }
+    },
+    "Đọc được %lld số, nhưng chưa số nào gọi từ 2 lần hay cùng kiểu số.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found %lld numbers, but none called twice or share a pattern."
           }
         }
       }

@@ -19,7 +19,7 @@ struct SuggestionsView: View {
             if pending.isEmpty && blocked.isEmpty {
                 ScreenTitle(text: L("Không thấy số lặp lại"))
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Đọc được \(numbers.count) số, nhưng chưa số nào gọi từ 2 lần hay cùng đầu số.")
+                    Text("Đọc được \(numbers.count) số, nhưng chưa số nào gọi từ 2 lần hay cùng kiểu số.")
                         .font(CSFont.body).foregroundStyle(Color.csText)
                     Text("Bạn vẫn có thể chặn tay từng số ở Trang chính → Chặn một số.")
                         .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
@@ -79,6 +79,9 @@ struct SuggestionsView: View {
         case .prefix:
             let prefix = BlockPattern(raw: s.raw, countryCode: country.code).displayPrefix
             return L("\(s.members.count) số khác nhau cùng đầu \(prefix)")
+        case .shape:
+            let total = BlockPattern(raw: s.raw, countryCode: country.code).expandedCount
+            return L("\(s.members.count) số khác nhau cùng kiểu, sẽ chặn \(total.formatted()) số")
         }
     }
 
