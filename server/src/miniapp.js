@@ -32,7 +32,7 @@ h3{font-size:16px;margin:0 0 4px;word-break:break-word}
 .pv{margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:12px}
 .sec{font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 2px}
 .ln{font:14px/1.55 ui-monospace,Menlo,monospace;word-break:break-all}.ln .why{font:13px/1.4 -apple-system,system-ui,sans-serif;color:var(--hint);margin-left:8px}
-.ln .why.new{color:var(--ok)}.picks{max-height:45vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.pick{padding:8px 12px}.ln .tag{font:12px -apple-system,system-ui,sans-serif}.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
+.ln .len{color:var(--hint);margin-left:1ch}.ln.del .len{text-decoration:none;display:inline-block}.ln .why.new{color:var(--ok)}.picks{max-height:45vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.pick{padding:8px 12px}.ln .tag{font:12px -apple-system,system-ui,sans-serif}.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 .full{margin-top:6px;max-height:50vh;overflow:auto;padding:8px 10px;border-radius:10px;background:var(--bg)}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:5;padding:12px 14px;border-radius:12px;background:#1f2329;color:#fff;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
@@ -46,6 +46,8 @@ if (tg) { tg.ready(); tg.expand(); }
 const params = new URLSearchParams(location.search);
 const view = document.getElementById('view');
 const fmt = (n) => Number(n).toLocaleString('vi-VN');
+// Số ký tự của một dãy, vd. 02038xxxxxx (11): dễ thấy dãy thiếu hay thừa chữ số.
+const len = (x) => h('span', { class: 'len' }, '(' + x.length + ')');
 let tab = params.get('list') ? 'lists' : params.get('tab') === 'repeats' ? 'repeats' : 'queue';
 // ?tab=repeats&sub=id: mở tab Số trùng, chọn sẵn các dòng của bản gửi đó.
 let repeatSub = tab === 'repeats' ? params.get('sub') : null;
@@ -151,17 +153,17 @@ function previewBox(p, onMerge, onCancel, opts) {
     p.limitError ? h('div', { class: 'warn' }, p.limitError) : null,
     p.changed ? null : h('div', { class: 'warn' }, opts.unchanged || 'Danh sách không đổi: mọi dòng gửi lên đã có. Gộp chỉ xoá bản gửi khỏi hàng chờ.'),
     p.added.length ? [h('div', { class: 'sec' }, 'Thêm mới (' + fmt(p.added.length) + ')'),
-      lines(p.added, (x) => h('div', { class: 'ln add' }, '+ ' + x), 200)] : null,
+      lines(p.added, (x) => h('div', { class: 'ln add' }, '+ ' + x, len(x)), 200)] : null,
     p.removed.length ? [h('div', { class: 'sec' }, 'Bỏ khỏi danh sách vì dãy mới đã chứa (' + fmt(p.removed.length) + ')'),
-      lines(p.removed, (x) => h('div', { class: 'ln del' }, x.pattern, why(x)), 200)] : null,
+      lines(p.removed, (x) => h('div', { class: 'ln del' }, x.pattern, len(x.pattern), why(x)), 200)] : null,
     covered.length ? [h('div', { class: 'sec' }, 'Không thêm vì nằm trong dãy khác (' + fmt(covered.length) + ')'),
-      lines(covered, (x) => h('div', { class: 'ln' }, x.pattern, why(x)), 200)] : null,
+      lines(covered, (x) => h('div', { class: 'ln' }, x.pattern, len(x.pattern), why(x)), 200)] : null,
     dup.length ? [h('div', { class: 'sec' }, 'Không thêm vì đã có (' + fmt(dup.length) + ')'),
-      lines(dup, (x) => h('div', { class: 'ln' }, x.pattern), 200)] : null,
+      lines(dup, (x) => h('div', { class: 'ln' }, x.pattern, len(x.pattern)), 200)] : null,
     h('details', {},
       h('summary', {}, (opts.full || 'Toàn bộ danh sách sau khi gộp (') + fmt(p.after.patternCount) + ' dòng)'),
       h('div', { class: 'full' }, p.after.patterns.map((x) =>
-        h('div', { class: addedSet.has(x) ? 'ln add' : 'ln' }, (addedSet.has(x) ? '+ ' : '  ') + x)))),
+        h('div', { class: addedSet.has(x) ? 'ln add' : 'ln' }, (addedSet.has(x) ? '+ ' : '  ') + x, len(x))))),
     h('div', { class: 'row' }, mergeBtn, h('button', { onclick: onCancel }, 'Huỷ')));
 }
 
@@ -226,7 +228,7 @@ function subCard(s, targets, maxNumbers) {
           if (e.target.checked) picked.add(x); else picked.delete(x);
           preview(true);
         } }),
-        h('div', { class: 'grow ln' }, x, status(x))))));
+        h('div', { class: 'grow ln' }, x, len(x), status(x))))));
   };
   // fromPicker: xem trước lại với các dòng đang chọn; không thì xem trước mọi dòng trong ô và chọn hết.
   const preview = async (fromPicker) => {
