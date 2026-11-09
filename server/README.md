@@ -195,6 +195,8 @@ gcloud compute scp --zone us-central1-a --tunnel-through-iap tcbs-agent:/tmp/cha
 
 Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ chạy như cũ.
 
+- **Số trùng.** Mỗi bản gửi được ghi vào bảng `reports` (chỉ dãy số, mã nước, ngày; giữ 365 ngày, kể cả sau khi duyệt hoặc từ chối). Mỗi bản gửi tính là một người. Số lẻ nằm trong dãy, hoặc dãy nằm trong dãy, được tính cho nhau; hai dãy chỉ chồng một phần thì không. Mã: `src/repeats.js`.
+  - Tin bản gửi mới có thêm đoạn **🔁 Đã có người khác gửi**: tối đa 10 dòng có từ 2 người, kèm "có trong #id" nếu đã nằm trong một danh sách. Còn dòng chưa nằm trong danh sách nào thì có nút **➕ Thêm số trùng vào danh sách** (mở tab Số trùng, chọn sẵn các dòng đó).
 - **Bản gửi mới.** Bot nhắn cho từng người quản trị: tên, nước, số dãy, tổng số và tối đa 25 dãy đầu. Tin có nút **✅ Duyệt**, **❌ Từ chối**, **⏳ Để sau** và **✏️ Sửa hoặc gộp** (mở Mini App ở đúng bản gửi đó).
 - **Bấm xong, tin tự đổi trạng thái.** Ví dụ "✅ Đã duyệt thành danh sách #6 … · Đạt", "❌ Đã từ chối", hay "⏳ Để sau · vẫn trong hàng chờ" (bỏ nút Để sau, còn Duyệt và Từ chối).
   - Xử lý trong Mini App (hoặc ở `/admin` nếu bật lại) thì tin Telegram cũng được sửa theo.
@@ -207,6 +209,7 @@ Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ 
   - **Hàng chờ:** sửa tên và dãy, duyệt, từ chối, gộp.
     - Gộp phải qua bước **Xem trước khi gộp**: hiện danh sách sau khi gộp, dòng thêm mới, dòng cũ bị bỏ vì dãy mới đã chứa, và dòng gửi lên không được thêm (đã có, hoặc nằm trong dãy khác).
     - Nếu danh sách bị sửa sau lúc xem trước thì máy chủ không gộp (409) và Mini App tự xem trước lại.
+  - **Số trùng:** số hoặc dãy có từ 2 người gửi trở lên. Tick các dòng, chọn danh sách cùng nước, **Xem trước khi thêm** rồi **Thêm vào**. Thêm kiểu này không đụng tới hàng chờ.
   - Khi duyệt, gộp và lưu, dòng nằm trọn trong một dãy khác cùng độ dài bị bỏ (vd. `02738891234` nằm trong `0273889xxxx`, `0273889xxxx` nằm trong `02xx889xxxx`). Hai dãy chỉ chồng một phần thì giữ cả hai, nên tổng số vẫn có thể hơi dư.
   - **Danh sách:** sửa, ẩn, xoá.
 - **Bảo mật.**

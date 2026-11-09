@@ -4,7 +4,8 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js';
-import { resolveSubmission, editList, previewMerge } from './moderation.js';
+import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
+import { repeatStats } from './repeats.js';
 import { miniAppPage } from './miniapp.js';
 
 const fmt = (n) => n.toLocaleString('vi-VN');
@@ -67,7 +68,22 @@ function sameString(a, b) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function submissionText(sub) {
+const SHOW_REPEATS = 10;
+
+/** Đoạn "Đã có người khác gửi" cho tin bản gửi mới (repeats từ repeatStats). */
+function repeatsText(repeats) {
+  if (!repeats.length) return '';
+  const rows = repeats.slice(0, SHOW_REPEATS).map((r) => {
+    const where = r.inLists.length
+      ? ' · có trong ' + r.inLists.map((l) => `#${l.id} “${esc(l.name)}”`).join(', ')
+      : '';
+    return `<code>${esc(r.pattern)}</code> · ${r.people} người${where}`;
+  });
+  const more = repeats.length > SHOW_REPEATS ? `\n… và ${repeats.length - SHOW_REPEATS} dòng nữa` : '';
+  return `\n\n🔁 <b>Đã có người khác gửi</b> (tính cả lần này)\n${rows.join('\n')}${more}`;
+}
+
+function submissionText(sub, repeats = []) {
   const n = numberCount(sub.patterns);
   const shown = sub.patterns
     .slice(0, SHOW_PATTERNS)
@@ -81,7 +97,8 @@ function submissionText(sub) {
   return (
     `📝 <b>Danh sách mới chờ duyệt</b>\n` +
     `#${sub.id} · <b>${esc(sub.name)}</b> · ${sub.countryCode}\n` +
-    `${describeCounts(sub.patterns)} · gửi ngày ${sub.createdOn}${over}\n\n${shown}${more}`
+    `${describeCounts(sub.patterns)} · gửi ngày ${sub.createdOn}${over}\n\n${shown}${more}` +
+    repeatsText(repeats)
   );
 }
 
@@ -121,7 +138,10 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
   };
   const tryCall = (method, params) => call(method, params).catch((e) => log.warn(`Telegram: ${e.message}`));
 
-  const pendingKeyboard = (sub, later = false) => ({
+  const repeatsOf = (sub) => repeatStats(store, { countryCode: sub.countryCode, patterns: sub.patterns });
+  const repeatButton = (sub) => [{ text: '➕ Thêm số trùng vào danh sách', web_app: { url: appUrl(`?tab=repeats&sub=${sub.id}`) } }];
+
+  const pendingKeyboard = (sub, later = false, repeats = repeatsOf(sub)) => ({
     inline_keyboard: [
       [
         { text: '✅ Duyệt', callback_data: `ok:${sub.id}` },
@@ -129,6 +149,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
         ...(later ? [] : [{ text: '⏳ Để sau', callback_data: `later:${sub.id}` }]),
       ],
       [{ text: '✏️ Sửa hoặc gộp', web_app: { url: appUrl(`?sub=${sub.id}`) } }],
+      ...(repeats.some((r) => !r.inLists.length) ? [repeatButton(sub)] : []),
     ],
   });
 
@@ -136,23 +157,25 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     out.list ? { inline_keyboard: [[{ text: 'Xem danh sách', web_app: { url: appUrl(`?list=${out.list.id}`) } }]] } : { inline_keyboard: [] };
 
   async function sendSubmission(sub, chatIds = admins) {
+    const repeats = repeatsOf(sub);
     for (const chatId of chatIds) {
       const m = await tryCall('sendMessage', {
         chat_id: chatId,
-        text: submissionText(sub),
+        text: submissionText(sub, repeats),
         parse_mode: 'HTML',
-        reply_markup: pendingKeyboard(sub),
+        reply_markup: pendingKeyboard(sub, false, repeats),
       });
       if (m?.message_id) store.addTgMessage(sub.id, chatId, m.message_id);
     }
   }
 
   async function editAll(sub, out, keyboard) {
+    const repeats = repeatsOf(sub);
     for (const { chatId, messageId } of store.tgMessages(sub.id)) {
       await tryCall('editMessageText', {
         chat_id: chatId,
         message_id: messageId,
-        text: submissionText(sub) + '\n\n' + statusLine(out),
+        text: submissionText(sub, repeats) + '\n\n' + statusLine(out),
         parse_mode: 'HTML',
         reply_markup: keyboard,
       });
@@ -326,6 +349,26 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     if (b.action !== 'reject') Object.assign(input, { name: b.name, patterns: b.patterns });
     const r = resolveSubmission(store, c.req.param('id'), input, { events, by: userName(c) });
     return c.json(r.ok ? { ok: true, kind: r.kind, message: r.message, listId: r.list?.id } : r, r.ok ? 200 : r.status);
+  });
+  // Số trùng: số/dãy có từ 2 người gửi trở lên. ?sub=id thì đánh dấu sẵn các dòng của bản gửi đó.
+  miniApp.get('/api/repeats', (c) => {
+    const sub = c.req.query('sub') ? store.getSubmission(Number(c.req.query('sub'))) : null;
+    return c.json({
+      ok: true,
+      repeats: repeatStats(store),
+      focus: sub ? { id: sub.id, name: sub.name, countryCode: sub.countryCode, patterns: sub.patterns } : null,
+      lists: store.allLists().map(summary),
+    });
+  });
+  miniApp.post('/api/lists/:id/preview-add', limit, async (c) => {
+    const b = await readJson(c);
+    const r = previewAdd(store, c.req.param('id'), { patterns: b.patterns, countryCode: b.countryCode });
+    return c.json(r, r.ok ? 200 : r.status);
+  });
+  miniApp.post('/api/lists/:id/add', limit, async (c) => {
+    const b = await readJson(c);
+    const r = addToList(store, c.req.param('id'), { patterns: b.patterns, countryCode: b.countryCode, version: b.version });
+    return c.json(r.ok ? { ok: true, message: r.message, added: r.added } : r, r.ok ? 200 : r.status);
   });
   miniApp.get('/api/lists', (c) => c.json({ ok: true, maxNumbers: MAX_NUMBERS_PER_LIST, lists: store.allLists().map(summary) }));
   miniApp.get('/api/lists/:id', (c) => {

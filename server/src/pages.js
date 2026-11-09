@@ -96,6 +96,11 @@ export function privacyPage({ adminWeb = false } = {}) {
           danh sách, mã nước và các dãy số tới người quản trị qua Telegram. Mỗi lần tải một danh sách, máy chủ chỉ tăng
           một bộ đếm lượt tải, không ghi ai tải.
         </p>
+        <p>
+          Để biết số nào bị nhiều người gặp, máy chủ giữ riêng các dãy số đã gửi cùng mã nước và ngày gửi trong tối đa
+          365 ngày, kể cả sau khi bản gửi đã được duyệt hoặc từ chối. Phần này không kèm tên danh sách và không có thông
+          tin nào về người gửi; mỗi lần gửi chỉ được đếm là một lần.
+        </p>
 
         <h2>Địa chỉ IP và nhật ký máy chủ</h2>
         <p>
@@ -164,6 +169,11 @@ export function privacyPage({ adminWeb = false } = {}) {
           rejection the submission is deleted, and an approved list becomes public for users in the same country. For
           review, the server sends the list name, country code and patterns to the administrator via Telegram. Each
           download only increments an anonymous download counter.
+        </p>
+        <p>
+          To see which numbers many people run into, the server separately keeps the shared patterns with the country
+          code and date for up to 365 days, also after the submission is approved or rejected. This part has no list
+          name and nothing about who sent it; each submission only counts as one report.
         </p>
 
         <h2>IP addresses and server logs</h2>

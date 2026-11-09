@@ -9,6 +9,9 @@ export function isoNow() {
   return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
+/** Số ngày giữ thống kê số/dãy đã gửi. */
+export const REPORT_KEEP_DAYS = 365;
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS lists (
   id            TEXT PRIMARY KEY,
@@ -51,6 +54,18 @@ CREATE TABLE IF NOT EXISTS tg_messages (
   message_id    INTEGER NOT NULL,
   PRIMARY KEY (submission_id, chat_id, message_id)
 );
+
+-- Thống kê số/dãy được nhiều người gửi (src/repeats.js): mỗi dòng là một dãy trong một lần gửi.
+-- Không có tên danh sách hay bất kỳ thông tin nào về người gửi; mỗi lần gửi tính là một người.
+-- Giữ REPORT_KEEP_DAYS ngày, kể cả khi bản gửi đã duyệt hoặc từ chối.
+CREATE TABLE IF NOT EXISTS reports (
+  batch        INTEGER NOT NULL,          -- mã bản gửi lúc nhận (AUTOINCREMENT nên không dùng lại)
+  country_code TEXT NOT NULL,
+  pattern      TEXT NOT NULL,
+  reported_on  TEXT NOT NULL,             -- YYYY-MM-DD
+  PRIMARY KEY (batch, pattern)
+);
+CREATE INDEX IF NOT EXISTS reports_day ON reports (reported_on);
 
 -- Các bước sửa dữ liệu một lần (src/migrations.js) đã chạy.
 CREATE TABLE IF NOT EXISTS migrations (
@@ -275,12 +290,30 @@ export class Store {
     const fp = fingerprint(countryCode, patterns);
     const dup = this.db.prepare('SELECT 1 FROM submissions WHERE fingerprint = ?').get(fp);
     if (dup) return false;
-    const r = this.db
-      .prepare(
-        'INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on) VALUES (?, ?, ?, ?, ?)',
-      )
-      .run(name, countryCode, JSON.stringify(patterns), fp, isoNow().slice(0, 10));
-    return Number(r.lastInsertRowid);
+    const today = isoNow().slice(0, 10);
+    return this.tx(() => {
+      const r = this.db
+        .prepare(
+          'INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on) VALUES (?, ?, ?, ?, ?)',
+        )
+        .run(name, countryCode, JSON.stringify(patterns), fp, today);
+      const batch = Number(r.lastInsertRowid);
+      const add = this.db.prepare(
+        'INSERT OR IGNORE INTO reports (batch, country_code, pattern, reported_on) VALUES (?, ?, ?, ?)',
+      );
+      for (const p of patterns) add.run(batch, countryCode, p, today);
+      const cutoff = new Date(Date.now() - REPORT_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+      this.db.prepare('DELETE FROM reports WHERE reported_on < ?').run(cutoff);
+      return batch;
+    });
+  }
+
+  /** Mọi dòng thống kê (cùng nước nếu có countryCode): [{ batch, countryCode, pattern, reportedOn }]. */
+  reports(countryCode) {
+    const sql = 'SELECT batch, country_code AS countryCode, pattern, reported_on AS reportedOn FROM reports';
+    return countryCode
+      ? this.db.prepare(sql + ' WHERE country_code = ?').all(countryCode)
+      : this.db.prepare(sql).all();
   }
 
   pendingSubmissions() {
@@ -313,7 +346,7 @@ export class Store {
     this.db.prepare('DELETE FROM tg_messages WHERE submission_id = ?').run(submissionId);
   }
 
-  /** Duyệt hoặc từ chối xong thì xoá hẳn bản gửi, không giữ lại. */
+  /** Duyệt hoặc từ chối xong thì xoá bản gửi (tên và dãy số); bảng reports vẫn giữ dãy số để thống kê. */
   deleteSubmission(id) {
     return this.db.prepare('DELETE FROM submissions WHERE id = ?').run(id).changes > 0;
   }

@@ -25,14 +25,14 @@ button.danger{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.
 .warn{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(214,58,47,.12);color:var(--bad);font-size:14px}
 .err{margin-top:10px;color:var(--bad);font-size:14px}
 .item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.item:last-child{border-bottom:0}.item .grow{flex:1;min-width:0}.item b{display:block;word-break:break-word}
+.item:last-child{border-bottom:0}label.item{margin:0;font-size:inherit;font-weight:400;color:inherit}label.item input{width:20px;height:20px;flex:none}.item .grow{flex:1;min-width:0}.item b{display:block;word-break:break-word}
 .list{padding:0}.empty{text-align:center;color:var(--hint);padding:40px 16px}
 .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
 h3{font-size:16px;margin:0 0 4px;word-break:break-word}
 .pv{margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:12px}
 .sec{font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 2px}
 .ln{font:14px/1.55 ui-monospace,Menlo,monospace;word-break:break-all}.ln .why{font:13px/1.4 -apple-system,system-ui,sans-serif;color:var(--hint);margin-left:8px}
-.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
+.ln .tag{font:12px -apple-system,system-ui,sans-serif}.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 .full{margin-top:6px;max-height:50vh;overflow:auto;padding:8px 10px;border-radius:10px;background:var(--bg)}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:5;padding:12px 14px;border-radius:12px;background:#1f2329;color:#fff;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
@@ -46,8 +46,10 @@ if (tg) { tg.ready(); tg.expand(); }
 const params = new URLSearchParams(location.search);
 const view = document.getElementById('view');
 const fmt = (n) => Number(n).toLocaleString('vi-VN');
-let tab = params.get('list') ? 'lists' : 'queue';
-let focusSub = params.get('sub');
+let tab = params.get('list') ? 'lists' : params.get('tab') === 'repeats' ? 'repeats' : 'queue';
+// ?tab=repeats&sub=id: mở tab Số trùng, chọn sẵn các dòng của bản gửi đó.
+let repeatSub = tab === 'repeats' ? params.get('sub') : null;
+let focusSub = tab === 'queue' ? params.get('sub') : null;
 let openList = params.get('list');
 
 function h(tag, props, ...kids) {
@@ -104,6 +106,7 @@ async function render() {
   setTabs();
   if (!initData) return fail('Mở trang này từ nút “Quản trị” trong bot Telegram của Chanso.');
   if (tab === 'queue') return renderQueue();
+  if (tab === 'repeats') return renderRepeats();
   if (openList) return renderList(openList);
   return renderLists();
 }
@@ -132,19 +135,20 @@ function lines(items, cls, max) {
   return shown;
 }
 
-function previewBox(p, onMerge, onCancel) {
+function previewBox(p, onMerge, onCancel, opts) {
+  opts = opts || {};
   const addedSet = new Set(p.added);
   const dup = p.skipped.filter((x) => !x.by);
   const covered = p.skipped.filter((x) => x.by);
   const why = (x) => h('span', { class: 'why' }, x.by ? 'nằm trong ' + x.by : 'đã có');
-  const mergeBtn = h('button', { class: 'primary', onclick: () => onMerge(mergeBtn) }, 'Gộp vào #' + p.target.id);
+  const mergeBtn = h('button', { class: 'primary', onclick: () => onMerge(mergeBtn) }, (opts.confirm || 'Gộp vào #') + p.target.id);
   if (p.limitError) mergeBtn.disabled = true;
   return h('div', { class: 'pv' },
-    h('h3', {}, 'Xem trước: gộp vào #' + p.target.id + ' “' + p.target.name + '”'),
+    h('h3', {}, (opts.title || 'Xem trước: gộp vào #') + p.target.id + ' “' + p.target.name + '”'),
     h('div', { class: 'hint' }, 'Bây giờ: ' + p.target.counts + ' · v' + p.target.version),
-    h('div', { class: 'hint' }, 'Sau khi gộp: ' + p.after.counts + ' · v' + p.after.version),
+    h('div', { class: 'hint' }, (opts.after || 'Sau khi gộp: ') + p.after.counts + ' · v' + p.after.version),
     p.limitError ? h('div', { class: 'warn' }, p.limitError) : null,
-    p.changed ? null : h('div', { class: 'warn' }, 'Danh sách không đổi: mọi dòng gửi lên đã có. Gộp chỉ xoá bản gửi khỏi hàng chờ.'),
+    p.changed ? null : h('div', { class: 'warn' }, opts.unchanged || 'Danh sách không đổi: mọi dòng gửi lên đã có. Gộp chỉ xoá bản gửi khỏi hàng chờ.'),
     p.added.length ? [h('div', { class: 'sec' }, 'Thêm mới (' + fmt(p.added.length) + ')'),
       lines(p.added, (x) => h('div', { class: 'ln add' }, '+ ' + x), 200)] : null,
     p.removed.length ? [h('div', { class: 'sec' }, 'Bỏ khỏi danh sách vì dãy mới đã chứa (' + fmt(p.removed.length) + ')'),
@@ -154,7 +158,7 @@ function previewBox(p, onMerge, onCancel) {
     dup.length ? [h('div', { class: 'sec' }, 'Không thêm vì đã có (' + fmt(dup.length) + ')'),
       lines(dup, (x) => h('div', { class: 'ln' }, x.pattern), 200)] : null,
     h('details', {},
-      h('summary', {}, 'Toàn bộ danh sách sau khi gộp (' + fmt(p.after.patternCount) + ' dòng)'),
+      h('summary', {}, (opts.full || 'Toàn bộ danh sách sau khi gộp (') + fmt(p.after.patternCount) + ' dòng)'),
       h('div', { class: 'full' }, p.after.patterns.map((x) =>
         h('div', { class: addedSet.has(x) ? 'ln add' : 'ln' }, (addedSet.has(x) ? '+ ' : '  ') + x)))),
     h('div', { class: 'row' }, mergeBtn, h('button', { onclick: onCancel }, 'Huỷ')));
@@ -216,6 +220,75 @@ function subCard(s, targets, maxNumbers) {
     err,
   ].filter(Boolean));
   return card;
+}
+
+async function renderRepeats() {
+  const d = await api('/repeats' + (repeatSub ? '?sub=' + encodeURIComponent(repeatSub) : ''));
+  if (!d.ok) return fail(d.error);
+  if (repeatSub && !d.focus) toast('Bản gửi #' + repeatSub + ' đã được xử lý.');
+  repeatSub = null;
+  if (!d.repeats.length) return view.replaceChildren(h('div', { class: 'empty' }, 'Chưa có số hoặc dãy nào được từ 2 người gửi.'));
+  const focus = d.focus ? new Set(d.focus.patterns) : null;
+  const err = h('div', { class: 'err' });
+  const pv = h('div', {});
+  const clearPreview = () => pv.replaceChildren();
+  const count = h('div', { class: 'hint' });
+  const rows = d.repeats.map((r) => {
+    const box = h('input', { type: 'checkbox', checked: !!(focus && focus.has(r.pattern) && !r.inLists.length), onchange: () => { clearPreview(); updateCount(); } });
+    const exact = r.exact > 1 ? ' · ' + r.exact + ' gửi y hệt' : '';
+    return { r, box, el: h('label', { class: 'item' }, box,
+      h('div', { class: 'grow' },
+        h('div', { class: 'ln' }, r.pattern, h('span', { class: 'tag' }, r.countryCode),
+          r.inLists.map((l) => h('span', { class: 'tag' }, 'có trong #' + l.id + ' ' + l.name))),
+        h('div', { class: 'hint' }, r.people + ' người' + exact + ' · lần cuối ' + r.lastOn))) };
+  });
+  const chosen = () => rows.filter((x) => x.box.checked).map((x) => x.r);
+  function updateCount() { count.textContent = 'Đã chọn ' + chosen().length + ' dòng'; }
+  updateCount();
+  const select = h('select', { 'aria-label': 'Thêm vào danh sách', onchange: clearPreview }, d.lists.map((l) =>
+    h('option', { value: l.id }, '#' + l.id + ' ' + l.name + ' · ' + l.countryCode + ' (' + l.patternCount + ' dãy, v' + l.version + ')')));
+  if (d.focus) {
+    const same = d.lists.find((l) => l.countryCode === d.focus.countryCode);
+    if (same) select.value = same.id;
+  }
+  const btn = h('button', {}, 'Xem trước khi thêm');
+  const body = () => {
+    const sel = chosen();
+    const countries = [...new Set(sel.map((r) => r.countryCode))];
+    return { patterns: sel.map((r) => r.pattern), countryCode: countries.length === 1 ? countries[0] : undefined, countries };
+  };
+  btn.addEventListener('click', async () => {
+    err.textContent = '';
+    const b = body();
+    if (!b.patterns.length) { err.textContent = 'Chọn ít nhất một dòng.'; return; }
+    if (b.countries.length > 1) { err.textContent = 'Các dòng đã chọn thuộc nhiều nước, mỗi lần chỉ thêm vào danh sách của một nước.'; return; }
+    if (!select.value) { err.textContent = 'Chưa có danh sách nào để thêm vào.'; return; }
+    btn.disabled = true;
+    const p = await api('/lists/' + encodeURIComponent(select.value) + '/preview-add', b);
+    btn.disabled = false;
+    if (!p.ok) { haptic('error'); err.textContent = p.error; clearPreview(); return; }
+    pv.replaceChildren(previewBox(p, async (ok) => {
+      ok.disabled = true;
+      const r = await api('/lists/' + encodeURIComponent(p.target.id) + '/add', Object.assign({ version: p.target.version }, b));
+      ok.disabled = false;
+      if (!r.ok) { haptic('error'); err.textContent = r.error; if (r.status === 409) btn.click(); return; }
+      haptic('success');
+      toast(r.message);
+      render();
+    }, clearPreview, {
+      title: 'Xem trước: thêm vào #', confirm: 'Thêm vào #', after: 'Sau khi thêm: ',
+      unchanged: 'Danh sách không đổi: mọi dòng đã chọn đã có trong danh sách.', full: 'Toàn bộ danh sách sau khi thêm (',
+    }));
+    pv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  view.replaceChildren(
+    h('div', { class: 'card' },
+      h('div', { class: 'hint' }, 'Số hoặc dãy có từ 2 người gửi trở lên. Mỗi lần gửi tính là một người; số lẻ nằm trong dãy, hoặc dãy nằm trong dãy, được tính cho nhau.'),
+      d.focus ? h('div', { class: 'hint' }, 'Đã chọn sẵn các dòng của bản gửi #' + d.focus.id + ' “' + d.focus.name + '” chưa có trong danh sách nào.') : null),
+    h('div', { class: 'card list' }, rows.map((x) => x.el)),
+    h('div', { class: 'card' }, count,
+      h('label', {}, 'Thêm các dòng đã chọn vào danh sách'),
+      h('div', { class: 'row' }, select, btn), pv, err));
 }
 
 async function renderLists() {
@@ -280,7 +353,7 @@ export function miniAppPage() {
 <style>${CSS}</style>
 </head>
 <body>
-<nav class="tabs"><button data-tab="queue">Hàng chờ <span id="qn"></span></button><button data-tab="lists">Danh sách</button></nav>
+<nav class="tabs"><button data-tab="queue">Hàng chờ <span id="qn"></span></button><button data-tab="repeats">Số trùng</button><button data-tab="lists">Danh sách</button></nav>
 <main id="view"><div class="empty">Đang tải…</div></main>
 <div id="toast" role="status"></div>
 <script>${SCRIPT}</script>

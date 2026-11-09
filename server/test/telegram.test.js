@@ -264,3 +264,73 @@ test('Mini App: xem trước khi gộp, gộp bỏ dòng trùng, danh sách đ�
   r = await post(`/lists/${approved.id}`, { action: 'save', name: 'Duyệt', patterns: '0241234xxxx\n02412340000' });
   assert.equal(r.body.message, 'Đã lưu (dãy số không đổi), bỏ 1 dòng nằm trong dãy khác.');
 });
+
+test('số trùng: đếm mỗi bản gửi một người, tính cả số trong dãy và dãy trong dãy', async () => {
+  const { app, store, telegram, calls } = setup();
+  const { repeatStats } = await import('../src/repeats.js');
+  const vp = store.createList({ name: 'Có sẵn', countryCode: 'VN', patterns: ['0262889xxxx'] });
+  const add = (patterns, countryCode = 'VN') => store.addSubmission({ name: 'x', countryCode, patterns });
+  add(['02738890677']); // số lẻ
+  add(['0273889xxxx']); // dãy chứa số đó
+  add(['02xx889xxxx']); // dãy chứa dãy kia
+  add(['02628890848']); // nằm trong 02xx889xxxx và danh sách Có sẵn
+  add(['027x889xxxx', '0999999999']); // 027x889xxxx nằm trong 02xx889xxxx; 0999999999 chỉ 1 người
+  add(['02738890677'], 'US'); // khác nước, không tính chung
+
+  const byPattern = Object.fromEntries(repeatStats(store, { countryCode: 'VN' }).map((r) => [r.pattern, r]));
+  assert.equal(byPattern['02xx889xxxx'].people, 5); // chứa mọi dòng 889 ở trên
+  assert.equal(byPattern['0273889xxxx'].people, 4); // 02738890677 ở trong, nằm trong 02xx889xxxx và 027x889xxxx
+  assert.equal(byPattern['02738890677'].people, 4);
+  assert.equal(byPattern['02628890848'].people, 2);
+  assert.deepEqual(byPattern['02628890848'].inLists, [{ id: vp.id, name: 'Có sẵn' }]);
+  assert.equal(byPattern['0999999999'], undefined);
+  assert.equal(repeatStats(store, { countryCode: 'US' }).length, 0);
+
+  // Tin bản gửi mới kèm đoạn số trùng và nút thêm vào danh sách.
+  const id = add(['02748995035', '0274899xxxx', '0912000000']);
+  add(['0274899xxxx']);
+  telegram.events.submissionAdded(store.getSubmission(id));
+  await telegram.idle();
+  const msg = calls.find((c) => c.method === 'sendMessage');
+  assert.match(msg.params.text, /Đã có người khác gửi/);
+  assert.match(msg.params.text, /<code>0274899xxxx<\/code> · 2 người/);
+  assert.doesNotMatch(msg.params.text, /<code>0912000000<\/code> · /);
+  const buttons = msg.params.reply_markup.inline_keyboard.flat();
+  assert.ok(buttons.some((b) => b.web_app?.url === `https://t.example/tg?tab=repeats&sub=${id}`));
+
+  // Mini App: tab Số trùng, xem trước rồi thêm vào danh sách có sẵn; bản gửi vẫn ở hàng chờ.
+  const init = signInitData({ id: ADMIN, first_name: 'Đạt' });
+  const get = async (path) => (await app.request('/tg/api' + path, { headers: { 'x-telegram-init-data': init } })).json();
+  const post = async (path, body) => {
+    const res = await app.request('/tg/api' + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-telegram-init-data': init },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const r = await get(`/repeats?sub=${id}`);
+  assert.equal(r.focus.id, id);
+  assert.ok(r.repeats.some((x) => x.pattern === '0274899xxxx' && x.people === 2));
+  let p = await post(`/lists/${vp.id}/preview-add`, { patterns: ['0274899xxxx', '02748995035', '02628890848'], countryCode: 'VN' });
+  assert.deepEqual(p.body.added, ['0274899xxxx']);
+  assert.deepEqual(p.body.skipped, [
+    { pattern: '02628890848', by: '0262889xxxx' },
+    { pattern: '02748995035', by: '0274899xxxx' },
+  ]);
+  assert.equal(store.getList(vp.id).version, vp.version);
+  assert.equal((await post(`/lists/${vp.id}/preview-add`, { patterns: ['0274899xxxx'], countryCode: 'US' })).status, 422);
+  p = await post(`/lists/${vp.id}/add`, { patterns: ['0274899xxxx', '02748995035'], countryCode: 'VN', version: vp.version });
+  assert.equal(p.status, 200);
+  assert.equal(p.body.message, '“Có sẵn”: thêm 1 dãy, bỏ 1 dòng nằm trong dãy khác, phiên bản 2.');
+  assert.deepEqual(store.getList(vp.id).patterns, ['0262889xxxx', '0274899xxxx']);
+  assert.ok(store.getSubmission(id));
+  assert.equal((await post(`/lists/${vp.id}/add`, { patterns: ['0912000000'], version: vp.version })).status, 409);
+
+  // Duyệt xong bản gửi vẫn còn trong thống kê; dòng cũ hơn 365 ngày bị xoá khi có bản gửi mới.
+  store.deleteSubmission(id);
+  assert.ok(repeatStats(store, { countryCode: 'VN' }).some((x) => x.pattern === '0274899xxxx'));
+  store.db.prepare("UPDATE reports SET reported_on = '2020-01-01'").run();
+  add(['0333333333']);
+  assert.deepEqual(store.reports().map((x) => x.pattern), ['0333333333']);
+});
