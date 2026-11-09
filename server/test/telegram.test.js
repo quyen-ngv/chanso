@@ -334,3 +334,26 @@ test('số trùng: đếm mỗi bản gửi một người, tính cả số tron
   add(['0333333333']);
   assert.deepEqual(store.reports().map((x) => x.pattern), ['0333333333']);
 });
+
+test('Mini App: xem trước gộp trả về các dòng gửi lên; gộp chỉ những dòng đã chọn', async () => {
+  const { app, store } = setup();
+  const init = signInitData({ id: ADMIN, first_name: 'Đạt' });
+  const post = async (path, body) => {
+    const res = await app.request('/tg/api' + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-telegram-init-data': init },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  };
+  const list = store.createList({ name: 'Đích', countryCode: 'VN', patterns: ['0911111111'] });
+  const id = store.addSubmission({ name: 'Chọn', countryCode: 'VN', patterns: ['0922222222', '0933333333', '0944444444'] });
+  let r = await post(`/submissions/${id}/preview`, { target: list.id, patterns: '0922 222 222\n0933333333\n0944444444' });
+  assert.deepEqual(r.body.submitted, ['0922222222', '0933333333', '0944444444']);
+  r = await post(`/submissions/${id}/preview`, { target: list.id, patterns: ['0933333333'] });
+  assert.deepEqual(r.body.added, ['0933333333']);
+  r = await post(`/submissions/${id}`, { action: 'merge', target: list.id, version: list.version, patterns: ['0933333333'] });
+  assert.equal(r.status, 200);
+  assert.deepEqual(store.getList(list.id).patterns, ['0911111111', '0933333333']);
+  assert.equal(store.getSubmission(id), null);
+});

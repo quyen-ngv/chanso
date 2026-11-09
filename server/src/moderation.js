@@ -58,6 +58,7 @@ function planAdd(target, valid, verb = 'Thêm vào') {
   return {
     ok: true,
     target,
+    input: valid,
     after: kept,
     added,
     removed,
@@ -87,6 +88,7 @@ function previewOf(plan) {
       counts: describeCounts(after),
       version: target.version + (plan.changed ? 1 : 0),
     },
+    submitted: plan.input,
     added: plan.added,
     removed: plan.removed,
     skipped: plan.skipped,

@@ -32,7 +32,7 @@ h3{font-size:16px;margin:0 0 4px;word-break:break-word}
 .pv{margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:12px}
 .sec{font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 2px}
 .ln{font:14px/1.55 ui-monospace,Menlo,monospace;word-break:break-all}.ln .why{font:13px/1.4 -apple-system,system-ui,sans-serif;color:var(--hint);margin-left:8px}
-.ln .tag{font:12px -apple-system,system-ui,sans-serif}.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
+.ln .why.new{color:var(--ok)}.picks{max-height:45vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.pick{padding:8px 12px}.ln .tag{font:12px -apple-system,system-ui,sans-serif}.ln.add{color:var(--ok)}.ln.del{color:var(--bad);text-decoration:line-through}.ln.del .why{text-decoration:none;display:inline-block}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 .full{margin-top:6px;max-height:50vh;overflow:auto;padding:8px 10px;border-radius:10px;background:var(--bg)}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:5;padding:12px 14px;border-radius:12px;background:#1f2329;color:#fff;font-size:15px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
@@ -147,6 +147,7 @@ function previewBox(p, onMerge, onCancel, opts) {
     h('h3', {}, (opts.title || 'Xem trước: gộp vào #') + p.target.id + ' “' + p.target.name + '”'),
     h('div', { class: 'hint' }, 'Bây giờ: ' + p.target.counts + ' · v' + p.target.version),
     h('div', { class: 'hint' }, (opts.after || 'Sau khi gộp: ') + p.after.counts + ' · v' + p.after.version),
+    opts.picker || null,
     p.limitError ? h('div', { class: 'warn' }, p.limitError) : null,
     p.changed ? null : h('div', { class: 'warn' }, opts.unchanged || 'Danh sách không đổi: mọi dòng gửi lên đã có. Gộp chỉ xoá bản gửi khỏi hàng chờ.'),
     p.added.length ? [h('div', { class: 'sec' }, 'Thêm mới (' + fmt(p.added.length) + ')'),
@@ -170,7 +171,10 @@ function subCard(s, targets, maxNumbers) {
   pats.value = s.patterns.join('\n');
   const err = h('div', { class: 'err' });
   const pv = h('div', {});
-  const clearPreview = () => pv.replaceChildren();
+  // Dòng chọn để gộp trong khung xem trước: null là chưa xem trước (gộp mọi dòng trong ô).
+  let picked = null;
+  let submitted = [];
+  const clearPreview = () => { picked = null; pv.replaceChildren(); };
   const select = targets.length
     ? h('select', { 'aria-label': 'Gộp vào danh sách', onchange: clearPreview }, targets.map((l) =>
         h('option', { value: l.id }, '#' + l.id + ' ' + l.name + ' (' + l.patternCount + ' dãy, v' + l.version + ')')))
@@ -184,28 +188,65 @@ function subCard(s, targets, maxNumbers) {
     busy(true);
     err.textContent = '';
     const body = Object.assign({ action }, extra);
-    if (action !== 'reject') Object.assign(body, { name: name.value, patterns: pats.value });
+    if (action !== 'reject') Object.assign(body, { name: name.value, patterns: body.patterns || pats.value });
     if (action === 'merge') body.target = select.value;
     const r = await api('/submissions/' + s.id, body);
     busy(false);
     if (!r.ok) {
       haptic('error');
       err.textContent = r.error;
-      if (r.status === 409) preview();
+      if (r.status === 409) preview(picked ? true : undefined);
       return;
     }
     haptic('success');
     toast(r.message);
     render();
   };
-  const preview = async () => {
-    busy(true);
+  const chosen = () => submitted.filter((x) => picked.has(x));
+  // Ô tích từng dòng gửi lên, kèm trạng thái theo lần xem trước gần nhất (p null: chưa chọn dòng nào).
+  const picker = (p) => {
+    if (submitted.length < 2) return null;
+    const added = new Set(p ? p.added : []);
+    const skipped = new Map((p ? p.skipped.concat(p.removed) : []).map((x) => [x.pattern, x.by]));
+    const status = (x) => {
+      if (!picked.has(x)) return h('span', { class: 'why' }, 'không gộp');
+      if (added.has(x)) return h('span', { class: 'why new' }, 'thêm mới');
+      if (skipped.has(x)) return h('span', { class: 'why' }, skipped.get(x) ? 'nằm trong ' + skipped.get(x) : 'đã có');
+      return null;
+    };
+    const setAll = (on) => { picked = new Set(on ? submitted : []); preview(true); };
+    return h('div', {},
+      h('div', { class: 'sec' }, 'Chọn dòng muốn gộp (' + picked.size + '/' + submitted.length + ')'),
+      h('div', { class: 'hint' }, 'Dòng không chọn sẽ bị bỏ: gộp xong bản gửi vẫn bị xoá khỏi hàng chờ.'),
+      h('div', { class: 'row' },
+        h('button', { onclick: () => setAll(true) }, 'Chọn hết'),
+        h('button', { onclick: () => setAll(false) }, 'Bỏ hết')),
+      h('div', { class: 'picks' }, submitted.map((x) => h('label', { class: 'item pick' },
+        h('input', { type: 'checkbox', checked: picked.has(x), onchange: (e) => {
+          if (e.target.checked) picked.add(x); else picked.delete(x);
+          preview(true);
+        } }),
+        h('div', { class: 'grow ln' }, x, status(x))))));
+  };
+  // fromPicker: xem trước lại với các dòng đang chọn; không thì xem trước mọi dòng trong ô và chọn hết.
+  const preview = async (fromPicker) => {
+    if (fromPicker !== true) picked = null;
     err.textContent = '';
-    const p = await api('/submissions/' + s.id + '/preview', { target: select.value, patterns: pats.value });
+    if (picked && !picked.size) {
+      pv.replaceChildren(h('div', { class: 'pv' }, picker(null),
+        h('div', { class: 'warn' }, 'Chưa chọn dòng nào để gộp.'),
+        h('div', { class: 'row' }, h('button', { onclick: clearPreview }, 'Huỷ'))));
+      return;
+    }
+    busy(true);
+    const p = await api('/submissions/' + s.id + '/preview', { target: select.value, patterns: picked ? chosen() : pats.value });
     busy(false);
     if (!p.ok) { haptic('error'); err.textContent = p.error; clearPreview(); return; }
-    pv.replaceChildren(previewBox(p, (b) => { b.disabled = true; act('merge', { version: p.target.version }); }, clearPreview));
-    pv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!picked) { submitted = p.submitted; picked = new Set(submitted); }
+    const sel = chosen();
+    pv.replaceChildren(previewBox(p, (b) => { b.disabled = true; act('merge', { version: p.target.version, patterns: sel }); }, clearPreview,
+      { picker: picker(p), confirm: sel.length < submitted.length ? 'Gộp ' + sel.length + ' dòng vào #' : null }));
+    if (fromPicker !== true) pv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   const btn = (text, cls, onclick) => { const b = h('button', { class: cls, onclick }, text); buttons.push(b); return b; };
   card.append(...[
@@ -215,7 +256,7 @@ function subCard(s, targets, maxNumbers) {
     h('label', {}, 'Tên danh sách'), name,
     h('label', {}, 'Dãy số (mỗi dòng một dãy, sửa được trước khi duyệt)'), pats,
     h('div', { class: 'row' }, btn('Duyệt', 'primary', () => act('approve')), btn('Từ chối', 'danger', () => act('reject'))),
-    select ? h('div', { class: 'row' }, select, btn('Xem trước khi gộp', '', preview)) : null,
+    select ? h('div', { class: 'row' }, select, btn('Xem trước khi gộp', '', () => preview())) : null,
     pv,
     err,
   ].filter(Boolean));
