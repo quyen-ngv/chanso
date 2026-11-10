@@ -70,11 +70,9 @@ struct SettingsView: View {
                     Button { Task { await storeKit.restore() } } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Khôi phục giao dịch mua").font(CSFont.bodySemibold).foregroundStyle(Color.csText)
+                                Text("Đã mua? Khôi phục").font(CSFont.bodySemibold).foregroundStyle(Color.csText)
                                 if let error = storeKit.lastError {
                                     Text(error).font(CSFont.secondary).foregroundStyle(Color.csRed)
-                                } else {
-                                    Text("Đã mua bằng tài khoản Apple này").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
                                 }
                             }
                             Spacer()
