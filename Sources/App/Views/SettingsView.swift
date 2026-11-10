@@ -166,6 +166,8 @@ struct CountryPickerView: View {
     }
 
     var body: some View {
+        // Tính danh sách một lần mỗi lần vẽ, không gọi lại `countries` trong từng dòng.
+        let list = countries
         ScreenScaffold {
             BackLink(title: L("Cài đặt")) { router.pop() }
             ScreenTitle(text: L("Quốc gia"))
@@ -185,8 +187,8 @@ struct CountryPickerView: View {
             .overlay(RoundedRectangle(cornerRadius: CSRadius.input).stroke(query.isEmpty ? Color.csSwitchOff : Color.csBlue, lineWidth: 2))
             .clipShape(RoundedRectangle(cornerRadius: CSRadius.input))
 
-            VStack(spacing: 0) {
-                ForEach(countries) { c in
+            LazyVStack(spacing: 0) {
+                ForEach(list) { c in
                     Button {
                         store.setCountry(c)
                         router.pop()
@@ -203,9 +205,9 @@ struct CountryPickerView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if c.id != countries.last?.id { Divider().overlay(Color.csLine) }
+                    if c.id != list.last?.id { Divider().overlay(Color.csLine) }
                 }
-                if countries.isEmpty {
+                if list.isEmpty {
                     Text("Không có nước nào khớp.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                         .padding(20)
                 }

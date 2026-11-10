@@ -30,8 +30,14 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
     }()
 
     /// Sắp theo tên trong ngôn ngữ hiện tại, nước đang chọn lên đầu.
+    /// Sắp theo tên một lần cho cả phiên: sắp ~240 nước theo tên địa phương tốn thời gian, không nên làm lại mỗi lần vẽ.
+    private static let sortedByName: [Country] = {
+        let named = all.map { ($0, $0.localizedName) }
+        return named.sorted { $0.1.localizedCaseInsensitiveCompare($1.1) == .orderedAscending }.map(\.0)
+    }()
+
     static func sorted(first: String) -> [Country] {
-        let rest = all.filter { $0.code != first }.sorted { $0.localizedName.localizedCaseInsensitiveCompare($1.localizedName) == .orderedAscending }
+        let rest = sortedByName.filter { $0.code != first }
         if let f = byCode(first) { return [f] + rest }
         return rest
     }
