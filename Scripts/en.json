@@ -5,7 +5,7 @@
   "%lld/%lld số trong ảnh đã nằm trong danh sách chặn của bạn.": "%lld of %lld numbers in the screenshot are already on your block list.",
   "Các số còn lại chưa gọi từ 2 lần hay cùng kiểu số.": "The rest didn't call twice or share a pattern.",
   "%lld số khác trong ảnh đã được chặn sẵn.": "%lld other numbers in the screenshot are already blocked.",
-  "Danh sách %@": "%@ list",
+  "Danh sách %@": "List %@",
   "Bạn tự thêm": "Added by you",
   "%@ số": "%@ numbers",
   "%@ số bắt đầu bằng %@": "%@ numbers starting with %@",
@@ -73,7 +73,6 @@
   "Cập nhật": "Update",
   "Cộng đồng": "Community",
   "Danh sách": "Lists",
-  "Danh sách %@": "List %@",
   "Danh sách chặn": "Block list",
   "Danh sách chặn mới nhất": "Latest block list",
   "Danh sách cộng đồng": "Community lists",
@@ -226,5 +225,10 @@
   "Ví dụ: 0111 123 456": "Example: 0111 123 456",
   "Chọn mục muốn chia sẻ": "Choose what to share",
   "Bỏ chọn tất cả": "Deselect all",
-  "Chọn tất cả": "Select all"
+  "Chọn tất cả": "Select all",
+  "%lld số chỉ gọi 1 lần. Muốn chặn số nào thì tích chọn.": "%lld numbers called only once. Tick any you want to block.",
+  "Chặn số đã chọn": "Block selected number",
+  "Chặn %lld số đã chọn": "Block %lld selected numbers",
+  "%lld số làm phiền": "%lld spam numbers",
+  "%lld nhóm và %lld số làm phiền": "%lld groups and %lld spam numbers"
 }

@@ -11,6 +11,10 @@ struct SuggestionsView: View {
     @State private var dismissed: Set<String> = []
     @State private var error: String?
     @State private var covered: [CoveredGroup] = []
+    /// Số chỉ gọi 1 lần, không thuộc nhóm gợi ý nào và chưa bị chặn — để người dùng tự tích chọn.
+    @State private var singles: [OCRNumber] = []
+    @State private var selectedSingles: Set<String> = []
+    @State private var blockedSinglesCount = 0
 
     /// Số trong ảnh đã nằm trong danh sách chặn, gom theo dãy đang chặn chúng.
     struct CoveredGroup: Identifiable {
@@ -44,8 +48,10 @@ struct SuggestionsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Đọc được \(numbers.count) số, nhưng chưa số nào gọi từ 2 lần hay cùng kiểu số.")
                         .font(CSFont.body).foregroundStyle(Color.csText)
-                    Text("Bạn vẫn có thể chặn tay từng số ở Trang chính → Chặn một số.")
-                        .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                    if singles.isEmpty {
+                        Text("Bạn vẫn có thể chặn tay từng số ở Trang chính → Chặn một số.")
+                            .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                    }
                 }
                 .csCard()
             } else {
@@ -61,23 +67,33 @@ struct SuggestionsView: View {
                     .csCard(padding: 18)
                 }
             }
+            if !singles.isEmpty {
+                singlesCard
+            }
             if let error {
                 Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed)
             }
         } footer: {
-            if pending.isEmpty && blocked.isEmpty {
-                Button("Về trang chính") { router.popToRoot() }.buttonStyle(LargeButtonStyle())
-            } else if !pending.isEmpty {
+            if !pending.isEmpty {
                 Button(pending.count == 1 ? "Chặn nhóm này" : "Chặn cả \(pending.count) nhóm") { blockAll() }
                     .buttonStyle(LargeButtonStyle())
+            } else if blocked.isEmpty && !selectedSingles.isEmpty {
+                Button(selectedSingles.count == 1 ? "Chặn số đã chọn" : "Chặn \(selectedSingles.count) số đã chọn") { blockAll() }
+                    .buttonStyle(LargeButtonStyle())
+            } else if blocked.isEmpty {
+                Button("Về trang chính") { router.popToRoot() }.buttonStyle(LargeButtonStyle())
             } else {
-                Button("Đưa vào iPhone") { finish() }.buttonStyle(LargeButtonStyle())
+                Button("Đưa vào iPhone") { blockAll() }.buttonStyle(LargeButtonStyle())
             }
         }
         .onAppear {
             if pending.isEmpty && blocked.isEmpty {
                 pending = SuggestionEngine.suggest(from: numbers, country: country, isBlocked: store.isBlocked(typed:))
                 covered = findCovered()
+                let grouped = Set(pending.flatMap(\.members))
+                singles = numbers
+                    .filter { $0.count < 2 && !grouped.contains($0.typed) && !store.isBlocked(typed: $0.typed) }
+                    .sorted { $0.typed < $1.typed }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -100,6 +116,40 @@ struct SuggestionsView: View {
                     Button("Chặn") { block(s) }.buttonStyle(MediumButtonStyle(tone: .green)).frame(maxWidth: .infinity)
                     Button("Bỏ qua") { skip(s) }.buttonStyle(MediumButtonStyle(tone: .gray)).frame(width: 110)
                 }
+            }
+        }
+        .csCard(padding: 18)
+    }
+
+    private var singlesCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(singles.count) số chỉ gọi 1 lần. Muốn chặn số nào thì tích chọn.")
+                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                Spacer(minLength: 8)
+                let allOn = selectedSingles.count == singles.count
+                Button(allOn ? "Bỏ chọn tất cả" : "Chọn tất cả") {
+                    selectedSingles = allOn ? [] : Set(singles.map(\.typed))
+                }
+                .font(CSFont.secondarySemibold).foregroundStyle(Color.csBlue)
+            }
+            ForEach(singles) { n in
+                let on = selectedSingles.contains(n.typed)
+                Button {
+                    if on { selectedSingles.remove(n.typed) } else { selectedSingles.insert(n.typed) }
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 28, weight: .regular))
+                            .foregroundStyle(on ? Color.csBlue : Color.csSwitchOff)
+                            .frame(width: 30)
+                        Text(country.format(n.typed)).font(CSFont.subheading).foregroundStyle(Color.csText)
+                            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
         .csCard(padding: 18)
@@ -168,11 +218,36 @@ struct SuggestionsView: View {
 
     private func blockAll() {
         for s in pending { block(s) }
-        if pending.isEmpty { finish() }
+        guard pending.isEmpty, blockSelectedSingles() else { return }
+        finish()
+    }
+
+    /// Chặn các số gọi 1 lần đã tích; trả về false nếu có lỗi để giữ người dùng ở lại màn này.
+    private func blockSelectedSingles() -> Bool {
+        for n in singles where selectedSingles.contains(n.typed) {
+            do {
+                try store.add(raw: n.typed, source: .suggestion)
+            } catch BlockStore.StoreError.duplicate {
+                // Đã có sẵn thì coi như đã chặn.
+            } catch {
+                self.error = error.localizedDescription
+                return false
+            }
+            selectedSingles.remove(n.typed)
+            singles.removeAll { $0.typed == n.typed }
+            blockedSinglesCount += 1
+        }
+        return true
     }
 
     private func finish() {
-        let n = blocked.count
-        router.push(.reload(ReloadJob(summary: L("\(n) nhóm số làm phiền"))))
+        let groups = blocked.count
+        let summary: String
+        switch (groups, blockedSinglesCount) {
+        case (_, 0): summary = L("\(groups) nhóm số làm phiền")
+        case (0, let n): summary = L("\(n) số làm phiền")
+        case (_, let n): summary = L("\(groups) nhóm và \(n) số làm phiền")
+        }
+        router.push(.reload(ReloadJob(summary: summary)))
     }
 }

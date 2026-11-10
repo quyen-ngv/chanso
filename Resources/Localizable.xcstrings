@@ -151,6 +151,16 @@
         }
       }
     },
+    "%lld nhóm và %lld số làm phiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld groups and %lld spam numbers"
+          }
+        }
+      }
+    },
     "%lld phần trăm": {
       "localizations": {
         "en": {
@@ -167,6 +177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld numbers"
+          }
+        }
+      }
+    },
+    "%lld số chỉ gọi 1 lần. Muốn chặn số nào thì tích chọn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld numbers called only once. Tick any you want to block."
           }
         }
       }
@@ -197,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld other numbers in the screenshot are already blocked."
+          }
+        }
+      }
+    },
+    "%lld số làm phiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld spam numbers"
           }
         }
       }
@@ -523,6 +553,16 @@
         }
       }
     },
+    "Chặn %lld số đã chọn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block %lld selected numbers"
+          }
+        }
+      }
+    },
     "Chặn cuộc gọi làm phiền": {
       "localizations": {
         "en": {
@@ -609,6 +649,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Block this number"
+          }
+        }
+      }
+    },
+    "Chặn số đã chọn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block selected number"
           }
         }
       }
