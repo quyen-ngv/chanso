@@ -5,7 +5,7 @@ import Foundation
 enum Demo {
     static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-chansoDemo") }
 
-    /// Màn mở thẳng khi khởi chạy: `-chansoDemoRoute suggestions|suggestionsBlocked|loading|done|addBlock|community|scan|share`.
+    /// Màn mở thẳng khi khởi chạy: `-chansoDemoRoute suggestions|suggestionsBlocked|suggestionsSingles|loading|done|addBlock|community|scan|share`.
     static var route: String? {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-chansoDemoRoute"), i + 1 < args.count else { return nil }
@@ -43,6 +43,12 @@ enum Demo {
         OCRNumber(typed: "0241555111", count: 1), OCRNumber(typed: "0241777222", count: 1),
         OCRNumber(typed: "0242888333", count: 1), OCRNumber(typed: "0113555777", count: 1),
     ]
+
+    /// Mỗi số chỉ gọi 1 lần, không cùng kiểu: kiểm tra màn "Không thấy số lặp lại" có ô tích chọn.
+    static let ocrSingleNumbers: [OCRNumber] = [
+        "0912345678", "0987654321", "0356789012", "0703112233", "0868455990",
+        "0393771204", "0827360518", "0962048375", "0584913260", "0779205846",
+    ].map { OCRNumber(typed: $0, count: 1) }
 
     @MainActor
     static func seed(_ store: BlockStore) {

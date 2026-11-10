@@ -31,6 +31,7 @@ struct RootView: View {
                 case "scan": router.push(.scanGuide)
                 case "suggestions": router.push(.suggestions(Demo.ocrNumbers))
                 case "suggestionsBlocked": router.push(.suggestions(Demo.ocrBlockedNumbers))
+                case "suggestionsSingles": router.push(.suggestions(Demo.ocrSingleNumbers))
                 case "loading", "done": router.push(.reload(ReloadJob(summary: L("\(1_000.formatted()) số bắt đầu bằng 0241 234"))))
                 case "community": router.push(.community)
                 case "communityDetail":
