@@ -35,12 +35,10 @@ Note: Chanso uses iOS Call Blocking & Identification. After installing, turn Cha
 
 Type one pattern, block a thousand telemarketing numbers. Screenshot your calls and Chanso finds the spam. 3-day free trial.
 
-## What's New (1.1)
+## What's New (1.2)
 
-• Screenshot scanning now finds shared patterns even when the area code differs, e.g. 02xx 889x xxx.
-• Numbers in your screenshot that are already blocked now show which pattern and list covers them.
-• A call shown twice in Recents is no longer counted as two calls.
-• Tap anywhere on the One number / Pattern switch to change it.
+• Call screenshot scan: numbers that called only once are listed too. Tick the ones you want and block them along with the suggested groups.
+• The block button now says how many groups and numbers it will block.
 
 ## URLs
 

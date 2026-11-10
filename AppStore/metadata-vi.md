@@ -35,12 +35,10 @@ Lưu ý: Chanso dùng cơ chế Chặn cuộc gọi & Nhận dạng của iOS. S
 
 Gõ một dãy số, chặn cả nghìn số telesale. Chụp màn hình cuộc gọi, Chanso tự tìm số làm phiền. Dùng thử 3 ngày miễn phí.
 
-## Có gì mới (phiên bản 1.1)
+## Có gì mới (phiên bản 1.2)
 
-• Đọc ảnh cuộc gọi tìm ra dãy số chung kể cả khi đầu vùng khác nhau, ví dụ 02xx 889x xxx.
-• Số trong ảnh đã được chặn sẵn thì báo rõ thuộc dãy nào, danh sách nào.
-• Không đếm một cuộc gọi thành hai khi đọc ảnh màn Gần đây.
-• Ấn vào chỗ nào của ô Một số / Dãy số cũng chuyển được.
+• Đọc ảnh cuộc gọi: các số chỉ gọi 1 lần cũng được liệt kê, tích chọn số nào muốn chặn rồi chặn luôn cùng các nhóm gợi ý.
+• Nút chặn ghi rõ sẽ chặn bao nhiêu nhóm và bao nhiêu số.
 
 ## URL
 
