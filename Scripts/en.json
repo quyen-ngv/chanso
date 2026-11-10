@@ -230,5 +230,6 @@
   "Chặn số đã chọn": "Block selected number",
   "Chặn %lld số đã chọn": "Block %lld selected numbers",
   "%lld số làm phiền": "%lld spam numbers",
-  "%lld nhóm và %lld số làm phiền": "%lld groups and %lld spam numbers"
+  "%lld nhóm và %lld số làm phiền": "%lld groups and %lld spam numbers",
+  "Chặn %lld nhóm và %lld số": "Block %lld groups and %lld numbers"
 }

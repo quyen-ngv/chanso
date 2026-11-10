@@ -75,7 +75,7 @@ struct SuggestionsView: View {
             }
         } footer: {
             if !pending.isEmpty {
-                Button(pending.count == 1 ? "Chặn nhóm này" : "Chặn cả \(pending.count) nhóm") { blockAll() }
+                Button(blockAllTitle) { blockAll() }
                     .buttonStyle(LargeButtonStyle())
             } else if blocked.isEmpty && !selectedSingles.isEmpty {
                 Button(selectedSingles.count == 1 ? "Chặn số đã chọn" : "Chặn \(selectedSingles.count) số đã chọn") { blockAll() }
@@ -119,6 +119,15 @@ struct SuggestionsView: View {
             }
         }
         .csCard(padding: 18)
+    }
+
+    /// Nút chặn khi còn nhóm gợi ý: nói rõ cả số gọi 1 lần đã tích sẽ bị chặn cùng.
+    private var blockAllTitle: String {
+        switch (pending.count, selectedSingles.count) {
+        case (1, 0): return L("Chặn nhóm này")
+        case (let g, 0): return L("Chặn cả \(g) nhóm")
+        case (let g, let n): return L("Chặn \(g) nhóm và \(n) số")
+        }
     }
 
     private var singlesCard: some View {

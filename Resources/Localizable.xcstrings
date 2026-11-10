@@ -553,6 +553,16 @@
         }
       }
     },
+    "Chặn %lld nhóm và %lld số": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Block %lld groups and %lld numbers"
+          }
+        }
+      }
+    },
     "Chặn %lld số đã chọn": {
       "localizations": {
         "en": {
