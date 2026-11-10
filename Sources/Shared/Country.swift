@@ -29,17 +29,17 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
         return result
     }()
 
-    /// Sắp theo tên trong ngôn ngữ hiện tại, nước đang chọn lên đầu.
     /// Sắp theo tên một lần cho cả phiên: sắp ~240 nước theo tên địa phương tốn thời gian, không nên làm lại mỗi lần vẽ.
     private static let sortedByName: [Country] = {
         let named = all.map { ($0, $0.localizedName) }
         return named.sorted { $0.1.localizedCaseInsensitiveCompare($1.1) == .orderedAscending }.map(\.0)
     }()
 
+    /// Việt Nam luôn đứng đầu (phần lớn người dùng ở VN), rồi tới nước đang chọn nếu khác VN.
     static func sorted(first: String) -> [Country] {
-        let rest = sortedByName.filter { $0.code != first }
-        if let f = byCode(first) { return [f] + rest }
-        return rest
+        let pinned = [vietnam.code] + (first == vietnam.code ? [] : [first])
+        let rest = sortedByName.filter { !pinned.contains($0.code) }
+        return pinned.compactMap { byCode($0) } + rest
     }
 
     static let detailed: [Country] = [
