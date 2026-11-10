@@ -86,9 +86,16 @@ def attach_build(vid, v, b):
 
 def submit(vid):
     st, out = call("GET", f"/v1/apps/{APP_ID}/reviewSubmissions?filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&filter[platform]=IOS")
+    # Có thể có bản nộp khác đang chờ (vd. ảnh Header/Search Results nộp riêng), nên ưu tiên bản nộp
+    # đã chứa phiên bản này, rồi tới bản chưa gửi; bản đang chờ/đang duyệt thì không thêm mục được.
+    def has_version(s):
+        st, items = call("GET", f"/v1/reviewSubmissions/{s['id']}/items?include=appStoreVersion")
+        return any((i.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id") == vid
+                   for i in items.get("data", []))
     subs = out.get("data", [])
-    if subs:
-        sub = subs[0]["id"]
+    mine = [s for s in subs if has_version(s)] or [s for s in subs if s["attributes"]["state"] == "READY_FOR_REVIEW"]
+    if mine:
+        sub = mine[0]["id"]
     else:
         st, out = call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
             "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})
@@ -100,6 +107,14 @@ def submit(vid):
             "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub}},
             "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
         if not ok(st, out, "gắn phiên bản vào bản nộp"): sys.exit(1)
+    # Bản bị từ chối (UNRESOLVED_ISSUES): phải đánh dấu mục đã xử lý, không thì Apple báo
+    # "Version is not ready to be submitted yet".
+    st, out = call("GET", f"/v1/reviewSubmissions/{sub}/items")
+    for i in out.get("data", []):
+        if i["attributes"].get("state") == "REJECTED":
+            st, o = call("PATCH", f"/v1/reviewSubmissionItems/{i['id']}",
+                         {"data": {"type": "reviewSubmissionItems", "id": i["id"], "attributes": {"resolved": True}}})
+            ok(st, o, "đánh dấu mục bị từ chối đã xử lý")
     st, out = call("PATCH", f"/v1/reviewSubmissions/{sub}", {"data": {"type": "reviewSubmissions", "id": sub, "attributes": {"submitted": True}}})
     if ok(st, out, "nộp duyệt"):
         print("ĐÃ NỘP DUYỆT:", sub, out["data"]["attributes"].get("state"))
