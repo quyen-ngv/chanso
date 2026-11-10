@@ -76,7 +76,7 @@ struct SettingsView: View {
                                 }
                             }
                             Spacer()
-                            if storeKit.isBusy { ProgressView() }
+                            if storeKit.busyAction == .restore { ProgressView() }
                         }
                         .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
                         .contentShape(Rectangle())

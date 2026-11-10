@@ -51,13 +51,24 @@ struct PaywallView: View {
                 Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed).frame(maxWidth: .infinity)
             }
         } footer: {
-            Button("Mua · \(storeKit.displayPrice)") { Task { await storeKit.purchase() } }
+            Button { Task { await storeKit.purchase() } } label: {
+                if storeKit.busyAction == .purchase {
+                    ProgressView().tint(.white)
+                } else {
+                    Text("Mua · \(storeKit.displayPrice)")
+                }
+            }
                 .buttonStyle(LargeButtonStyle())
                 .disabled(storeKit.isBusy)
             // Apple bắt buộc có nút khôi phục (Guideline 3.1.1). Trong 3 ngày dùng thử đã có ở Cài đặt;
             // hết dùng thử thì màn này khoá app, không vào được Cài đặt nên phải hiện ở đây.
             if !trial.isActive {
-                Button("Đã mua? Khôi phục") { Task { await storeKit.restore() } }
+                Button { Task { await storeKit.restore() } } label: {
+                    HStack(spacing: 8) {
+                        if storeKit.busyAction == .restore { ProgressView().tint(.csBlue) }
+                        Text("Đã mua? Khôi phục")
+                    }
+                }
                     .buttonStyle(TextLinkStyle())
                     .disabled(storeKit.isBusy)
             }

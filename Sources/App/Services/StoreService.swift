@@ -10,12 +10,16 @@ final class StoreService: ObservableObject {
 
     @Published private(set) var product: Product?
     @Published private(set) var isPurchased: Bool = UserDefaults.standard.bool(forKey: StoreService.purchasedKey)
-    @Published private(set) var isBusy = false
+    enum Action { case purchase, restore }
+    /// Việc đang chạy, để hiện vòng xoay đúng nút. Mua/khôi phục phải chờ App Store vài giây.
+    @Published private(set) var busyAction: Action?
+    var isBusy: Bool { busyAction != nil }
     @Published var lastError: String?
 
     private var updates: Task<Void, Never>?
 
     init() {
+        if Demo.isEnabled { busyAction = Demo.busy == "purchase" ? .purchase : Demo.busy == "restore" ? .restore : nil }
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let t) = result {
@@ -57,13 +61,12 @@ final class StoreService: ObservableObject {
     var displayPrice: String { product?.displayPrice ?? (countryCode == "VN" ? "130.000₫" : "$4.99") }
 
     func purchase() async {
-        guard let product else {
-            await load()
-            if self.product == nil { lastError = L("Chưa kết nối được App Store. Hãy thử lại sau."); return }
-            await purchase(); return
-        }
-        isBusy = true
-        defer { isBusy = false }
+        guard !isBusy else { return }
+        busyAction = .purchase
+        defer { busyAction = nil }
+        lastError = nil
+        if product == nil { await load() }
+        guard let product else { lastError = L("Chưa kết nối được App Store. Hãy thử lại sau."); return }
         do {
             let result = try await product.purchase()
             switch result {
@@ -82,8 +85,10 @@ final class StoreService: ObservableObject {
     }
 
     func restore() async {
-        isBusy = true
-        defer { isBusy = false }
+        guard !isBusy else { return }
+        busyAction = .restore
+        defer { busyAction = nil }
+        lastError = nil
         do {
             try await AppStore.sync()
             await refreshEntitlements()

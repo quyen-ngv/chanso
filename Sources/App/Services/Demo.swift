@@ -12,6 +12,13 @@ enum Demo {
         return args[i + 1]
     }
 
+    /// Giữ vòng xoay mua/khôi phục để chụp: `-chansoDemoBusy purchase|restore`.
+    static var busy: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-chansoDemoBusy"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
     static let patterns = ["0241234xxx", "02871xxxxx", "1900xxxx"]
     static let numbers = ["0115123456", "0116888777", "0117334410"]
 
