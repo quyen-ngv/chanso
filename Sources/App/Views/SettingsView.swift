@@ -66,6 +66,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                     Divider().overlay(Color.csLine)
 
+                    // Apple bắt buộc có nút khôi phục riêng (Guideline 3.1.1); tự khôi phục lúc mở app không đủ.
                     Button { Task { await storeKit.restore() } } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
