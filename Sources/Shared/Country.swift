@@ -12,8 +12,12 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
 
     var id: String { code }
 
+    /// Ngôn ngữ để hiện tên nước. App đặt lại khi đổi ngôn ngữ giữa chừng, vì `Locale.current`
+    /// vẫn giữ ngôn ngữ lúc mở app. Extension chặn cuộc gọi không hiện tên nên để mặc định.
+    nonisolated(unsafe) static var displayLocale: Locale = .current
+
     var localizedName: String {
-        Locale.current.localizedString(forRegionCode: code) ?? code
+        Self.displayLocale.localizedString(forRegionCode: code) ?? code
     }
 
     static let vietnam = Country(code: "VN", dialCode: "84", trunkPrefix: "0", typedLengths: 8...11, grouping: [4, 3, 3])
@@ -29,11 +33,17 @@ struct Country: Identifiable, Codable, Equatable, Hashable {
         return result
     }()
 
-    /// Sắp theo tên một lần cho cả phiên: sắp ~240 nước theo tên địa phương tốn thời gian, không nên làm lại mỗi lần vẽ.
-    private static let sortedByName: [Country] = {
+    /// Sắp theo tên một lần cho mỗi ngôn ngữ: sắp ~240 nước theo tên địa phương tốn thời gian, không nên làm lại mỗi lần vẽ.
+    nonisolated(unsafe) private static var sortedCache: (locale: String, list: [Country])?
+
+    private static var sortedByName: [Country] {
+        let id = displayLocale.identifier
+        if let cache = sortedCache, cache.locale == id { return cache.list }
         let named = all.map { ($0, $0.localizedName) }
-        return named.sorted { $0.1.localizedCaseInsensitiveCompare($1.1) == .orderedAscending }.map(\.0)
-    }()
+        let list = named.sorted { $0.1.compare($1.1, options: .caseInsensitive, locale: displayLocale) == .orderedAscending }.map(\.0)
+        sortedCache = (id, list)
+        return list
+    }
 
     /// Việt Nam luôn đứng đầu (phần lớn người dùng ở VN), rồi tới nước đang chọn nếu khác VN.
     static func sorted(first: String) -> [Country] {

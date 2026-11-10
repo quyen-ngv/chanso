@@ -46,6 +46,7 @@ enum LanguageManager {
         } else {
             LocalizedBundle.languageBundle = nil
         }
+        Country.displayLocale = Locale(identifier: language == .vietnamese ? "vi_VN" : "en_US")
     }
 
     static var locale: Locale { Locale(identifier: current == .vietnamese ? "vi_VN" : "en_US") }
@@ -53,10 +54,40 @@ enum LanguageManager {
 
 /// Tra chuỗi theo ngôn ngữ đang chọn trong app. Dùng thay cho `String(localized:)`.
 func L(_ value: String.LocalizationValue) -> String {
-    if let bundle = LocalizedBundle.languageBundle {
-        return String(localized: value, bundle: bundle, locale: LanguageManager.locale)
+    // `String(localized:bundle:)` bỏ qua thư mục .lproj truyền vào và tra theo ngôn ngữ của tiến trình
+    // (ngôn ngữ lúc mở app), nên đổi ngôn ngữ giữa chừng thì chữ qua `L()` vẫn giữ ngôn ngữ cũ.
+    // Vì vậy tự tra khoá trong thư mục ngôn ngữ đang chọn rồi tự điền tham số.
+    if let bundle = LocalizedBundle.languageBundle, let (key, args) = localizationParts(value) {
+        let format = bundle.localizedString(forKey: key, value: key, table: nil)
+        return args.isEmpty ? format : String(format: format, locale: LanguageManager.locale, arguments: args)
     }
     return String(localized: value, locale: LanguageManager.locale)
+}
+
+/// Tách khoá ("Chặn %lld nhóm") và tham số từ `LocalizationValue` bằng Mirror.
+/// Foundation không công khai hai phần này; đọc không được thì trả nil để quay về `String(localized:)`.
+private func localizationParts(_ value: String.LocalizationValue) -> (String, [CVarArg])? {
+    let children = Mirror(reflecting: value).children
+    guard let key = children.first(where: { $0.label == "key" })?.value as? String,
+          let rawArgs = children.first(where: { $0.label == "arguments" })?.value as? [Any] else { return nil }
+    var args: [CVarArg] = []
+    for arg in rawArgs {
+        // FormatArgument → storage → value
+        guard let storage = Mirror(reflecting: arg).children.first?.value,
+              let inner = Mirror(reflecting: storage).children.first?.value else { return nil }
+        switch inner {
+        case let v as Int: args.append(v)
+        case let v as Int64: args.append(v)
+        case let v as Int32: args.append(v)
+        case let v as UInt: args.append(v)
+        case let v as Double: args.append(v)
+        case let v as Float: args.append(Double(v))
+        case let v as String: args.append(v)
+        case let v as Substring: args.append(String(v))
+        default: return nil
+        }
+    }
+    return (key, args)
 }
 
 final class LocalizedBundle: Bundle, @unchecked Sendable {
