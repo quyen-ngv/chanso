@@ -54,6 +54,13 @@ struct PaywallView: View {
             Button("Mua · \(storeKit.displayPrice)") { Task { await storeKit.purchase() } }
                 .buttonStyle(LargeButtonStyle())
                 .disabled(storeKit.isBusy)
+            // Apple bắt buộc có nút khôi phục (Guideline 3.1.1). Trong 3 ngày dùng thử đã có ở Cài đặt;
+            // hết dùng thử thì màn này khoá app, không vào được Cài đặt nên phải hiện ở đây.
+            if !trial.isActive {
+                Button("Khôi phục giao dịch mua") { Task { await storeKit.restore() } }
+                    .buttonStyle(TextLinkStyle())
+                    .disabled(storeKit.isBusy)
+            }
         }
         .onChange(of: storeKit.isPurchased) { _, purchased in
             if purchased { router.showPaywall = false; dismiss() }
