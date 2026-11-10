@@ -2245,6 +2245,16 @@
         }
       }
     },
+    "Đã mua? Khôi phục": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already bought? Restore"
+          }
+        }
+      }
+    },
     "Đã nạp %@ trong %@ số": {
       "localizations": {
         "en": {
