@@ -1278,6 +1278,16 @@
         }
       }
     },
+    "Khôi phục giao dịch mua": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        }
+      }
+    },
     "Không có mạng. Hãy kiểm tra Wi-Fi hoặc 4G rồi thử lại.": {
       "localizations": {
         "en": {
@@ -2211,6 +2221,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved in the app"
+          }
+        }
+      }
+    },
+    "Đã mua bằng tài khoản Apple này": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already bought with this Apple Account"
           }
         }
       }

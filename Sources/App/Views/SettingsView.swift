@@ -64,6 +64,26 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    Divider().overlay(Color.csLine)
+
+                    Button { Task { await storeKit.restore() } } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Khôi phục giao dịch mua").font(CSFont.bodySemibold).foregroundStyle(Color.csText)
+                                if let error = storeKit.lastError {
+                                    Text(error).font(CSFont.secondary).foregroundStyle(Color.csRed)
+                                } else {
+                                    Text("Đã mua bằng tài khoản Apple này").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                                }
+                            }
+                            Spacer()
+                            if storeKit.isBusy { ProgressView() }
+                        }
+                        .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(storeKit.isBusy)
                 }
                 Divider().overlay(Color.csLine)
 
