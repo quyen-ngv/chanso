@@ -39,6 +39,7 @@ Type one pattern, block a thousand telemarketing numbers. Screenshot your calls 
 
 • Country picker: Vietnam stays at the top and the list opens faster.
 • Switching language in the app now updates every label and country name right away.
+• New "Already bought? Restore" button in Settings to get back the full version bought with your Apple Account.
 
 ## URLs
 

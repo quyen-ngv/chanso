@@ -39,6 +39,7 @@ Gõ một dãy số, chặn cả nghìn số telesale. Chụp màn hình cuộc 
 
 • Chọn quốc gia: Việt Nam luôn ở đầu danh sách, màn mở nhanh hơn.
 • Đổi ngôn ngữ trong app giờ đổi luôn mọi chữ và tên nước, không cần mở lại app.
+• Thêm nút "Đã mua? Khôi phục" trong Cài đặt để lấy lại bản đầy đủ đã mua bằng tài khoản Apple.
 
 ## URL
 
