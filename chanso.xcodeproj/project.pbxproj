@@ -14,6 +14,7 @@
 		25C5289F252EF6DCC151A699 /* NumberFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC67B2CFE06B7296C8D2256C /* NumberFile.swift */; };
 		2B1263EFBDE6235F172D6603 /* BlockListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844FFE2D1B8EE2934BD7D26E /* BlockListView.swift */; };
 		2D480E1A85AE669D5F23DAE6 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA3CD740FDD97AFFF7DD6596 /* AppGroup.swift */; };
+		2EAC2FE5962F91FA1E6B33F4 /* SwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AF4F05E89892B24F849B08 /* SwipeBack.swift */; };
 		32D69B697E8F28B459F830CD /* Country.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460A92592827666249989FA3 /* Country.swift */; };
 		32FB0DB0E8ECF8E1B8AE13FF /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA3CD740FDD97AFFF7DD6596 /* AppGroup.swift */; };
 		39EC5EC8CADA3EB049F2DCBD /* DialCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D0178E09B9321489C6F718A /* DialCodes.swift */; };
@@ -94,6 +95,7 @@
 		295093E1C49A8F70903CA01F /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		2CC7C742CBAFFE4F7DA249B6 /* chansoCallDirectory.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = chansoCallDirectory.entitlements; sourceTree = "<group>"; };
 		3370FBBC1732EE99CF5942BF /* CallDirectoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallDirectoryService.swift; sourceTree = "<group>"; };
+		39AF4F05E89892B24F849B08 /* SwipeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBack.swift; sourceTree = "<group>"; };
 		3D71F28B2FF26F8B561B2EB1 /* BlockPattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockPattern.swift; sourceTree = "<group>"; };
 		460A92592827666249989FA3 /* Country.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Country.swift; sourceTree = "<group>"; };
 		4D0178E09B9321489C6F718A /* DialCodes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialCodes.swift; sourceTree = "<group>"; };
@@ -171,6 +173,7 @@
 			isa = PBXGroup;
 			children = (
 				0CE9B26E7E616E4B862AA2A2 /* Flags.swift */,
+				39AF4F05E89892B24F849B08 /* SwipeBack.swift */,
 				80A41F8B2977C388A42C80BD /* Theme.swift */,
 			);
 			path = Theme;
@@ -392,6 +395,7 @@
 				AF125A2C4AA6B9C5974FF7E1 /* StoreService.swift in Sources */,
 				53F3A040D79B0F90803EC07B /* SuggestionEngine.swift in Sources */,
 				497604A68696B8FEEC64020A /* SuggestionsView.swift in Sources */,
+				2EAC2FE5962F91FA1E6B33F4 /* SwipeBack.swift in Sources */,
 				99918AE6EFF4004E44E0C262 /* Theme.swift in Sources */,
 				40340CAE6D58F839A6757D48 /* TrialManager.swift in Sources */,
 				4B960B2CB20A7E7124AED5E6 /* WelcomeView.swift in Sources */,
@@ -513,7 +517,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 46G9SW9UYL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -600,7 +604,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 46G9SW9UYL;
 				ENABLE_NS_ASSERTIONS = NO;

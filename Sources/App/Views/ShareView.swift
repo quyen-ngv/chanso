@@ -84,11 +84,7 @@ struct ShareView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Tên danh sách").font(CSFont.body)
-                Text("Đặt tên theo loại cuộc gọi để mọi người dễ tìm, ví dụ Bảo hiểm, Bất động sản.")
-                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
-            }
+            Text("Tên danh sách").font(CSFont.body)
 
             TextField(L("Ví dụ: Bảo hiểm"), text: $name)
                 .font(CSFont.subheading)
@@ -126,11 +122,8 @@ struct ShareView: View {
 
             HStack(spacing: 14) {
                 Image(systemName: "lock.fill").font(.system(size: 22)).foregroundStyle(Color.csGreen).frame(width: 24)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Chỉ gửi các số bạn đang chặn. Không gửi tên, số điện thoại hay danh bạ của bạn.")
-                    Text("Kèm mã ẩn danh App Attest của Apple (khoá ngẫu nhiên mỗi lần cài app, không gắn với tên, số máy hay Apple ID) để máy chủ đếm máy thật, loại bản gửi giả.")
-                }
-                .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                Text("Chỉ gửi các số bạn đã tick chọn.")
+                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
             }
             .csCard(padding: 14)
 

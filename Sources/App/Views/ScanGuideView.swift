@@ -27,7 +27,7 @@ struct ScanGuideView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Chụp nhiều ảnh cũng được").font(CSFont.bodySemibold).foregroundStyle(Color.csBlue)
-                Text("Danh sách dài thì cuộn xuống chụp tiếp. App gộp các ảnh lại và chỉ gợi ý số gọi từ 2 lần trở lên.")
+                Text("Danh sách dài thì cuộn xuống chụp tiếp. App gộp các ảnh lại.")
                     .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
             }
             .csHintBox()

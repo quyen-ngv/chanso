@@ -22,6 +22,7 @@ struct ReloadView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
+        .swipeBackDisabled() // đang ghi/nạp số thì không cho vuốt rời màn
         .task { await run() }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }

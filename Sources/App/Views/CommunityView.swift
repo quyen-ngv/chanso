@@ -27,7 +27,7 @@ struct CommunityView: View {
             BackLink(title: L("Trang chính")) { router.pop() }
             ScreenTitle(text: L("Danh sách cộng đồng"))
             HStack(spacing: 12) {
-                Text("Người dùng khác chia sẻ, đã được duyệt.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+                Text("Người dùng khác chia sẻ.").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
                 Spacer(minLength: 0)
                 Button { router.push(.countryPicker) } label: {
                     HStack(spacing: 6) {
@@ -163,8 +163,7 @@ struct CommunityView: View {
                     }
                     Text("\(s.patternCount) dãy số · \(s.numberCount.formatted()) số · \(s.userCount.formatted()) người dùng")
                         .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(1)
-                    VerificationLine(stats: s.stats)
-                    TagLabels(tags: s.tags)
+                    TagLabels(tags: s.tags, stats: s.stats)
                 }
                 .contentShape(Rectangle())
             }

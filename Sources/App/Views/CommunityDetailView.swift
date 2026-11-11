@@ -31,8 +31,6 @@ struct CommunityDetailView: View {
     }
     private var blocked: Bool { tooBig || spaceError != nil }
     private var tags: [CommunityTag] { detail?.tags ?? summary.tags }
-    private var stats: CommunityStats { detail?.stats ?? summary.stats }
-    private var sources: [CommunitySource] { (detail?.sources ?? []).filter { $0.link != nil } }
 
     var body: some View {
         ScreenScaffold {
@@ -44,43 +42,7 @@ struct CommunityDetailView: View {
                 Spacer(minLength: 0)
                 if installed != nil { CSBadge(text: L("Đang dùng"), tone: .green) }
             }
-            if !tags.isEmpty || !stats.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    TagLabels(tags: tags, background: .csCard)
-                    VerificationLine(stats: stats)
-                }
-            }
-
-            if !sources.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(text: L("Nguồn trên internet · \(sources.count)"))
-                    VStack(spacing: 0) {
-                        ForEach(Array(sources.enumerated()), id: \.offset) { index, source in
-                            if let url = source.link {
-                                Link(destination: url) {
-                                    HStack(spacing: 12) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(source.title.isEmpty ? source.host : source.title)
-                                                .font(CSFont.bodySemibold).foregroundStyle(Color.csBlue).lineLimit(2)
-                                                .multilineTextAlignment(.leading)
-                                            Text(source.host).font(CSFont.small).foregroundStyle(Color.csTextSecondary).lineLimit(1)
-                                        }
-                                        Spacer(minLength: 0)
-                                        Image(systemName: "arrow.up.right.square").font(.system(size: 20, weight: .semibold))
-                                            .foregroundStyle(Color.csBlue)
-                                    }
-                                    .padding(EdgeInsets(top: 14, leading: 20, bottom: 14, trailing: 20))
-                                    .frame(minHeight: 64)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityHint(Text("Mở trong Safari"))
-                            }
-                            if index < sources.count - 1 { Divider().overlay(Color.csLine) }
-                        }
-                    }
-                    .csCard(padding: 0)
-                }
-            }
+            TagLabels(tags: tags, background: .csCard)
 
             if let error {
                 VStack(alignment: .leading, spacing: 12) {
@@ -91,7 +53,7 @@ struct CommunityDetailView: View {
                 .csCard(border: .csRed)
             } else if let patterns {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(text: L("Các dãy số sẽ chặn · \(patterns.count)"))
+                    SectionHeader(text: L("Các dãy số sẽ chặn"))
                     VStack(spacing: 0) {
                         ForEach(Array(patterns.enumerated()), id: \.offset) { index, raw in
                             let p = BlockPattern(raw: raw, countryCode: country.code)
@@ -102,7 +64,7 @@ struct CommunityDetailView: View {
                                     Text("\(p.expandedCount.formatted()) số").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit()
                                 }
                                 if let stat = detail?.patternStats[p.raw] {
-                                    VerificationLine(stats: stat, font: CSFont.small, iconSize: 13)
+                                    HStack(spacing: 12) { VerificationBadges(stats: stat, font: CSFont.small, iconSize: 12) }
                                 }
                             }
                             .padding(EdgeInsets(top: 14, leading: 20, bottom: 14, trailing: 20))

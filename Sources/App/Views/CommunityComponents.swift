@@ -89,9 +89,16 @@ struct TagChip: View {
 struct TagLabels: View {
     var tags: [CommunityTag]
     var background: Color = .csBackground
+    /// Huy hiệu xác minh gọn, xếp cùng hàng sau các tag.
+    var stats: CommunityStats? = nil
+
+    private var hasStats: Bool {
+        guard let stats else { return false }
+        return stats.reporters + stats.verified + stats.scans + stats.sourceCount > 0
+    }
 
     var body: some View {
-        if !tags.isEmpty {
+        if !tags.isEmpty || hasStats {
             FlowLayout(spacing: 6, lineSpacing: 6) {
                 ForEach(tags) { tag in
                     Text(tag.label)
@@ -103,39 +110,57 @@ struct TagLabels: View {
                         .background(background)
                         .clipShape(RoundedRectangle(cornerRadius: CSRadius.badge))
                 }
+                if let stats { VerificationBadges(stats: stats, font: CSFont.small, iconSize: 12) }
             }
         }
     }
 }
 
-/// Dòng xác minh gọn: "37 người báo · 12 máy xác thực · 5 quét từ ảnh · 2 nguồn web". Ẩn phần bằng 0, ẩn hẳn khi tất cả bằng 0.
-struct VerificationLine: View {
-    var stats: CommunityStats
-    var font: Font = CSFont.secondary
-    var iconSize: CGFloat = 16
-
-    private var parts: [String] {
+/// Câu xác minh đầy đủ cho VoiceOver: "37 người báo · 12 máy xác thực · 5 quét từ ảnh · 2 nguồn web". Bỏ mục bằng 0.
+enum VerificationText {
+    static func sentence(_ stats: CommunityStats) -> String {
         var parts: [String] = []
         if stats.reporters > 0 { parts.append(L("\(stats.reporters) người báo")) }
         if stats.verified > 0 { parts.append(L("\(stats.verified) máy xác thực")) }
         if stats.scans > 0 { parts.append(L("\(stats.scans) quét từ ảnh")) }
         if stats.sourceCount > 0 { parts.append(L("\(stats.sourceCount) nguồn web")) }
-        return parts
+        return parts.joined(separator: " · ")
+    }
+}
+
+/// Huy hiệu xác minh dạng biểu tượng + số, dùng ở thẻ danh sách và từng dãy cho gọn:
+/// người báo, máy đã xác thực (xanh), quét từ ảnh, nguồn web. Ẩn mục bằng 0. VoiceOver đọc câu đầy đủ (VerificationText).
+struct VerificationBadges: View {
+    var stats: CommunityStats
+    var font: Font = CSFont.secondary
+    var iconSize: CGFloat = 13
+
+    private var items: [(symbol: String, value: Int, highlight: Bool)] {
+        [("person.2.fill", stats.reporters, false),
+         ("checkmark.shield.fill", stats.verified, true),
+         ("camera.fill", stats.scans, false),
+         ("globe", stats.sourceCount, false)].filter { $0.value > 0 }
     }
 
     var body: some View {
-        if !parts.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: stats.verified > 0 ? "checkmark.shield.fill" : "person.2.fill")
+        ForEach(items, id: \.symbol) { item in
+            HStack(spacing: 4) {
+                Image(systemName: item.symbol)
                     .font(.system(size: iconSize, weight: .semibold))
-                    .foregroundStyle(stats.verified > 0 ? Color.csGreen : Color.csTextSecondary)
-                Text(parts.joined(separator: " · "))
+                    .foregroundStyle(item.highlight ? Color.csGreen : Color.csTextSecondary)
+                Text(item.value.formatted())
                     .font(font)
-                    .foregroundStyle(Color.csTextSecondary)
                     .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(item.highlight ? Color.csGreen : Color.csTextSecondary)
             }
-            .accessibilityElement(children: .combine)
+            .padding(.vertical, 4)
+            .accessibilityHidden(true)
+        }
+        if !items.isEmpty {
+            // VoiceOver đọc câu đầy đủ thay cho các biểu tượng.
+            Color.clear.frame(width: 0, height: 0)
+                .accessibilityElement()
+                .accessibilityLabel(VerificationText.sentence(stats))
         }
     }
 }

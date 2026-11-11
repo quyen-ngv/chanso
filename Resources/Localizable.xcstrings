@@ -773,12 +773,12 @@
         }
       }
     },
-    "Chỉ gửi các số bạn đang chặn. Không gửi tên, số điện thoại hay danh bạ của bạn.": {
+    "Chỉ gửi các số bạn đã tick chọn.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the numbers you block are sent. Never your name, phone number or contacts."
+            "value": "Only the numbers you ticked are sent."
           }
         }
       }
@@ -904,12 +904,12 @@
         }
       }
     },
-    "Các dãy số sẽ chặn · %lld": {
+    "Các dãy số sẽ chặn": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Patterns it blocks · %lld"
+            "value": "Patterns it blocks"
           }
         }
       }
@@ -1105,12 +1105,12 @@
         }
       }
     },
-    "Danh sách dài thì cuộn xuống chụp tiếp. App gộp các ảnh lại và chỉ gợi ý số gọi từ 2 lần trở lên.": {
+    "Danh sách dài thì cuộn xuống chụp tiếp. App gộp các ảnh lại.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Long list? Scroll and take more. The app merges them and only suggests numbers that called 2 or more times."
+            "value": "Long list? Scroll and take more. The app merges them."
           }
         }
       }
@@ -1479,16 +1479,6 @@
         }
       }
     },
-    "Kèm mã ẩn danh App Attest của Apple (khoá ngẫu nhiên mỗi lần cài app, không gắn với tên, số máy hay Apple ID) để máy chủ đếm máy thật, loại bản gửi giả.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Includes an anonymous Apple App Attest code (a random key per install, not linked to your name, number or Apple ID) so the server can count real devices and reject fakes."
-          }
-        }
-      }
-    },
     "Lừa đảo": {
       "localizations": {
         "en": {
@@ -1579,32 +1569,12 @@
         }
       }
     },
-    "Mở trong Safari": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens in Safari"
-          }
-        }
-      }
-    },
     "Mở ứng dụng **Điện thoại**, bấm **Gần đây**.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open the **Phone** app and tap **Recents**."
-          }
-        }
-      }
-    },
-    "Nguồn trên internet · %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sources on the web · %lld"
           }
         }
       }
@@ -1629,12 +1599,12 @@
         }
       }
     },
-    "Người dùng khác chia sẻ, đã được duyệt.": {
+    "Người dùng khác chia sẻ.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared by other users, reviewed."
+            "value": "Shared by other users."
           }
         }
       }
@@ -2491,16 +2461,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Push to iPhone now"
-          }
-        }
-      }
-    },
-    "Đặt tên theo loại cuộc gọi để mọi người dễ tìm, ví dụ Bảo hiểm, Bất động sản.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name it after the kind of calls so others can find it, e.g. Insurance, Real estate."
           }
         }
       }
