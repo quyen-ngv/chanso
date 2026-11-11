@@ -33,10 +33,13 @@ struct BlockPattern: Identifiable, Codable, Hashable {
         return n
     }
 
-    /// Giới hạn an toàn cho một dãy số (6 chữ `x` = 1.000.000 số).
-    static let maxWildcards = 6
-    /// Tổng số tối đa toàn danh sách. Đo thực tế trên iPhone 12 Pro Max, iOS 27.2: 10 triệu số nạp xong sau 82 giây.
-    static let maxTotalNumbers = 10_000_000
+    /// Giới hạn an toàn cho một dãy số (7 chữ `x` = 10.000.000 số).
+    static let maxWildcards = 7
+    /// Tổng số tối đa toàn danh sách (cận trên, chưa bỏ trùng). Đo thực tế trên iPhone 12 Pro Max, iOS 27.2:
+    /// 10 triệu số nạp xong sau 82 giây. Mức 100 triệu CHƯA đo thời gian nạp thực tế.
+    /// numbers.bin được ghi kiểu luồng (NumberFile.build) nên app không giữ cả danh sách trong bộ nhớ;
+    /// mỗi số tốn 8 byte trên đĩa (100 triệu số ≈ 800 MB), có kiểm tra dung lượng trống trước khi lưu.
+    static let maxTotalNumbers = 100_000_000
 
     var country: Country { Country.byCode(countryCode) ?? .vietnam }
 
@@ -79,9 +82,18 @@ struct BlockPattern: Identifiable, Codable, Hashable {
         return nil
     }
 
-    /// Mọi số mà mục này đại diện, ở dạng Int64 của chuỗi chữ số quốc tế (84xxxxxxxxx).
-    /// Tính bằng số học nên 1 triệu số sinh trong vài chục mili giây; sinh theo thứ tự tăng dần.
+    /// Mọi số mà mục này đại diện, ở dạng Int64 của chuỗi chữ số quốc tế (84xxxxxxxxx), tăng dần.
+    /// Tạo cả mảng trong bộ nhớ (8 byte mỗi số): chỉ dùng cho dãy nhỏ; ghi tệp thì dùng `expansion()`.
     func expand() -> [Int64] {
+        var result: [Int64] = []
+        result.reserveCapacity(expandedCount)
+        var it = expansion()
+        while let v = it.next() { result.append(v) }
+        return result
+    }
+
+    /// Duyệt mọi số mà mục này đại diện theo thứ tự tăng dần, tính bằng số học, không tạo mảng.
+    func expansion() -> Expansion {
         let digits = Array(country.e164Digits(fromTyped: raw))
         var base: Int64 = 0
         var places: [Int64] = []          // giá trị hàng của từng chữ x, trái sang phải
@@ -90,20 +102,40 @@ struct BlockPattern: Identifiable, Codable, Hashable {
             for i in places.indices { places[i] *= 10 }
             if ch == "x" { places.append(1) }
         }
-        let count = expandedCount
-        var result = [Int64](repeating: 0, count: count)
-        // k đếm từ 0: chữ x bên trái là chữ số lớn nhất của k, nên kết quả tăng dần.
-        var divisors: [Int] = []
-        var d = 1
-        for _ in places.indices { divisors.insert(d, at: 0); d *= 10 }
-        for k in 0..<count {
-            var v = base
-            for (j, place) in places.enumerated() {
-                v += Int64((k / divisors[j]) % 10) * place
-            }
-            result[k] = v
+        return Expansion(base: base, places: places)
+    }
+
+    /// Bộ đếm kiểu đồng hồ cơ: chữ x bên phải nhất tăng trước, nhớ sang trái, nên giá trị tăng dần.
+    struct Expansion: IteratorProtocol, Sequence {
+        private var value: Int64
+        private let places: [Int64]
+        private var odometer: [Int8]
+        private var finished = false
+
+        init(base: Int64, places: [Int64]) {
+            self.value = base
+            self.places = places
+            self.odometer = [Int8](repeating: 0, count: places.count)
         }
-        return result
+
+        mutating func next() -> Int64? {
+            if finished { return nil }
+            let current = value
+            // Tăng sang giá trị kế tiếp.
+            var j = places.count - 1
+            while true {
+                if j < 0 { finished = true; break }
+                if odometer[j] < 9 {
+                    odometer[j] += 1
+                    value += places[j]
+                    break
+                }
+                odometer[j] = 0
+                value -= 9 * places[j]
+                j -= 1
+            }
+            return current
+        }
     }
 
     /// Một số cụ thể có khớp dãy này không (so trên dạng gõ, cùng quốc gia).

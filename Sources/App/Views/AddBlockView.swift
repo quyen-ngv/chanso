@@ -27,7 +27,7 @@ struct AddBlockView: View {
             case .badLength(let allowed):
                 return (L("Gõ tiếp cho đủ số"), L("Số thường dài \(allowed.lowerBound) đến \(allowed.upperBound) chữ số."), .normal)
             case .tooManyWildcards:
-                return (L("Nhiều x quá"), L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu."), .blocked)
+                return (L("Nhiều x quá"), L("Nhiều nhất 7 chữ x. Hãy gõ thêm số đầu."), .blocked)
             default:
                 return (L("Chỉ gõ chữ số và x"), "", .blocked)
             }
@@ -42,6 +42,10 @@ struct AddBlockView: View {
             let room = max(0, BlockPattern.maxTotalNumbers - store.totalCount)
             return (L("Quá nhiều: \(count.formatted()) số"),
                     L("iPhone chỉ còn nạp được \(room.formatted()) số. Gõ thêm số đầu, mỗi số đầu giảm 10 lần."), .blocked)
+        }
+        if case .notEnoughSpace(let needed, let available) = store.spaceError(forTotal: total) {
+            return (L("Không đủ dung lượng trống"),
+                    L("Cần khoảng \(needed.formatted(.byteCount(style: .file))), iPhone còn \(available.formatted(.byteCount(style: .file))). Hãy dọn bớt máy hoặc gõ thêm số đầu."), .blocked)
         }
         if count >= Self.wideThreshold {
             return (L("Dãy rộng: \(count.formatted()) số, dễ chặn nhầm"),

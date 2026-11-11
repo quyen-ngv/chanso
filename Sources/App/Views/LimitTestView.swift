@@ -10,7 +10,7 @@ struct LimitTestView: View {
 
     @State private var log: [String] = []
     @State private var running = false
-    private let targets = [3_000_000, 6_000_000, 10_000_000, 20_000_000, 40_000_000]
+    private let targets = [3_000_000, 10_000_000, 20_000_000, 40_000_000, 70_000_000, 100_000_000]
 
     var body: some View {
         ScreenScaffold {
@@ -54,7 +54,7 @@ struct LimitTestView: View {
         }
         // Khôi phục danh sách thật.
         do {
-            let real = try store.writeNumberFile()
+            let real = try await store.writeNumberFile()
             try await callDirectory.reload(expectedTotal: real)
             log.append("↩︎ Đã nạp lại danh sách thật (\(real.formatted()) số)")
         } catch {

@@ -8,8 +8,19 @@ struct CommunityView: View {
     @State private var isLoading = false
     @State private var error: String?
     @State private var busyID: String?
+    /// Lọc theo nhóm (trên máy); nil = Tất cả.
+    @State private var filter: CommunityTag?
 
     private var country: Country { store.country }
+    /// Chỉ hiện các nhóm có trong danh sách đang tải về; máy chủ cũ không có tag thì ẩn cả hàng lọc.
+    private var availableTags: [CommunityTag] { CommunityTag.allCases.filter { tag in lists.contains { $0.tags.contains(tag) } } }
+    private func matches(_ tags: [CommunityTag]) -> Bool { filter.map(tags.contains) ?? true }
+    private var shownInstalled: [InstalledCommunityList] {
+        store.communityLists.filter { installed in matches(lists.first { $0.id == installed.id }?.tags ?? []) }
+    }
+    private var shownAvailable: [CommunityListSummary] {
+        lists.filter { store.installedList(id: $0.id) == nil && matches($0.tags) }
+    }
 
     var body: some View {
         ScreenScaffold {
@@ -26,6 +37,20 @@ struct CommunityView: View {
                 }
                 .buttonStyle(SmallButtonStyle(tone: .blueTint))
                 .accessibilityLabel(Text("Đổi quốc gia, hiện là \(country.localizedName)"))
+            }
+
+            if !availableTags.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        TagChip(title: L("Tất cả"), isOn: filter == nil) { filter = nil }
+                        ForEach(availableTags) { tag in
+                            TagChip(title: tag.label, symbol: tag.symbol, isOn: filter == tag) { filter = filter == tag ? nil : tag }
+                        }
+                    }
+                    .padding(.horizontal, CSSpacing.screenPadding)
+                    .padding(.vertical, 2)
+                }
+                .padding(.horizontal, -CSSpacing.screenPadding)
             }
 
             if isLoading && lists.isEmpty {
@@ -46,11 +71,19 @@ struct CommunityView: View {
             }
 
             // Danh sách đã cài luôn hiện trước, kể cả khi không có mạng.
-            ForEach(store.communityLists) { installed in
+            ForEach(shownInstalled) { installed in
                 installedCard(installed, remote: lists.first { $0.id == installed.id })
             }
-            ForEach(lists.filter { store.installedList(id: $0.id) == nil }) { summary in
+            ForEach(shownAvailable) { summary in
                 availableCard(summary)
+            }
+
+            if let filter, shownInstalled.isEmpty, shownAvailable.isEmpty, !lists.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Chưa có danh sách nhóm \(filter.label)").font(CSFont.subheading)
+                    Button("Xem tất cả") { self.filter = nil }.buttonStyle(TextLinkStyle())
+                }
+                .csCard()
             }
 
             if !isLoading && error == nil && lists.isEmpty && store.communityLists.isEmpty {
@@ -94,6 +127,7 @@ struct CommunityView: View {
                  ? "\(installed.patterns.count) dãy số · có bản mới"
                  : "\(installed.patterns.count) dãy số · cập nhật \(installed.updatedAt.formatted(date: .numeric, time: .omitted))")
                 .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit()
+            if let remote { TagLabels(tags: remote.tags) }
             HStack(spacing: 10) {
                 if hasUpdate {
                     Button {
@@ -129,6 +163,8 @@ struct CommunityView: View {
                     }
                     Text("\(s.patternCount) dãy số · \(s.numberCount.formatted()) số · \(s.userCount.formatted()) người dùng")
                         .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary).monospacedDigit().lineLimit(1)
+                    VerificationLine(stats: s.stats)
+                    TagLabels(tags: s.tags)
                 }
                 .contentShape(Rectangle())
             }

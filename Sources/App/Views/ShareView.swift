@@ -11,6 +11,8 @@ struct ShareView: View {
     /// Các mục được chọn để gửi; mặc định chọn hết khi mở màn.
     @State private var selected: Set<UUID> = []
     @State private var didInit = false
+    /// Nhóm của danh sách; bắt buộc chọn ít nhất 1 để người khác lọc theo nhóm.
+    @State private var tags: Set<CommunityTag> = []
 
     private var country: Country { store.country }
     private var patterns: [BlockPattern] { store.patterns }
@@ -18,6 +20,11 @@ struct ShareView: View {
     private var items: [BlockPattern] { patterns + singles }
     private var chosen: [BlockPattern] { items.filter { selected.contains($0.id) } }
     private var allSelected: Bool { !items.isEmpty && selected.count == items.count }
+    /// Tên đã bỏ khoảng trắng thừa; bắt buộc có để quản trị viên xếp danh sách vào đúng nhóm.
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var canSend: Bool { !chosen.isEmpty && !trimmedName.isEmpty && !tags.isEmpty }
+    /// Cùng giới hạn MAX_NAME của máy chủ (server/src/api.js).
+    private static let maxNameLength = 80
 
     var body: some View {
         ScreenScaffold {
@@ -77,9 +84,13 @@ struct ShareView: View {
                 }
             }
 
-            Text("Tên danh sách ") .font(CSFont.body) + Text("(không bắt buộc)").font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Tên danh sách").font(CSFont.body)
+                Text("Đặt tên theo loại cuộc gọi để mọi người dễ tìm, ví dụ Bảo hiểm, Bất động sản.")
+                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+            }
 
-            TextField(defaultName, text: $name)
+            TextField(L("Ví dụ: Bảo hiểm"), text: $name)
                 .font(CSFont.subheading)
                 .padding(.horizontal, 20)
                 .frame(height: 64)
@@ -87,6 +98,24 @@ struct ShareView: View {
                 .overlay(RoundedRectangle(cornerRadius: CSRadius.input).stroke(Color.csSwitchOff, lineWidth: 2))
                 .clipShape(RoundedRectangle(cornerRadius: CSRadius.input))
                 .submitLabel(.done)
+                .onChange(of: name) { _, new in
+                    if new.count > Self.maxNameLength { name = String(new.prefix(Self.maxNameLength)) }
+                }
+
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Nhóm cuộc gọi").font(CSFont.body)
+                    Text("Chọn ít nhất 1 nhóm, chọn được nhiều nhóm.")
+                        .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                }
+                FlowLayout(spacing: 8, lineSpacing: 8) {
+                    ForEach(CommunityTag.allCases) { tag in
+                        TagChip(title: tag.label, symbol: tag.symbol, isOn: tags.contains(tag)) {
+                            if tags.contains(tag) { tags.remove(tag) } else { tags.insert(tag) }
+                        }
+                    }
+                }
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Có người xem trước khi đăng").font(CSFont.bodySemibold).foregroundStyle(Color.csBlue)
@@ -97,8 +126,11 @@ struct ShareView: View {
 
             HStack(spacing: 14) {
                 Image(systemName: "lock.fill").font(.system(size: 22)).foregroundStyle(Color.csGreen).frame(width: 24)
-                Text("Chỉ gửi các số bạn đang chặn. Không gửi tên, số điện thoại hay danh bạ của bạn.")
-                    .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Chỉ gửi các số bạn đang chặn. Không gửi tên, số điện thoại hay danh bạ của bạn.")
+                    Text("Kèm mã ẩn danh App Attest của Apple (khoá ngẫu nhiên mỗi lần cài app, không gắn với tên, số máy hay Apple ID) để máy chủ đếm máy thật, loại bản gửi giả.")
+                }
+                .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
             }
             .csCard(padding: 14)
 
@@ -108,11 +140,18 @@ struct ShareView: View {
         } footer: {
             Button(isSending ? "Đang gửi…" : "Gửi lên để duyệt") { Task { await send() } }
                 .buttonStyle(LargeButtonStyle())
-                .disabled(isSending || chosen.isEmpty)
-                .opacity(chosen.isEmpty ? 0.5 : 1)
+                .disabled(isSending || !canSend)
+                .opacity(canSend ? 1 : 0.5)
         }
         .onAppear {
-            if !didInit { selected = Set(items.map(\.id)); didInit = true }
+            if !didInit {
+                selected = Set(items.map(\.id))
+                if Demo.isEnabled, Demo.route == "share", name.isEmpty {
+                    name = L("Bảo hiểm")
+                    tags = [.insurance]
+                }
+                didInit = true
+            }
         }
         .alert("Đã gửi", isPresented: $sent) {
             Button("Xong") { router.pop() }
@@ -122,19 +161,18 @@ struct ShareView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private var defaultName: String {
-        L("Số làm phiền · \(Date().formatted(.dateTime.day().month()))")
-    }
-
     private func send() async {
+        guard canSend else { return }
         isSending = true
         error = nil
         defer { isSending = false }
         let submission = CommunitySubmission(
-            name: name.trimmingCharacters(in: .whitespaces).isEmpty ? defaultName : name,
+            name: trimmedName,
             countryCode: country.code,
             patterns: chosen.map(\.raw),
-            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0",
+            tags: CommunityTag.allCases.filter(tags.contains).map(\.rawValue),
+            origins: Dictionary(chosen.map { ($0.raw, SubmissionOrigin($0.source)) }, uniquingKeysWith: { first, _ in first })
         )
         do {
             try await CommunityAPI.shared.submit(submission)

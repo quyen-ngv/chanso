@@ -35,7 +35,7 @@ struct PaywallView: View {
             .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 18) {
-                benefit("Chặn tới 10 triệu số làm phiền")
+                benefit("Chặn tới 100 triệu số làm phiền")
                 benefit("Tìm số làm phiền từ ảnh không giới hạn")
                 benefit("Dùng trên mọi iPhone cùng tài khoản Apple")
                 benefit("Không quảng cáo, không gửi dữ liệu đi đâu")

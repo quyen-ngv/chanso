@@ -131,6 +131,36 @@
         }
       }
     },
+    "%lld máy xác thực": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld verified"
+          }
+        }
+      }
+    },
+    "%lld nguồn web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld from the web"
+          }
+        }
+      }
+    },
+    "%lld người báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld reported"
+          }
+        }
+      }
+    },
     "%lld nhóm gọi lặp lại": {
       "localizations": {
         "en": {
@@ -167,6 +197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld percent"
+          }
+        }
+      }
+    },
+    "%lld quét từ ảnh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld from screenshots"
           }
         }
       }
@@ -251,16 +291,6 @@
         }
       }
     },
-    "(không bắt buộc)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(optional)"
-          }
-        }
-      }
-    },
     "+%@": {
       "localizations": {
         "en": {
@@ -331,6 +361,16 @@
         }
       }
     },
+    "Bảo hiểm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance"
+          }
+        }
+      }
+    },
     "Bấm Chặn số mới bên dưới, hoặc về Trang chính để tìm số làm phiền từ ảnh.": {
       "localizations": {
         "en": {
@@ -347,6 +387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap **Open Settings** below"
+          }
+        }
+      }
+    },
+    "Bất động sản": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Real estate"
           }
         }
       }
@@ -513,6 +563,16 @@
         }
       }
     },
+    "Chưa có danh sách nhóm %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lists in %@ yet"
+          }
+        }
+      }
+    },
     "Chưa kết nối được App Store. Hãy thử lại sau.": {
       "localizations": {
         "en": {
@@ -673,12 +733,12 @@
         }
       }
     },
-    "Chặn tới 10 triệu số làm phiền": {
+    "Chặn tới 100 triệu số làm phiền": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Block up to 10 million numbers"
+            "value": "Block up to 100 million numbers"
           }
         }
       }
@@ -769,6 +829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select all"
+          }
+        }
+      }
+    },
+    "Chọn ít nhất 1 nhóm, chọn được nhiều nhóm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick at least one. You can pick several."
           }
         }
       }
@@ -931,6 +1001,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thank you. Your list will appear for everyone once approved."
+          }
+        }
+      }
+    },
+    "Cần khoảng %@, iPhone còn %@. Hãy dọn bớt máy hoặc gõ thêm số đầu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %1$@ needed, %2$@ free. Free up storage or type more leading digits."
           }
         }
       }
@@ -1278,6 +1358,16 @@
         }
       }
     },
+    "Khác": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
     "Không có mạng. Hãy kiểm tra Wi-Fi hoặc 4G rồi thử lại.": {
       "localizations": {
         "en": {
@@ -1379,6 +1469,36 @@
         }
       }
     },
+    "Không đủ dung lượng trống": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough free storage"
+          }
+        }
+      }
+    },
+    "Kèm mã ẩn danh App Attest của Apple (khoá ngẫu nhiên mỗi lần cài app, không gắn với tên, số máy hay Apple ID) để máy chủ đếm máy thật, loại bản gửi giả.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes an anonymous Apple App Attest code (a random key per install, not linked to your name, number or Apple ID) so the server can count real devices and reject fakes."
+          }
+        }
+      }
+    },
+    "Lừa đảo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scam"
+          }
+        }
+      }
+    },
     "Mua bản đầy đủ": {
       "localizations": {
         "en": {
@@ -1459,12 +1579,42 @@
         }
       }
     },
+    "Mở trong Safari": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens in Safari"
+          }
+        }
+      }
+    },
     "Mở ứng dụng **Điện thoại**, bấm **Gần đây**.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Open the **Phone** app and tap **Recents**."
+          }
+        }
+      }
+    },
+    "Nguồn trên internet · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources on the web · %lld"
+          }
+        }
+      }
+    },
+    "Ngân hàng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank"
           }
         }
       }
@@ -1489,12 +1639,12 @@
         }
       }
     },
-    "Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu.": {
+    "Nhiều nhất 7 chữ x. Hãy gõ thêm số đầu.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "At most 6 x's. Type more leading digits."
+            "value": "At most 7 x's. Type more leading digits."
           }
         }
       }
@@ -1505,6 +1655,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Too many x's"
+          }
+        }
+      }
+    },
+    "Nhóm cuộc gọi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call type"
           }
         }
       }
@@ -1650,16 +1810,6 @@
         }
       }
     },
-    "Số làm phiền · %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuisance numbers · %@"
-          }
-        }
-      }
-    },
     "Số này đã có trong danh sách chặn.": {
       "localizations": {
         "en": {
@@ -1696,6 +1846,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Number being typed"
+          }
+        }
+      }
+    },
+    "Telesale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telesales"
           }
         }
       }
@@ -1760,12 +1920,12 @@
         }
       }
     },
-    "Tên danh sách ": {
+    "Tên danh sách": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "List name "
+            "value": "List name"
           }
         }
       }
@@ -1820,6 +1980,16 @@
         }
       }
     },
+    "Tất cả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
     "Tổng cộng": {
       "localizations": {
         "en": {
@@ -1870,6 +2040,16 @@
         }
       }
     },
+    "Vay / Tín dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loans / Credit"
+          }
+        }
+      }
+    },
     "Việc nạp bị gián đoạn. Hãy thử lại.": {
       "localizations": {
         "en": {
@@ -1910,6 +2090,16 @@
         }
       }
     },
+    "Ví dụ: Bảo hiểm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Insurance"
+          }
+        }
+      }
+    },
     "Về trang chính": {
       "localizations": {
         "en": {
@@ -1926,6 +2116,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "View block list"
+          }
+        }
+      }
+    },
+    "Xem tất cả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all"
           }
         }
       }
@@ -2001,6 +2201,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone doesn't let apps see your calls. Take a screenshot and the app reads the numbers."
+          }
+        }
+      }
+    },
+    "iPhone không đủ dung lượng trống: cần khoảng %@, còn %@. Hãy xoá bớt ảnh, video hoặc ứng dụng, hoặc bỏ bớt dãy số có nhiều x.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough free storage on iPhone: about %1$@ needed, %2$@ free. Delete some photos, videos or apps, or remove patterns with many x's."
           }
         }
       }
@@ -2245,6 +2455,16 @@
         }
       }
     },
+    "Đòi nợ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt collection"
+          }
+        }
+      }
+    },
     "Đóng": {
       "localizations": {
         "en": {
@@ -2271,6 +2491,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Push to iPhone now"
+          }
+        }
+      }
+    },
+    "Đặt tên theo loại cuộc gọi để mọi người dễ tìm, ví dụ Bảo hiểm, Bất động sản.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name it after the kind of calls so others can find it, e.g. Insurance, Real estate."
           }
         }
       }

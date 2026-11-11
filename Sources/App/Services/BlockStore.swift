@@ -29,6 +29,7 @@ final class BlockStore: ObservableObject {
         case invalid(BlockPattern.ValidationError)
         case duplicate
         case overLimit(total: Int)
+        case notEnoughSpace(needed: Int64, available: Int64)
 
         var errorDescription: String? {
             switch self {
@@ -36,13 +37,15 @@ final class BlockStore: ObservableObject {
                 switch e {
                 case .empty: return L("Bạn chưa gõ số.")
                 case .badCharacters: return L("Chỉ gõ chữ số và x.")
-                case .tooManyWildcards: return L("Nhiều nhất 6 chữ x. Hãy gõ thêm số đầu.")
+                case .tooManyWildcards: return L("Nhiều nhất 7 chữ x. Hãy gõ thêm số đầu.")
                 case .badLength(let allowed):
                     return L("Số phải dài từ \(allowed.lowerBound) đến \(allowed.upperBound) chữ số.")
                 }
             case .duplicate: return L("Số này đã có trong danh sách chặn.")
             case .overLimit(let total):
                 return L("Danh sách sẽ có \(total.formatted()) số, vượt mức iPhone nạp được (\(BlockPattern.maxTotalNumbers.formatted()) số). Hãy bỏ bớt dãy số có nhiều x.")
+            case .notEnoughSpace(let needed, let available):
+                return L("iPhone không đủ dung lượng trống: cần khoảng \(needed.formatted(.byteCount(style: .file))), còn \(available.formatted(.byteCount(style: .file))). Hãy xoá bớt ảnh, video hoặc ứng dụng, hoặc bỏ bớt dãy số có nhiều x.")
             }
         }
     }
@@ -54,6 +57,7 @@ final class BlockStore: ObservableObject {
         if data.patterns.contains(where: { $0.raw == pattern.raw }) { throw StoreError.duplicate }
         let total = totalCount + pattern.expandedCount
         if total > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: total) }
+        if let e = spaceError(forTotal: total) { throw e }
         data.patterns.insert(pattern, at: 0)
         persist()
         return pattern
@@ -89,6 +93,7 @@ final class BlockStore: ObservableObject {
     func install(list: InstalledCommunityList) throws {
         let total = totalCount(ifInstalling: list)
         if total > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: total) }
+        if let e = spaceError(forTotal: total) { throw e }
         data.communityLists.removeAll { $0.id == list.id }
         data.communityLists.insert(list, at: 0)
         persist()
@@ -103,12 +108,29 @@ final class BlockStore: ObservableObject {
         data.communityLists.first { $0.id == id }
     }
 
-    /// Ghi numbers.bin cho extension. Trả về số lượng đã ghi.
-    func writeNumberFile() throws -> Int {
+    /// Lỗi nếu ổ không đủ chỗ để ghi `total` số (cận trên) vào numbers.bin. nil nếu đủ hoặc không đọc được dung lượng.
+    func spaceError(forTotal total: Int) -> StoreError? {
+        do {
+            try NumberFile.checkSpace(forUpperBound: total)
+            return nil
+        } catch let e as NumberFile.NotEnoughSpace {
+            return .notEnoughSpace(needed: e.needed, available: e.available)
+        } catch {
+            return nil
+        }
+    }
+
+    /// Ghi numbers.bin cho extension, chạy ngoài luồng chính (100 triệu số mất nhiều giây). Trả về số lượng đã ghi.
+    func writeNumberFile() async throws -> Int {
         if totalCount > BlockPattern.maxTotalNumbers { throw StoreError.overLimit(total: totalCount) }
-        let numbers = NumberFile.build(from: data.allPatterns)
-        try NumberFile.write(numbers)
-        return numbers.count
+        let patterns = data.allPatterns
+        do {
+            return try await Task.detached(priority: .userInitiated) {
+                try NumberFile.build(from: patterns)
+            }.value
+        } catch let e as NumberFile.NotEnoughSpace {
+            throw StoreError.notEnoughSpace(needed: e.needed, available: e.available)
+        }
     }
 
     func markReloaded(count: Int) {

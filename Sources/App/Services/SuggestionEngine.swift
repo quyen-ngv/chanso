@@ -43,6 +43,9 @@ enum SuggestionEngine {
     /// Dạng có khúc giữa luôn cần 3 số: 2 số trùng 3 chữ số giữa là chuyện ngẫu nhiên thường gặp.
     static func minMembers(_ shape: Shape) -> Int { shape.hasGap || shape.wildcards > 3 ? 3 : 2 }
 
+    /// Gợi ý giữ tối đa 6 chữ x như trước khi người dùng được gõ 7 x: dãy 10 triệu số từ vài số trong ảnh là quá rộng.
+    static let maxSuggestedWildcards = 6
+
     static func shapes(length L: Int) -> [Shape] {
         var out: [Shape] = []
         // Cùng đầu, x ở đuôi.
@@ -54,7 +57,7 @@ enum SuggestionEngine {
             for g in 1..<L {
                 for m in minMiddle..<L {
                     let t = L - p - g - m
-                    guard t >= 0, g + t <= BlockPattern.maxWildcards else { continue }
+                    guard t >= 0, g + t <= maxSuggestedWildcards else { continue }
                     let fixed = (0..<L).map { i in i < p || (i >= p + g && i < p + g + m) }
                     out.append(Shape(fixed: fixed, wildcards: g + t, hasGap: true))
                 }

@@ -149,7 +149,7 @@ struct ReloadView: View {
     private func run() async {
         phase = .saving
         do {
-            total = Demo.isEnabled ? store.totalCount : try store.writeNumberFile()
+            total = Demo.isEnabled ? store.totalCount : try await store.writeNumberFile()
         } catch {
             phase = .failed(error.localizedDescription)
             return
