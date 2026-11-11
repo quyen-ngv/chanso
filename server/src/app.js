@@ -6,6 +6,7 @@ import { adminRoutes } from './admin.js';
 import { pageRoutes } from './pages.js';
 import { NO_EVENTS } from './moderation.js';
 import { appStoreRoutes } from './appstore.js';
+import { mergeEvents } from './push.js';
 
 /**
  * Ghép ứng dụng. Tách khỏi index.js để kiểm thử không cần mở cổng.
@@ -13,10 +14,11 @@ import { appStoreRoutes } from './appstore.js';
  * appStoreVerify: thay hàm kiểm chữ ký App Store (chỉ dùng trong kiểm thử).
  * adminPin: chỉ khi truyền vào mới có trang web /admin (đăng nhập PIN). Mặc định tắt, quản trị qua Telegram.
  * attest: { appId, rootPem } thay cho App Attest thật (chỉ dùng trong kiểm thử).
+ * push: kết quả createPush() (tuỳ chọn); có Telegram thì truyền push.events vào createTelegram({ extraEvents }) thay vì ở đây.
  */
-export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest } = {}) {
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest, push } = {}) {
   const app = new Hono();
-  const events = telegram?.events ?? NO_EVENTS;
+  const events = telegram?.events ?? mergeEvents(NO_EVENTS, push?.events);
   const strict = secureHeaders();
   // Mini App chạy trong khung của Telegram Web, nên /tg không gửi X-Frame-Options; chỉ cho Telegram nhúng.
   const framed = secureHeaders({

@@ -6,6 +6,9 @@ import { runMigrations } from './migrations.js';
 import { createApp } from './app.js';
 import { PIN_RE } from './admin.js';
 import { createTelegram, parseAdminIds } from './telegram.js';
+import { readFileSync } from 'node:fs';
+import { createApns } from './apns.js';
+import { createPush } from './push.js';
 
 const env = process.env;
 const port = Number(env.PORT ?? 3000);
@@ -28,17 +31,33 @@ if (env.SEED !== 'false') seedIfEmpty(store);
 upgradeSamples(store);
 runMigrations(store);
 
+// Thông báo đẩy (tuỳ chọn): cần khoá APNs .p8 (APNS_KEY_PATH) và Key ID (APNS_KEY_ID).
+const push =
+  env.APNS_KEY_PATH && env.APNS_KEY_ID
+    ? createPush(store, {
+        send: createApns({
+          keyPem: readFileSync(env.APNS_KEY_PATH, 'utf8'),
+          keyId: env.APNS_KEY_ID.trim(),
+          teamId: (env.APNS_TEAM_ID || '46G9SW9UYL').trim(),
+          topic: 'buzz.livyatan.chanso',
+        }).send,
+      })
+    : null;
+if (!push) console.warn('Cảnh báo: chưa có APNS_KEY_PATH/APNS_KEY_ID, thông báo đẩy đang tắt.');
+
 // Bot Telegram (tuỳ chọn): báo bản gửi mới, nút duyệt trong tin nhắn, Mini App quản trị ở /tg.
 const telegram = env.TELEGRAM_BOT_TOKEN
   ? createTelegram(store, {
       token: env.TELEGRAM_BOT_TOKEN.trim(),
       adminIds: parseAdminIds(env.TELEGRAM_ADMIN_IDS),
       publicUrl: env.PUBLIC_URL || 'https://chanso.livyatan.buzz',
+      extraEvents: push?.events,
     })
   : null;
 
 const app = createApp(store, {
   telegram,
+  push,
   adminPin,
   // Không đặt SESSION_SECRET thì mỗi lần khởi động lại phải đăng nhập lại.
   sessionSecret: env.SESSION_SECRET || randomBytes(32).toString('hex'),
@@ -53,6 +72,7 @@ const server = serve({ fetch: app.fetch, port, hostname: host }, (info) => {
     ?.setup()
     .then(() => console.log('Telegram: đã đặt webhook và nút Quản trị.'))
     .catch((e) => console.warn(`Telegram: không đặt được webhook: ${e.message}`));
+  push?.start();
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {

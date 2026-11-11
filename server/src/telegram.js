@@ -7,6 +7,7 @@ import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js
 import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
 import { listStats, repeatStats } from './repeats.js';
 import { tagLabel } from './tags.js';
+import { mergeEvents } from './push.js';
 import { miniAppPage } from './miniapp.js';
 
 const fmt = (n) => n.toLocaleString('vi-VN');
@@ -146,7 +147,7 @@ function statusLine(out) {
  * opts: { token, adminIds, publicUrl, call?, log?, downloadDelayMs? }
  * Trả về { events, webhook (Hono, gắn ở /telegram), miniApp (Hono, gắn ở /tg), page (trang /tg), setup(), flushDownloads(), idle() }.
  */
-export function createTelegram(store, { token, adminIds = [], publicUrl, call, log = console, downloadDelayMs = 30_000 }) {
+export function createTelegram(store, { token, adminIds = [], publicUrl, call, log = console, downloadDelayMs = 30_000, extraEvents }) {
   if (!token) throw new Error('Thiếu TELEGRAM_BOT_TOKEN.');
   call ??= telegramApi(token);
   const admins = new Set(adminIds.map(Number));
@@ -227,7 +228,8 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     }
   }
 
-  const events = {
+  // extraEvents (vd. thông báo đẩy) chạy cùng mỗi khi bản gửi được xử lý, kể cả từ nút Telegram và Mini App.
+  const events = mergeEvents(extraEvents, {
     submissionAdded: (sub) => bg(() => sendSubmission(sub)),
     submissionResolved: (sub, out) =>
       bg(async () => {
@@ -247,7 +249,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
         timer.unref?.();
       }
     },
-  };
+  });
 
   // ---- Webhook ----
   async function onCallback(q) {

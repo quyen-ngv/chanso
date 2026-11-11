@@ -82,6 +82,28 @@ CREATE TABLE IF NOT EXISTS attest_keys (
   environment TEXT NOT NULL,              -- production | development
   created_on  TEXT NOT NULL               -- YYYY-MM-DD
 );
+
+-- Máy nhận thông báo đẩy (src/push.js). App gửi lên mỗi lần mở khi người dùng đã cho phép thông báo.
+-- Token APNs là mã Apple cấp cho một lần cài app; không có tên, số điện thoại hay Apple ID.
+CREATE TABLE IF NOT EXISTS devices (
+  token          TEXT PRIMARY KEY,        -- hex
+  environment    TEXT NOT NULL,           -- production | sandbox
+  country_code   TEXT NOT NULL,
+  language       TEXT NOT NULL,           -- vi | en
+  trial_end      TEXT,                    -- ISO, NULL nếu không rõ
+  purchased      INTEGER NOT NULL DEFAULT 0,
+  prefs          TEXT NOT NULL DEFAULT '{}', -- JSON { approved, newLists, listUpdates, reminders }: loại thông báo đã bật
+  installed      TEXT NOT NULL DEFAULT '[]', -- JSON mã danh sách cộng đồng đang cài
+  reminders_sent INTEGER NOT NULL DEFAULT 0, -- đã gửi bao nhiêu mốc nhắc mua (xem REMINDER_OFFSETS)
+  updated_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS devices_country ON devices (country_code);
+
+-- Mốc đã báo cho từng danh sách (phiên bản), để chỉ báo "danh sách mới" và "có bản mới" một lần.
+CREATE TABLE IF NOT EXISTS push_seen (
+  list_id TEXT PRIMARY KEY,
+  version INTEGER NOT NULL
+);
 `;
 
 // Cột thêm sau bản đầu; CREATE TABLE IF NOT EXISTS không thêm cột cho bảng đã có.
@@ -93,6 +115,7 @@ const COLUMNS = [
   ['submissions', 'verified', 'INTEGER NOT NULL DEFAULT 0'],
   ['reports', 'origin', 'TEXT'],                       // scan | manual | community | NULL (app cũ)
   ['reports', 'device', 'TEXT'],                       // mã máy đã xác thực (deviceTag), NULL nếu chưa xác thực
+  ['submissions', 'push_token', 'TEXT'],               // token APNs của máy gửi, để báo khi được duyệt; xoá cùng bản gửi
 ];
 
 export function openDb(path) {
@@ -328,7 +351,7 @@ export class Store {
    * origins: { dãy: scan | manual | community } (app cũ không gửi). device: mã máy đã xác thực App Attest
    * (deviceTag trong appattest.js) hoặc null. Cùng một máy gửi nhiều lần vẫn chỉ tính là một người trong thống kê.
    */
-  addSubmission({ name, countryCode, patterns, tags = [], origins = {}, device = null }) {
+  addSubmission({ name, countryCode, patterns, tags = [], origins = {}, device = null, pushToken = null }) {
     const fp = fingerprint(countryCode, patterns);
     const dup = this.db.prepare('SELECT 1 FROM submissions WHERE fingerprint = ?').get(fp);
     if (dup) return false;
@@ -336,10 +359,10 @@ export class Store {
     return this.tx(() => {
       const r = this.db
         .prepare(
-          `INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on, tags, origins, verified)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on, tags, origins, verified, push_token)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .run(name, countryCode, JSON.stringify(patterns), fp, today, JSON.stringify(tags), JSON.stringify(origins), device ? 1 : 0);
+        .run(name, countryCode, JSON.stringify(patterns), fp, today, JSON.stringify(tags), JSON.stringify(origins), device ? 1 : 0, pushToken);
       const batch = Number(r.lastInsertRowid);
       const add = this.db.prepare(
         'INSERT OR IGNORE INTO reports (batch, country_code, pattern, reported_on, origin, device) VALUES (?, ?, ?, ?, ?, ?)',
@@ -370,6 +393,64 @@ export class Store {
 
   getSubmission(id) {
     return rowToSubmission(this.db.prepare('SELECT * FROM submissions WHERE id = ?').get(id));
+  }
+
+  /** Token APNs của máy đã gửi bản này (không có trong getSubmission để khỏi lộ ra trang quản trị). */
+  submissionPushToken(id) {
+    return this.db.prepare('SELECT push_token FROM submissions WHERE id = ?').get(id)?.push_token ?? null;
+  }
+
+  // ---- Máy nhận thông báo đẩy ----
+
+  upsertDevice({ token, environment, countryCode, language, trialEnd, purchased, prefs, installed }) {
+    this.db
+      .prepare(
+        `INSERT INTO devices (token, environment, country_code, language, trial_end, purchased, prefs, installed, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(token) DO UPDATE SET environment = excluded.environment, country_code = excluded.country_code,
+           language = excluded.language, trial_end = excluded.trial_end, purchased = excluded.purchased,
+           prefs = excluded.prefs, installed = excluded.installed, updated_at = excluded.updated_at,
+           reminders_sent = CASE WHEN devices.trial_end IS excluded.trial_end THEN devices.reminders_sent ELSE 0 END`,
+      )
+      .run(token, environment, countryCode, language, trialEnd, purchased ? 1 : 0, JSON.stringify(prefs),
+        JSON.stringify(installed), isoNow());
+  }
+
+  deleteDevice(token) {
+    this.db.prepare('DELETE FROM devices WHERE token = ?').run(token);
+  }
+
+  devices() {
+    return this.db.prepare('SELECT * FROM devices').all().map((r) => ({
+      token: r.token,
+      environment: r.environment,
+      countryCode: r.country_code,
+      language: r.language,
+      trialEnd: r.trial_end,
+      purchased: !!r.purchased,
+      prefs: JSON.parse(r.prefs),
+      installed: JSON.parse(r.installed),
+      remindersSent: r.reminders_sent,
+    }));
+  }
+
+  getDevice(token) {
+    return this.devices().find((d) => d.token === token) ?? null;
+  }
+
+  setRemindersSent(token, n) {
+    this.db.prepare('UPDATE devices SET reminders_sent = ? WHERE token = ?').run(n, token);
+  }
+
+  /** Map(listId → version đã báo). */
+  pushSeen() {
+    return new Map(this.db.prepare('SELECT list_id, version FROM push_seen').all().map((r) => [r.list_id, r.version]));
+  }
+
+  setPushSeen(listId, version) {
+    this.db
+      .prepare('INSERT INTO push_seen (list_id, version) VALUES (?, ?) ON CONFLICT(list_id) DO UPDATE SET version = excluded.version')
+      .run(listId, version);
   }
 
   // ---- Khoá App Attest ----

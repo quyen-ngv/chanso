@@ -185,8 +185,10 @@ export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } =
   const sub = store.getSubmission(Number(id));
   if (!sub) return { ok: false, status: 404, error: 'Bản gửi không còn trong hàng chờ.' };
   const action = input?.action;
+  // Token đẩy của người gửi đọc trước khi bản gửi bị xoá, để báo "đã được duyệt" (src/push.js).
+  const pushToken = store.submissionPushToken?.(sub.id) ?? null;
   const done = (out) => {
-    events.submissionResolved(sub, { ...out, by });
+    events.submissionResolved({ ...sub, pushToken }, { ...out, by });
     return { ok: true, ...out };
   };
 

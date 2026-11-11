@@ -80,6 +80,17 @@ export function privacyPage({ adminWeb = false } = {}) {
           iCloud của bạn (nếu bật) để không bị đặt lại. Chanso không nhận thông tin thanh toán của bạn.
         </p>
 
+        <h2>Thông báo</h2>
+        <p>
+          Nếu bạn bật thông báo, app gửi lên máy chủ mã nhận thông báo do Apple cấp cho lần cài app này (không gắn với
+          tên, số điện thoại hay Apple ID), cùng mã nước, ngôn ngữ, ngày hết dùng thử, đã mua hay chưa, các loại thông báo
+          bạn bật và mã các danh sách cộng đồng bạn đang dùng. Máy chủ dùng chúng chỉ để gửi thông báo bạn đã chọn: danh
+          sách bạn chia sẻ được duyệt, có danh sách cộng đồng mới, danh sách bạn dùng có số mới, và nhắc mua quanh lúc hết
+          dùng thử nếu bạn chọn nhận. Khi bạn chia sẻ danh sách, mã này đi kèm bản gửi để báo lại khi được duyệt và bị xoá
+          cùng bản gửi. Tắt hết thông báo trong app thì máy chủ xoá mã của bạn; gỡ app thì Apple báo mã hết hiệu lực và máy
+          chủ xoá ở lần gửi sau.
+        </p>
+
         <h2>Tính năng cộng đồng</h2>
         <p>Khi bạn xem hoặc tải danh sách cộng đồng, app gửi mã nước (ví dụ <code>VN</code>) để lấy danh sách của nước đó.</p>
         <p>Khi bạn chọn chia sẻ danh sách của mình, app gửi:</p>
@@ -162,6 +173,18 @@ export function privacyPage({ adminWeb = false } = {}) {
         <p>
           Purchases and the trial start date are handled by Apple: payment goes through the App Store; the trial date is
           kept in your Keychain and iCloud (if enabled) so it is not reset. Chanso never receives your payment details.
+        </p>
+
+        <h2>Notifications</h2>
+        <p>
+          If you turn on notifications, the app sends the server the notification token Apple issues for this app install
+          (not linked to your name, phone number or Apple ID), together with your country code, language, trial end date,
+          whether you bought the app, the notification types you turned on and the IDs of the community lists you use. The
+          server uses them only to send the notifications you chose: a list you shared was approved, a new community list,
+          new numbers in a list you use, and purchase reminders around the end of the trial if you opted in. When you share
+          a list, the token goes with the submission to tell you when it is approved and is deleted with the submission.
+          Turning off all notifications in the app deletes your token from the server; uninstalling makes Apple report the
+          token as invalid and the server deletes it on the next send.
         </p>
 
         <h2>Community feature</h2>

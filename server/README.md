@@ -44,6 +44,14 @@ Mỗi danh sách nở ra **tối đa 100.000.000 số** (`MAX_NUMBERS_PER_LIST` 
 - **Huy hiệu** (`listStats` trong `src/repeats.js`, từ bảng `reports`): `reporters` = số người đã gửi các dãy của danh sách (tính cả dãy chứa/nằm trong); một máy đã xác thực App Attest tính một lần, bản gửi chưa xác thực mỗi lần tính một. `verified` = số máy khác nhau đã xác thực. `scans` = số máy đã xác thực gửi dãy đó từ ảnh chụp. Chỉ tin dấu "từ ảnh chụp" khi máy đã xác thực, vì app giả có thể gắn dấu tuỳ ý.
 - **App Attest** (`src/appattest.js`): chứng minh bản gửi đến từ app thật trên iPhone thật, không chứng minh ảnh chụp là thật. Simulator và iPhone không hỗ trợ thì gửi như cũ, không xác thực.
 
+### Thông báo đẩy (`src/push.js`, `src/apns.js`)
+
+- `POST /api/v1/devices` `{token, environment: production|sandbox, countryCode, language, trialEnd, purchased, prefs: {approved, newLists, listUpdates, reminders}, installed: [listId]}`: app gọi mỗi lần mở khi đã cho phép thông báo. `DELETE /api/v1/devices/{token}` khi tắt hết.
+- Bản gửi có `pushToken` thì duyệt hoặc gộp xong báo người gửi ngay (qua Telegram, Mini App hay /admin đều được).
+- Mỗi 10 phút quét: danh sách mới (báo máy cùng nước, `newLists`), danh sách tăng version (báo máy đang cài, `listUpdates`), mốc nhắc mua (`REMINDER_OFFSETS`: −1, 0, +1, +3, +7 ngày so với hết dùng thử; chỉ khi `reminders` = true, mặc định tắt theo Guideline 4.5.4). Đúng lúc hết hạn gửi thêm thông báo ẩn để app tạm ngưng chặn. Lần chạy đầu coi mọi danh sách có sẵn là đã báo.
+- Token chết (410, `Unregistered`, `BadDeviceToken`) tự xoá.
+- Bật bằng `APNS_KEY_PATH` (tệp `.p8`, quyền 600) và `APNS_KEY_ID`; `APNS_TEAM_ID` mặc định `46G9SW9UYL`. Thiếu thì tắt thông báo đẩy.
+
 ## Trang tĩnh cho App Store
 
 | Trang | Nội dung |

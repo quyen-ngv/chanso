@@ -8,6 +8,9 @@ import { challengeStore, deviceTag, verifyAssertion, verifyAttestation } from '.
 import { createHash } from 'node:crypto';
 
 export const COUNTRY_RE = /^[A-Z]{2}$/;
+/** Token APNs: chuỗi hex (hiện 64 ký tự, Apple có thể dài hơn). */
+const TOKEN_RE = /^[0-9a-f]{32,200}$/i;
+const PUSH_PREFS = ['approved', 'newLists', 'listUpdates', 'reminders'];
 const MAX_NAME = 80;
 /** Tên dùng khi bản gửi không có tên (app cũ cho bỏ trống); quản trị viên đặt lại khi duyệt. */
 export const UNNAMED_SUBMISSION = 'Chưa đặt tên';
@@ -159,6 +162,7 @@ export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest
         tags: cleanTags(body?.tags),
         origins: cleanOrigins(body?.origins, valid),
         device,
+        pushToken: TOKEN_RE.test(body?.pushToken ?? '') ? body.pushToken.toLowerCase() : null,
       });
       if (added) {
         events.submissionAdded(store.getSubmission(added));
@@ -194,6 +198,45 @@ export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest
       return { device: null, attestError: 'invalid' };
     }
   }
+
+  // ---- Máy nhận thông báo đẩy (src/push.js) ----
+
+  // App gọi mỗi lần mở khi đã cho phép thông báo: token APNs, nước, ngôn ngữ, hạn dùng thử, đã mua chưa,
+  // loại thông báo đã bật và các danh sách cộng đồng đang cài.
+  api.post('/devices', bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: 'Nội dung quá lớn.' }, 413) }), async (c) => {
+    let b;
+    try {
+      b = await c.req.json();
+    } catch {
+      return c.json({ error: 'Cần JSON.' }, 400);
+    }
+    const token = String(b?.token ?? '').toLowerCase();
+    if (!TOKEN_RE.test(token)) return c.json({ error: 'token phải là chuỗi hex của APNs.' }, 422);
+    const countryCode = String(b?.countryCode ?? '').toUpperCase();
+    if (!COUNTRY_RE.test(countryCode)) return c.json({ error: 'countryCode phải là mã nước 2 chữ.' }, 422);
+    const trialEnd = typeof b?.trialEnd === 'string' && Number.isFinite(Date.parse(b.trialEnd)) ? b.trialEnd : null;
+    const prefs = {};
+    for (const k of PUSH_PREFS) if (typeof b?.prefs?.[k] === 'boolean') prefs[k] = b.prefs[k];
+    const installed = Array.isArray(b?.installed) ? b.installed.map(String).filter((x) => x.length <= 32).slice(0, 200) : [];
+    store.upsertDevice({
+      token,
+      environment: b?.environment === 'sandbox' ? 'sandbox' : 'production',
+      countryCode,
+      language: b?.language === 'en' ? 'en' : 'vi',
+      trialEnd,
+      purchased: b?.purchased === true,
+      prefs,
+      installed,
+    });
+    return c.json({ ok: true });
+  });
+
+  // Người dùng tắt hết thông báo trong app: xoá máy khỏi danh sách nhận.
+  api.delete('/devices/:token', (c) => {
+    const token = c.req.param('token').toLowerCase();
+    if (TOKEN_RE.test(token)) store.deleteDevice(token);
+    return c.json({ ok: true });
+  });
 
   api.notFound((c) => c.json({ error: 'Không có đường dẫn này.' }, 404));
   return api;
