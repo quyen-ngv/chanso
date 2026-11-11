@@ -100,6 +100,15 @@ CREATE TABLE IF NOT EXISTS devices (
 CREATE INDEX IF NOT EXISTS devices_country ON devices (country_code);
 
 -- Mốc đã báo cho từng danh sách (phiên bản), để chỉ báo "danh sách mới" và "có bản mới" một lần.
+-- Lượt nhắc mua đã gửi thành công (src/push.js), để thống kê: mỗi máy, mỗi mốc, mỗi loại một dòng.
+-- step là chỉ số trong REMINDER_OFFSETS; kind: alert (thông báo nhìn thấy) | wake (thông báo ẩn lúc hết hạn).
+CREATE TABLE IF NOT EXISTS reminder_log (
+  token   TEXT NOT NULL,
+  step    INTEGER NOT NULL,
+  kind    TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  PRIMARY KEY (token, step, kind)
+);
 CREATE TABLE IF NOT EXISTS push_seen (
   list_id TEXT PRIMARY KEY,
   version INTEGER NOT NULL
@@ -440,6 +449,48 @@ export class Store {
 
   setRemindersSent(token, n) {
     this.db.prepare('UPDATE devices SET reminders_sent = ? WHERE token = ?').run(n, token);
+  }
+
+  logReminder(token, step, kind) {
+    this.db
+      .prepare('INSERT OR IGNORE INTO reminder_log (token, step, kind, sent_at) VALUES (?, ?, ?, ?)')
+      .run(token, step, kind, isoNow());
+  }
+
+  /**
+   * Thống kê dùng thử và nhắc mua. Chỉ tính máy đã bật thông báo (bảng devices).
+   * → { devices, purchased, inTrial, expired, unknown, remindersOn,
+   *     steps: [{ step, alerts, wakes, purchasedAfter }] } (purchasedAfter: máy đã nhận nhắc ở mốc đó, nay đã mua).
+   */
+  reminderStats(nowMs = Date.now()) {
+    const out = { devices: 0, purchased: 0, inTrial: 0, expired: 0, unknown: 0, remindersOn: 0 };
+    for (const d of this.devices()) {
+      out.devices++;
+      if (d.prefs.reminders === true) out.remindersOn++;
+      const end = d.trialEnd ? Date.parse(d.trialEnd) : NaN;
+      if (d.purchased) out.purchased++;
+      else if (!Number.isFinite(end)) out.unknown++;
+      else if (end > nowMs) out.inTrial++;
+      else out.expired++;
+    }
+    const rows = this.db
+      .prepare(
+        `SELECT l.step, l.kind, COUNT(*) AS n, SUM(CASE WHEN d.purchased = 1 THEN 1 ELSE 0 END) AS bought
+         FROM reminder_log l LEFT JOIN devices d ON d.token = l.token GROUP BY l.step, l.kind`,
+      )
+      .all();
+    const steps = new Map();
+    for (const r of rows) {
+      const s = steps.get(r.step) ?? { step: r.step, alerts: 0, wakes: 0, purchasedAfter: 0 };
+      if (r.kind === 'wake') s.wakes = r.n;
+      else {
+        s.alerts = r.n;
+        s.purchasedAfter = r.bought ?? 0;
+      }
+      steps.set(r.step, s);
+    }
+    out.steps = [...steps.values()].sort((a, b) => a.step - b.step);
+    return out;
   }
 
   /** Map(listId → version đã báo). */

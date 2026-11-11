@@ -138,10 +138,15 @@ export function createPush(store, { send, log = console, now = () => Date.now() 
         const late = t0 - (end + REMINDER_OFFSETS[i]) > REMINDER_WINDOW;
         if (REMINDER_OFFSETS[i] === 0 && !late) {
           // Thông báo ẩn: đánh thức app để tạm ngưng chặn, không cần quyền hiện thông báo.
-          await deliver(d, { aps: { 'content-available': 1 }, route: { type: 'access' } }, { pushType: 'background' });
+          if (await deliver(d, { aps: { 'content-available': 1 }, route: { type: 'access' } }, { pushType: 'background' })) {
+            store.logReminder(d.token, i, 'wake');
+          }
         }
         if (!late && d.prefs.reminders === true) {
-          if (await deliver(d, alert(text(d.language).reminder[i], { type: 'paywall' }), { collapseId: 'trial' })) sent++;
+          if (await deliver(d, alert(text(d.language).reminder[i], { type: 'paywall' }), { collapseId: 'trial' })) {
+            store.logReminder(d.token, i, 'alert');
+            sent++;
+          }
         }
         i++;
       }
@@ -163,6 +168,31 @@ export function createPush(store, { send, log = console, now = () => Date.now() 
     stop: () => clearInterval(timer),
     idle: () => Promise.all([...running]),
   };
+}
+
+/** Tin thống kê dùng thử và nhắc mua cho Telegram (HTML). */
+export function reminderReport(stats) {
+  const label = (step) => {
+    const days = REMINDER_OFFSETS[step] / DAY;
+    return days === 0 ? 'Lúc hết hạn' : days < 0 ? `${days} ngày` : `+${days} ngày`;
+  };
+  const lines = [
+    '<b>Dùng thử</b> (chỉ tính máy đã bật thông báo)',
+    `Máy: <b>${stats.devices}</b> · đã mua ${stats.purchased} · đang dùng thử ${stats.inTrial} · hết hạn chưa mua <b>${stats.expired}</b>` +
+      (stats.unknown ? ` · không rõ ${stats.unknown}` : ''),
+    `Bật nhắc mua: ${stats.remindersOn}`,
+    '',
+    '<b>Nhắc mua đã gửi</b>',
+  ];
+  const byStep = new Map(stats.steps.map((s) => [s.step, s]));
+  REMINDER_OFFSETS.forEach((_, i) => {
+    const s = byStep.get(i) ?? { alerts: 0, wakes: 0, purchasedAfter: 0 };
+    let line = `${label(i)}: <b>${s.alerts}</b> người`;
+    if (s.alerts) line += ` · ${s.purchasedAfter} đã mua`;
+    if (i === REMINDER_OFFSETS.indexOf(0)) line += ` · thông báo ẩn ${s.wakes}`;
+    lines.push(line);
+  });
+  return lines.join('\n');
 }
 
 /** Gộp nhiều bộ sự kiện (Telegram, push) thành một. */

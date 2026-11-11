@@ -7,7 +7,7 @@ import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js
 import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
 import { listStats, repeatStats } from './repeats.js';
 import { tagLabel } from './tags.js';
-import { mergeEvents } from './push.js';
+import { mergeEvents, reminderReport } from './push.js';
 import { miniAppPage } from './miniapp.js';
 
 const fmt = (n) => n.toLocaleString('vi-VN');
@@ -290,6 +290,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
       return reply(`ID Telegram của bạn: <code>${msg.from?.id}</code>\nBot này chỉ dành cho người quản trị Chanso.`);
     }
     const pending = store.pendingSubmissions();
+    if (cmd === '/thongke') return reply(reminderReport(store.reminderStats()));
     if (cmd === '/cho') {
       if (!pending.length) return reply('Hàng chờ trống.');
       for (const sub of pending.slice(0, MAX_RESEND)) await sendSubmission(sub, [chatId]);
@@ -302,7 +303,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     }
     return reply(
       `Chào ${esc(msg.from.first_name ?? '')}. Hàng chờ đang có <b>${pending.length}</b> bản gửi.\n` +
-        'Bản gửi mới và lượt tải danh sách sẽ báo ở đây. Gõ /cho để xem lại hàng chờ.',
+        'Bản gửi mới và lượt tải danh sách sẽ báo ở đây. Gõ /cho để xem lại hàng chờ, /thongke để xem dùng thử và nhắc mua.',
       { reply_markup: { inline_keyboard: [[{ text: 'Mở trang quản trị', web_app: { url: appUrl() } }]] } },
     );
   }
@@ -439,6 +440,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     await tryCall('setMyCommands', {
       commands: [
         { command: 'cho', description: 'Xem hàng chờ duyệt' },
+        { command: 'thongke', description: 'Dùng thử, hết hạn và nhắc mua đã gửi' },
         { command: 'start', description: 'Trạng thái và nút mở trang quản trị' },
       ],
     });

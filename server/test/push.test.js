@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { openDb } from '../src/db.js';
 import { createApp } from '../src/app.js';
-import { createPush, REMINDER_OFFSETS } from '../src/push.js';
+import { createPush, REMINDER_OFFSETS, reminderReport } from '../src/push.js';
 import { resolveSubmission, editList } from '../src/moderation.js';
 
 const DAY = 86_400_000;
@@ -106,6 +106,25 @@ test('nhắc mua theo mốc, chỉ khi bật; thông báo ẩn lúc hết hạn;
   assert.deepEqual(await at(7 * DAY + 1000), ['a:alert']); // mốc 3 ngày đã quá 1 ngày: bỏ, chỉ gửi mốc 7 ngày
   assert.deepEqual(await at(30 * DAY), []);
   assert.equal(store.getDevice(tok('a')).remindersSent, REMINDER_OFFSETS.length);
+
+  // Thống kê: a nhận mốc -1, 0, +1, +7 (bỏ +3 vì trễ); b chỉ nhận thông báo ẩn; c đã mua.
+  await register({ token: tok('a'), countryCode: 'VN', trialEnd: new Date(end).toISOString(), purchased: true, prefs: { reminders: true } });
+  const st = store.reminderStats(end + 30 * DAY);
+  assert.deepEqual(
+    { devices: st.devices, purchased: st.purchased, expired: st.expired, inTrial: st.inTrial, remindersOn: st.remindersOn },
+    { devices: 3, purchased: 2, expired: 1, inTrial: 0, remindersOn: 2 },
+  );
+  assert.deepEqual(st.steps, [
+    { step: 0, alerts: 1, wakes: 0, purchasedAfter: 1 },
+    { step: 1, alerts: 1, wakes: 2, purchasedAfter: 1 },
+    { step: 2, alerts: 1, wakes: 0, purchasedAfter: 1 },
+    { step: 4, alerts: 1, wakes: 0, purchasedAfter: 1 },
+  ]);
+  const report = reminderReport(st);
+  assert.match(report, /hết hạn chưa mua <b>1<\/b>/);
+  assert.match(report, /-1 ngày: <b>1<\/b> người · 1 đã mua/);
+  assert.match(report, /Lúc hết hạn: <b>1<\/b> người · 1 đã mua · thông báo ẩn 2/);
+  assert.match(report, /\+3 ngày: <b>0<\/b> người/);
 });
 
 test('token chết (410) bị xoá', async () => {
