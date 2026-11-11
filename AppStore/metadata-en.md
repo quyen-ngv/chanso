@@ -38,7 +38,7 @@ Type one pattern, block a thousand telemarketing numbers. Screenshot your calls 
 ## What's New (1.4)
 
 • Community lists now have call categories (Telesales, Loans, Insurance, Scam…) and a category filter.
-• Each list shows how many people reported it, how many verified iPhones and how many came from screenshots, so you can tell which lists to trust.
+• Each list shows the number of reports, how many verified iPhones and how many came from screenshots, so you can tell which lists to trust.
 • Sharing a list: give it a name and pick its call categories so others can find it.
 • Swipe from the left edge to go back.
 • Saving your block list is lighter and no longer freezes the screen.

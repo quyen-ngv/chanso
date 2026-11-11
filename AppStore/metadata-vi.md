@@ -38,7 +38,7 @@ Gõ một dãy số, chặn cả nghìn số telesale. Chụp màn hình cuộc 
 ## Có gì mới (phiên bản 1.4)
 
 • Danh sách cộng đồng có nhóm cuộc gọi (Telesale, Vay, Bảo hiểm, Lừa đảo…) và lọc theo nhóm.
-• Mỗi danh sách hiện số người đã báo, số iPhone đã xác thực và số lần lấy từ ảnh chụp, để biết danh sách nào đáng tin.
+• Mỗi danh sách hiện số lượng báo cáo, số iPhone đã xác thực và số lần lấy từ ảnh chụp, để biết danh sách nào đáng tin.
 • Chia sẻ danh sách: đặt tên và chọn nhóm cuộc gọi để mọi người dễ tìm.
 • Vuốt từ mép trái để quay lại màn trước.
 • Lưu danh sách chặn nhẹ hơn, không làm đứng màn hình.
