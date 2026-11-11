@@ -1,4 +1,4 @@
-// Bot Telegram cho người quản trị: báo bản gửi mới kèm nút Duyệt / Từ chối / Để sau, báo lượt tải danh sách,
+// Bot Telegram cho người quản trị: báo bản gửi mới kèm nút Duyệt / Từ chối / Để sau, báo lượt tải danh sách, báo mua/hoàn tiền,
 // và Mini App quản trị ở /tg (đăng nhập bằng chữ ký initData của Telegram, chỉ ID trong TELEGRAM_ADMIN_IDS).
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
@@ -100,6 +100,28 @@ function submissionText(sub, repeats = []) {
     `${describeCounts(sub.patterns)} · gửi ngày ${sub.createdOn}${over}\n\n${shown}${more}` +
     repeatsText(repeats)
   );
+}
+
+const money = (price, currency) => {
+  if (price == null || !currency) return '';
+  try {
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(price);
+  } catch {
+    return `${price} ${esc(currency)}`;
+  }
+};
+
+/** Tin báo từ App Store Server Notifications (xem appstore.js). */
+export function appStoreText(e) {
+  const head = {
+    ONE_TIME_CHARGE: '💰 <b>Có người mua Chanso</b>',
+    REFUND: '↩️ <b>Có người được hoàn tiền</b>',
+    REFUND_REVERSED: '🔁 <b>Apple huỷ hoàn tiền</b> (người dùng giữ bản mua)',
+    TEST: '🧪 <b>Apple gửi thông báo thử</b>',
+  }[e.type] ?? `ℹ️ <b>${esc(e.type)}</b>`;
+  const parts = [money(e.price, e.currency), e.storefront && esc(e.storefront), e.environment === 'Sandbox' && 'Sandbox (thử)'];
+  const line = parts.filter(Boolean).join(' · ');
+  return line ? `${head}\n${line}` : head;
 }
 
 function statusLine(out) {
@@ -206,6 +228,10 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
         store.deleteTgMessages(sub.id);
       }),
     submissionLater: (sub, by) => bg(() => editAll(sub, { kind: 'later', by }, pendingKeyboard(sub, true))),
+    appStore: (e) =>
+      bg(async () => {
+        for (const chatId of admins) await tryCall('sendMessage', { chat_id: chatId, text: appStoreText(e), parse_mode: 'HTML' });
+      }),
     listDownloaded: (list) => {
       const d = downloads.get(list.id) ?? { count: 0 };
       downloads.set(list.id, { name: list.name, count: d.count + 1, total: list.userCount });

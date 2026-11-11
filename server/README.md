@@ -264,3 +264,9 @@ src/migrations.js bước sửa dữ liệu một lần (ví dụ danh sách VPB
 test/            node --test
 deploy/          script và systemd unit cho VM tcbs-agent
 ```
+
+## Báo mua qua App Store (`POST /appstore/notifications`)
+
+App Store Connect gửi App Store Server Notifications V2 tới `https://chanso.livyatan.buzz/appstore/notifications`, cả bản thật lẫn Sandbox. Đặt ở App Information → App Store Server Notifications, hoặc qua API bằng các trường `subscriptionStatusUrl…` của app. Máy chủ kiểm chữ ký JWS: chuỗi `x5c` phải về Apple Root CA - G3, đúng OID của Apple, còn hạn và chữ ký ES256 đúng (`src/appstore.js`). Sai thì trả `400`.
+
+Bot báo cho người quản trị khi có `ONE_TIME_CHARGE` (mua), `REFUND` (hoàn tiền), `REFUND_REVERSED` hoặc `TEST`. Tin gồm giá, tiền tệ, nước của App Store và ghi "Sandbox (thử)" nếu là giao dịch thử. Máy chủ không lưu gì về giao dịch.
