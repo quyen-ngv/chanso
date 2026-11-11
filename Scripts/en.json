@@ -264,5 +264,13 @@
   "Mã giao dịch": "Transaction ID",
   "Apple cũng gửi hoá đơn tới email tài khoản Apple của bạn.": "Apple also emails a receipt to your Apple Account address.",
   "Chanso bản đầy đủ": "Chanso Full",
-  "Mua ngày %@ · mã %@": "Bought %@ · ID %@"
+  "Bật thông báo": "Turn on notifications",
+  "Báo khi danh sách bạn chia sẻ được duyệt, khi có danh sách cộng đồng mới và khi danh sách bạn dùng có số mới.": "Get notified when a list you shared is approved, when there's a new community list, and when a list you use gets new numbers.",
+  "Đang bật…": "Turning on…",
+  "Bật": "Turn on",
+  "Thông báo": "Notifications",
+  "Đang tắt trong Cài đặt của iPhone.": "Turned off in iPhone Settings.",
+  "Danh sách được duyệt, danh sách cộng đồng mới và có số mới.": "Approved lists, new community lists and new numbers.",
+  "Danh sách được duyệt, có danh sách hay số mới, và nhắc trước khi hết dùng thử.": "Approved lists, new lists or numbers, and a reminder before the trial ends.",
+  "Báo khi danh sách bạn chia sẻ được duyệt, khi có danh sách cộng đồng mới, khi danh sách bạn dùng có số mới, và nhắc trước khi hết dùng thử.": "Get notified when a list you shared is approved, when there's a new community list, when a list you use gets new numbers, and before your trial ends."
 }

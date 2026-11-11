@@ -46,11 +46,34 @@ struct RootView: View {
                 }
             }
         }
+        // Bấm vào thông báo: mở danh sách cộng đồng tương ứng, hoặc paywall.
+        .onReceive(PushService.shared.$pendingTarget.compactMap { $0 }) { target in
+            PushService.shared.pendingTarget = nil
+            switch target {
+            case .paywall:
+                if !storeKit.isPurchased { router.showPaywall = true }
+            case .list(let id):
+                Task { await openCommunityList(id: id) }
+            }
+        }
         .fullScreenCover(isPresented: Binding(
             get: { settings.hasOnboarded && (isLocked || router.showPaywall || storeKit.justPurchased) },
             set: { if !$0 { router.showPaywall = false } }
         )) {
             PaywallView(canClose: !isLocked)
+        }
+    }
+}
+
+extension RootView {
+    /// Mở màn chi tiết một danh sách cộng đồng theo mã (từ thông báo đẩy).
+    @MainActor
+    func openCommunityList(id: String) async {
+        router.go(to: .home)
+        router.push(.community)
+        let country = store.country.code
+        if let lists = try? await CommunityAPI.shared.lists(country: country), let s = lists.first(where: { $0.id == id }) {
+            router.push(.communityDetail(s))
         }
     }
 }

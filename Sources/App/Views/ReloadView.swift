@@ -107,6 +107,7 @@ struct ReloadView: View {
             .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 20))
             .background(Color.csBackground).clipShape(RoundedRectangle(cornerRadius: CSRadius.card))
             .padding(.top, 16)
+            if !job.isRemoval { NotificationInvite() }
         } footer: {
             Button("Về trang chính") { router.go(to: .home) }.buttonStyle(LargeButtonStyle())
             Button("Xem danh sách chặn") { router.go(to: .list) }.buttonStyle(TextLinkStyle())
@@ -161,10 +162,7 @@ struct ReloadView: View {
             try await callDirectory.reload(expectedTotal: total)
             store.markReloaded(count: total)
             phase = .done
-            // Lần chặn đầu trong lúc dùng thử: xin quyền thông báo để báo trước khi hết hạn (BlockingGate lớp 3).
-            if !storeKit.isPurchased, trial.isActive, !Demo.isEnabled {
-                await BlockingGate.scheduleTrialNotifications(trialEnd: trial.endDate, askPermission: true)
-            }
+
         } catch {
             phase = .failed(error.localizedDescription)
         }

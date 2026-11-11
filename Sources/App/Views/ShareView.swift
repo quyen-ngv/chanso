@@ -165,7 +165,9 @@ struct ShareView: View {
             patterns: chosen.map(\.raw),
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0",
             tags: CommunityTag.allCases.filter(tags.contains).map(\.rawValue),
-            origins: Dictionary(chosen.map { ($0.raw, SubmissionOrigin($0.source)) }, uniquingKeysWith: { first, _ in first })
+            origins: Dictionary(chosen.map { ($0.raw, SubmissionOrigin($0.source)) }, uniquingKeysWith: { first, _ in first }),
+            // Bật thông báo "danh sách được duyệt" thì gửi kèm token để máy chủ báo lại (PushService).
+            pushToken: PushService.shared.prefs.approved ? PushService.shared.token : nil
         )
         do {
             try await CommunityAPI.shared.submit(submission)

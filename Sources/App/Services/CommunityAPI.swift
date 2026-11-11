@@ -180,6 +180,8 @@ struct CommunitySubmission: Codable {
     var origins: [String: SubmissionOrigin] = [:]
     /// Có khi gửi kèm xác thực App Attest; nil thì không có trong JSON.
     var challenge: String?
+    /// Token APNs của máy, để máy chủ báo khi danh sách được duyệt; nil nếu chưa bật thông báo.
+    var pushToken: String?
 }
 
 /// Trả lời của POST /submissions (202). Mọi trường đều có thể thiếu.
@@ -279,6 +281,36 @@ final class CommunityAPI {
         let (data, response) = try await perform(URLRequest(url: url))
         guard (200..<300).contains(response.statusCode) else { throw APIError.badStatus(response.statusCode) }
         return try JSONDecoder.chanso.decode(T.self, from: data)
+    }
+
+    // MARK: Thông báo đẩy
+
+    struct Device: Encodable {
+        struct Prefs: Encodable { var approved, newLists, listUpdates, reminders: Bool }
+        var token: String
+        var environment: String
+        var countryCode: String
+        var language: String
+        var trialEnd: Date?
+        var purchased: Bool
+        var prefs: Prefs
+        var installed: [String]
+    }
+
+    /// POST /devices: đăng ký hoặc cập nhật máy nhận thông báo. Lỗi mạng thì bỏ qua, lần mở sau gửi lại.
+    func registerDevice(_ device: Device) async {
+        var request = URLRequest(url: baseURL.appendingPathComponent("devices"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONEncoder.chanso.encode(device)
+        _ = try? await perform(request)
+    }
+
+    /// DELETE /devices/{token}: người dùng tắt hết các loại thông báo.
+    func deleteDevice(token: String) async {
+        var request = URLRequest(url: baseURL.appendingPathComponent("devices/\(token)"))
+        request.httpMethod = "DELETE"
+        _ = try? await perform(request)
     }
 
     private func perform(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {

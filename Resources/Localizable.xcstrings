@@ -321,6 +321,26 @@
         }
       }
     },
+    "Báo khi danh sách bạn chia sẻ được duyệt, khi có danh sách cộng đồng mới và khi danh sách bạn dùng có số mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get notified when a list you shared is approved, when there's a new community list, and when a list you use gets new numbers."
+          }
+        }
+      }
+    },
+    "Báo khi danh sách bạn chia sẻ được duyệt, khi có danh sách cộng đồng mới, khi danh sách bạn dùng có số mới, và nhắc trước khi hết dùng thử.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get notified when a list you shared is approved, when there's a new community list, when a list you use gets new numbers, and before your trial ends."
+          }
+        }
+      }
+    },
     "Bạn chưa gõ số.": {
       "localizations": {
         "en": {
@@ -411,6 +431,16 @@
         }
       }
     },
+    "Bật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
+          }
+        }
+      }
+    },
     "Bật Chanso trong Cài đặt của iPhone một lần duy nhất.": {
       "localizations": {
         "en": {
@@ -422,6 +452,16 @@
       }
     },
     "Bật chanso trong Cài đặt của iPhone một lần duy nhất.": {},
+    "Bật thông báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on notifications"
+          }
+        }
+      }
+    },
     "Bật trong Cài đặt": {
       "localizations": {
         "en": {
@@ -1225,6 +1265,26 @@
         }
       }
     },
+    "Danh sách được duyệt, có danh sách hay số mới, và nhắc trước khi hết dùng thử.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved lists, new lists or numbers, and a reminder before the trial ends."
+          }
+        }
+      }
+    },
+    "Danh sách được duyệt, danh sách cộng đồng mới và có số mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved lists, new community lists and new numbers."
+          }
+        }
+      }
+    },
     "Dãy rộng: %@ số, dễ chặn nhầm": {
       "localizations": {
         "en": {
@@ -1585,16 +1645,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buy full version"
-          }
-        }
-      }
-    },
-    "Mua ngày %@ · mã %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bought %@ · ID %@"
           }
         }
       }
@@ -1980,6 +2030,16 @@
         }
       }
     },
+    "Thông báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
     "Thử %@ số": {
       "localizations": {
         "en": {
@@ -2355,6 +2415,16 @@
         }
       }
     },
+    "Đang bật…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turning on…"
+          }
+        }
+      }
+    },
     "Đang chuẩn bị danh sách…": {
       "localizations": {
         "en": {
@@ -2421,6 +2491,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading…"
+          }
+        }
+      }
+    },
+    "Đang tắt trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turned off in iPhone Settings."
           }
         }
       }

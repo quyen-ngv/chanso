@@ -10,7 +10,8 @@ import UserNotifications
 /// Nên làm 3 lớp, lớp sau đỡ lớp trước:
 /// 1. Mở app (hoặc quay lại app, hoặc mua xong): ghi quyền vào App Group rồi nạp lại nếu trạng thái đổi.
 /// 2. Tác vụ nền BGAppRefresh từ lúc hết hạn: kiểm tra giao dịch với App Store rồi nạp lại rỗng. iOS tự chọn giờ chạy.
-/// 3. Thông báo trên máy 1 ngày trước và đúng lúc hết hạn; bấm vào là mở app (lớp 1).
+/// 3. Thông báo 1 ngày trước và đúng lúc hết hạn (máy chủ gửi qua APNs, hoặc hẹn trên máy nếu chưa có token);
+///    chỉ khi người dùng chọn nhận nhắc mua. Bấm vào là mở paywall (lớp 1). Máy chủ còn gửi thông báo ẩn lúc hết hạn.
 /// Thêm chốt: extension đọc `BlockingAccess` mỗi lần nạp, hết quyền thì không thêm số nào.
 @MainActor
 final class BlockingGate: ObservableObject {
@@ -37,7 +38,7 @@ final class BlockingGate: ObservableObject {
                 UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.notificationIDs)
             } else {
                 Self.scheduleRefresh(at: trialEnd)
-                await Self.scheduleTrialNotifications(trialEnd: trialEnd, askPermission: false)
+                await Self.scheduleTrialNotifications(trialEnd: trialEnd)
             }
             // Vừa mua (hoặc được thử lại) sau khi đã tạm ngưng: nạp lại đủ số.
             if isSuspended, NumberFile.count() > 0 {
@@ -101,17 +102,17 @@ final class BlockingGate: ObservableObject {
 
     // MARK: Lớp 3: thông báo
 
-    /// Hẹn 2 thông báo: 1 ngày trước và đúng lúc hết dùng thử. `askPermission` chỉ bật sau lần chặn đầu tiên,
-    /// lúc người dùng hiểu vì sao app xin gửi thông báo; các lần khác chỉ hẹn nếu đã được cho phép.
-    nonisolated static func scheduleTrialNotifications(trialEnd: Date, askPermission: Bool) async {
+    /// Hẹn 2 thông báo trên máy: 1 ngày trước và đúng lúc hết dùng thử. Chỉ khi người dùng đã chọn nhận nhắc mua
+    /// (Guideline 4.5.4) và máy chưa có token đẩy: có token thì máy chủ gửi nhắc (PushService), không gửi trùng.
+    static func scheduleTrialNotifications(trialEnd: Date) async {
         let center = UNUserNotificationCenter.current()
-        let status = await center.notificationSettings().authorizationStatus
-        switch status {
-        case .authorized, .provisional, .ephemeral: break
-        case .notDetermined:
-            guard askPermission, (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
-        default: return
+        let push = PushService.shared
+        guard push.prefs.reminders, push.token == nil else {
+            center.removePendingNotificationRequests(withIdentifiers: notificationIDs)
+            return
         }
+        let status = await center.notificationSettings().authorizationStatus
+        guard [.authorized, .provisional, .ephemeral].contains(status) else { return }
         center.removePendingNotificationRequests(withIdentifiers: notificationIDs)
         let items: [(String, Date, String, String)] = [
             (notificationIDs[0], trialEnd.addingTimeInterval(-86_400),
@@ -124,6 +125,7 @@ final class BlockingGate: ObservableObject {
             content.title = title
             content.body = body
             content.sound = .default
+            content.userInfo = ["route": ["type": "paywall"]]
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
             let request = UNNotificationRequest(identifier: id, content: content,
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E1449E985215448B5705576 /* NotificationInvite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DEAD32DB054D1144837B849 /* NotificationInvite.swift */; };
 		0E29574D20D4B904243A4C50 /* LimitTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0B9E4FE1784E1DC576BBB95 /* LimitTestView.swift */; };
 		188DD60809650D820EC2331F /* chansoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C269CB83FD91A206C59FE58 /* chansoApp.swift */; };
 		22DB11AD891733CFEBA2B501 /* ReloadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109021F8474D00A9E73C5A59 /* ReloadView.swift */; };
@@ -58,6 +59,7 @@
 		EA0F61727A343BAEADDA3232 /* CallDirectoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3370FBBC1732EE99CF5942BF /* CallDirectoryService.swift */; };
 		F106E36EA5134B900A79F067 /* BlockingGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60204FD675C0BB7437A52DF /* BlockingGate.swift */; };
 		F2C7159502C91B7E59DC3630 /* chansoCallDirectory.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AEE38CC87964E5DAC6E99392 /* chansoCallDirectory.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F7789EFD959F1E7867DFE690 /* PushService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7BE4D68BDC30057481E43C8 /* PushService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +105,7 @@
 		3D71F28B2FF26F8B561B2EB1 /* BlockPattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockPattern.swift; sourceTree = "<group>"; };
 		460A92592827666249989FA3 /* Country.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Country.swift; sourceTree = "<group>"; };
 		4D0178E09B9321489C6F718A /* DialCodes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialCodes.swift; sourceTree = "<group>"; };
+		4DEAD32DB054D1144837B849 /* NotificationInvite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationInvite.swift; sourceTree = "<group>"; };
 		50C49108BA6F3AC728FE9822 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		53E5642A694CB0CED3CE0F29 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		55F7E2A3D6ACF53D7A475BC7 /* chanso.storekit */ = {isa = PBXFileReference; path = chanso.storekit; sourceTree = "<group>"; };
@@ -118,6 +121,7 @@
 		91E3D2D499610B3A7D164379 /* SuggestionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionEngine.swift; sourceTree = "<group>"; };
 		A42339E2B82355B60929EA8B /* CommunityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityAPI.swift; sourceTree = "<group>"; };
 		A72817770E6A45E0E80EC0D7 /* chanso.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = chanso.entitlements; sourceTree = "<group>"; };
+		A7BE4D68BDC30057481E43C8 /* PushService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushService.swift; sourceTree = "<group>"; };
 		AA3CD740FDD97AFFF7DD6596 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		AC67B2CFE06B7296C8D2256C /* NumberFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberFile.swift; sourceTree = "<group>"; };
 		AEE38CC87964E5DAC6E99392 /* chansoCallDirectory.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = chansoCallDirectory.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -158,6 +162,7 @@
 				F804123ED8B5D0E27ED11865 /* Demo.swift */,
 				C2D74F734BD6B6FEFEC206BF /* LanguageManager.swift */,
 				C3AECF447D7E5988DF6A88FD /* OCRService.swift */,
+				A7BE4D68BDC30057481E43C8 /* PushService.swift */,
 				819678E733A456F73E5B379E /* StoreService.swift */,
 				91E3D2D499610B3A7D164379 /* SuggestionEngine.swift */,
 				0F54E90D8BB7518A1D531B51 /* TrialManager.swift */,
@@ -229,6 +234,7 @@
 				5F803D57D1B83E03D756711D /* CommunityView.swift */,
 				53E5642A694CB0CED3CE0F29 /* HomeView.swift */,
 				C0B9E4FE1784E1DC576BBB95 /* LimitTestView.swift */,
+				4DEAD32DB054D1144837B849 /* NotificationInvite.swift */,
 				FA8B19EE6B5983F90CB98E97 /* PaywallView.swift */,
 				109021F8474D00A9E73C5A59 /* ReloadView.swift */,
 				295093E1C49A8F70903CA01F /* RootView.swift */,
@@ -393,9 +399,11 @@
 				AAD64CBDCBEB10822E228F70 /* HomeView.swift in Sources */,
 				545B46231296D1F796D0C9EB /* LanguageManager.swift in Sources */,
 				0E29574D20D4B904243A4C50 /* LimitTestView.swift in Sources */,
+				0E1449E985215448B5705576 /* NotificationInvite.swift in Sources */,
 				25C5289F252EF6DCC151A699 /* NumberFile.swift in Sources */,
 				B039459B1938040798F455E3 /* OCRService.swift in Sources */,
 				2579BCD97FF48974D9D327DF /* PaywallView.swift in Sources */,
+				F7789EFD959F1E7867DFE690 /* PushService.swift in Sources */,
 				22DB11AD891733CFEBA2B501 /* ReloadView.swift in Sources */,
 				949337D9320D6CE8944284D9 /* RootView.swift in Sources */,
 				556E1071328C76822C7B22CA /* ScanGuideView.swift in Sources */,
@@ -527,7 +535,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 46G9SW9UYL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -614,7 +622,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 46G9SW9UYL;
 				ENABLE_NS_ASSERTIONS = NO;

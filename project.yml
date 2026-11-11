@@ -10,7 +10,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.4"
-    CURRENT_PROJECT_VERSION: "22"
+    CURRENT_PROJECT_VERSION: "23"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: 46G9SW9UYL
     TARGETED_DEVICE_FAMILY: "1"
@@ -39,12 +39,14 @@ targets:
         CFBundleLocalizations: [vi, en]
         CFBundleDevelopmentRegion: vi
         NSPhotoLibraryUsageDescription: "Chanso đọc số điện thoại từ ảnh chụp màn hình bạn chọn. Ảnh chỉ được xử lý trên máy."
-        UIBackgroundModes: [fetch]
+        UIBackgroundModes: [fetch, remote-notification]
         BGTaskSchedulerPermittedIdentifiers: [buzz.livyatan.chanso.access-check]
     entitlements:
       path: Sources/App/chanso.entitlements
       properties:
         com.apple.security.application-groups: [group.buzz.livyatan.chanso]
+        # Thông báo đẩy (APNs). Ký bản phân phối (TestFlight/App Store) thì Xcode tự đổi thành production.
+        aps-environment: development
     dependencies:
       - target: chansoCallDirectory
         embed: true

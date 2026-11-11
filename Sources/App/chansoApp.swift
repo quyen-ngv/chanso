@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct ChansoApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = BlockStore()
     @StateObject private var callDirectory = CallDirectoryService()
     @StateObject private var trial = TrialManager()
@@ -52,6 +53,14 @@ struct ChansoApp: App {
     /// Hết dùng thử mà chưa mua thì tạm ngưng chặn, mua thì bật lại (BlockingGate).
     private func syncAccess() async {
         await gate.sync(purchased: storeKit.isPurchased, trialEnd: trial.endDate, callDirectory: callDirectory)
+        // Thông báo đẩy: gửi token cùng trạng thái mới nhất (hạn dùng thử, đã mua, nước, danh sách đang cài).
+        let push = PushService.shared
+        push.trialEnd = trial.endDate
+        push.purchased = storeKit.isPurchased
+        push.countryCode = store.country.code
+        push.installedListIDs = store.data.communityLists.map(\.id)
+        await push.refreshStatus()
+        await push.sync()
     }
 }
 
