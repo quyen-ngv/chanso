@@ -35,11 +35,13 @@ Lưu ý: Chanso dùng cơ chế Chặn cuộc gọi & Nhận dạng của iOS. S
 
 Gõ một dãy số, chặn cả nghìn số telesale. Chụp màn hình cuộc gọi, Chanso tự tìm số làm phiền. Dùng thử 3 ngày miễn phí.
 
-## Có gì mới (phiên bản 1.3)
+## Có gì mới (phiên bản 1.4)
 
-• Chọn quốc gia: Việt Nam luôn ở đầu danh sách, màn mở nhanh hơn.
-• Đổi ngôn ngữ trong app giờ đổi luôn mọi chữ và tên nước, không cần mở lại app.
-• Thêm nút "Đã mua? Khôi phục" trong Cài đặt để lấy lại bản đầy đủ đã mua bằng tài khoản Apple.
+• Danh sách cộng đồng có nhóm cuộc gọi (Telesale, Vay, Bảo hiểm, Lừa đảo…) và lọc theo nhóm.
+• Mỗi danh sách hiện số người đã báo, số iPhone đã xác thực và số lần lấy từ ảnh chụp, để biết danh sách nào đáng tin.
+• Chia sẻ danh sách: đặt tên và chọn nhóm cuộc gọi để mọi người dễ tìm.
+• Vuốt từ mép trái để quay lại màn trước.
+• Lưu danh sách chặn nhẹ hơn, không làm đứng màn hình.
 
 ## URL
 

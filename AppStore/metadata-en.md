@@ -35,11 +35,13 @@ Note: Chanso uses iOS Call Blocking & Identification. After installing, turn Cha
 
 Type one pattern, block a thousand telemarketing numbers. Screenshot your calls and Chanso finds the spam. 3-day free trial.
 
-## What's New (1.3)
+## What's New (1.4)
 
-• Country picker: Vietnam stays at the top and the list opens faster.
-• Switching language in the app now updates every label and country name right away.
-• New "Already bought? Restore" button in Settings to get back the full version bought with your Apple Account.
+• Community lists now have call categories (Telesales, Loans, Insurance, Scam…) and a category filter.
+• Each list shows how many people reported it, how many verified iPhones and how many came from screenshots, so you can tell which lists to trust.
+• Sharing a list: give it a name and pick its call categories so others can find it.
+• Swipe from the left edge to go back.
+• Saving your block list is lighter and no longer freezes the screen.
 
 ## URLs
 
