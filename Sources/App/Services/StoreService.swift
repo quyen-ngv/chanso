@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import SwiftUI
 import Combine
 
 /// Mua một lần (non-consumable) qua StoreKit 2.
@@ -32,7 +33,7 @@ final class StoreService: ObservableObject {
     init() {
         if Demo.isEnabled { busyAction = Demo.busy == "purchase" ? .purchase : Demo.busy == "restore" ? .restore : nil }
         updates = Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 if case .verified(let t) = result {
                     await t.finish()
                     await self?.refreshEntitlements()
@@ -54,7 +55,7 @@ final class StoreService: ObservableObject {
 
     func refreshEntitlements() async {
         var owned = false
-        for await result in Transaction.currentEntitlements {
+        for await result in StoreKit.Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil {
                 owned = true
                 receipt = makeReceipt(t)
@@ -72,25 +73,34 @@ final class StoreService: ObservableObject {
     /// Giá hiển thị theo cửa hàng của người dùng; chưa tải được thì hiện giá dự phòng theo nước.
     var displayPrice: String { product?.displayPrice ?? (countryCode == "VN" ? "130.000₫" : "$4.99") }
 
-    func purchase() async {
+    /// `action`: `@Environment(\.purchase)` của SwiftUI, để App Store hiện bảng thanh toán đúng cửa sổ đang mở.
+    /// `product.purchase()` không chỉ cửa sổ, trên iPad (app iPhone chạy trong cửa sổ, nhiều cảnh) có thể không hiện
+    /// bảng thanh toán nào: App Review bấm Mua mà không có giao dịch (Guideline 2.1(b)).
+    func purchase(using action: PurchaseAction) async {
         guard !isBusy else { return }
         busyAction = .purchase
         defer { busyAction = nil }
         lastError = nil
         if product == nil { await load() }
+        if product == nil { try? await Task.sleep(for: .seconds(1)); await load() }
         guard let product else { lastError = L("Chưa kết nối được App Store. Hãy thử lại sau."); return }
         do {
-            let result = try await product.purchase()
+            let result = try await action(product)
             switch result {
             case .success(let verification):
-                if case .verified(let t) = verification {
-                    await t.finish()
+                switch verification {
+                case .verified(let t):
                     receipt = makeReceipt(t)
                     justPurchased = true
                     isPurchased = true
                     UserDefaults.standard.set(true, forKey: Self.purchasedKey)
+                    await t.finish()
+                case .unverified(_, let error):
+                    lastError = error.localizedDescription
                 }
-            case .userCancelled, .pending: break
+            case .pending:
+                lastError = L("Giao dịch đang chờ duyệt. Khi được duyệt, bản đầy đủ sẽ tự mở khoá.")
+            case .userCancelled: break
             @unknown default: break
             }
         } catch {
@@ -105,7 +115,7 @@ final class StoreService: ObservableObject {
         justPurchased = true
     }
 
-    private func makeReceipt(_ t: Transaction) -> Receipt {
+    private func makeReceipt(_ t: StoreKit.Transaction) -> Receipt {
         Receipt(productName: product?.displayName ?? L("Chanso bản đầy đủ"),
                 price: product?.displayPrice ?? displayPrice,
                 date: t.purchaseDate,

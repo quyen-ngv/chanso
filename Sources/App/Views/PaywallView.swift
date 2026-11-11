@@ -5,6 +5,7 @@ struct PaywallView: View {
     @EnvironmentObject private var trial: TrialManager
     @EnvironmentObject private var router: Router
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.purchase) private var purchaseAction
 
     var canClose: Bool
 
@@ -110,7 +111,7 @@ struct PaywallView: View {
                 Text(error).font(CSFont.secondarySemibold).foregroundStyle(Color.csRed).frame(maxWidth: .infinity)
             }
         } footer: {
-            Button { Task { await storeKit.purchase() } } label: {
+            Button { Task { await storeKit.purchase(using: purchaseAction) } } label: {
                 if storeKit.busyAction == .purchase {
                     ProgressView().tint(.white)
                 } else {
