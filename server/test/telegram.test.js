@@ -357,3 +357,31 @@ test('Mini App: xem trước gộp trả về các dòng gửi lên; gộp chỉ
   assert.deepEqual(store.getList(list.id).patterns, ['0911111111', '0933333333']);
   assert.equal(store.getSubmission(id), null);
 });
+
+test('Mini App: duyệt kèm tag, sửa tag và nguồn web của danh sách', async () => {
+  const { app, store } = setup();
+  const init = signInitData({ id: ADMIN, first_name: 'Đạt' });
+  const post = (path, body) =>
+    app.request('/tg/api' + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-telegram-init-data': init },
+      body: JSON.stringify(body),
+    });
+  const get = async (path) => (await app.request('/tg/api' + path, { headers: { 'x-telegram-init-data': init } })).json();
+  store.addSubmission({ name: 'Vay', countryCode: 'VN', patterns: ['0281234xxx'], tags: ['loan'], origins: { '0281234xxx': 'scan' } });
+  const q = await get('/queue');
+  assert.deepEqual(q.submissions[0].tags, ['loan']);
+  assert.equal(q.submissions[0].scanCount, 1);
+  let r = await (await post(`/submissions/${q.submissions[0].id}`, { action: 'approve', name: 'Vay', patterns: '0281234xxx', tags: ['loan', 'scam'] })).json();
+  assert.ok(r.ok);
+  const d = await get('/lists/' + r.listId);
+  assert.deepEqual(d.list.tags, ['loan', 'scam']);
+  assert.equal(d.stats.reporters, 1);
+  r = await (await post('/lists/' + r.listId, { action: 'save', name: 'Vay', patterns: '0281234xxx', tags: ['debt'], sources: 'Báo | https://x.vn/a' })).json();
+  assert.ok(r.ok);
+  const l = (await get('/lists')).lists.find((x) => x.name === 'Vay');
+  assert.deepEqual(l.tags, ['debt']);
+  assert.equal(store.getList(l.id).sources[0].url, 'https://x.vn/a');
+  // Trang có sẵn bộ tag cho script.
+  assert.match(await (await app.request('/tg/')).text(), /CHANSO_TAGS = \[\["telesale"/);
+});

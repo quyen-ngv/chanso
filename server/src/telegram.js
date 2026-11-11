@@ -5,7 +5,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js';
 import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
-import { repeatStats } from './repeats.js';
+import { listStats, repeatStats } from './repeats.js';
 import { tagLabel } from './tags.js';
 import { miniAppPage } from './miniapp.js';
 
@@ -359,6 +359,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     userCount: l.userCount,
     version: l.version,
     hidden: l.hidden,
+    tags: l.tags,
     updatedAt: l.updatedAt,
   });
   const userName = (c) => c.get('tgUser').first_name || String(c.get('tgUser').id);
@@ -367,7 +368,12 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     c.json({
       ok: true,
       maxNumbers: MAX_NUMBERS_PER_LIST,
-      submissions: store.pendingSubmissions().map((s) => ({ ...s, numberCount: numberCount(s.patterns), counts: describeCounts(s.patterns) })),
+      submissions: store.pendingSubmissions().map((s) => ({
+        ...s,
+        numberCount: numberCount(s.patterns),
+        counts: describeCounts(s.patterns),
+        scanCount: scanCount(s),
+      })),
       lists: store.allLists().map(summary),
     }),
   );
@@ -379,7 +385,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
   miniApp.post('/api/submissions/:id', limit, async (c) => {
     const b = await readJson(c);
     const input = { action: b.action, target: b.target, version: b.version };
-    if (b.action !== 'reject') Object.assign(input, { name: b.name, patterns: b.patterns });
+    if (b.action !== 'reject') Object.assign(input, { name: b.name, patterns: b.patterns, tags: b.tags });
     const r = resolveSubmission(store, c.req.param('id'), input, { events, by: userName(c) });
     return c.json(r.ok ? { ok: true, kind: r.kind, message: r.message, listId: r.list?.id } : r, r.ok ? 200 : r.status);
   });
@@ -406,11 +412,18 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
   miniApp.get('/api/lists', (c) => c.json({ ok: true, maxNumbers: MAX_NUMBERS_PER_LIST, lists: store.allLists().map(summary) }));
   miniApp.get('/api/lists/:id', (c) => {
     const l = store.getList(c.req.param('id'));
-    return l ? c.json({ ok: true, list: l }) : c.json({ ok: false, error: 'Không có danh sách này.' }, 404);
+    return l ? c.json({ ok: true, list: l, stats: listStats(store, [l]).get(l.id) }) : c.json({ ok: false, error: 'Không có danh sách này.' }, 404);
   });
   miniApp.post('/api/lists/:id', limit, async (c) => {
     const b = await readJson(c);
-    const r = editList(store, c.req.param('id'), { action: b.action, name: b.name, patterns: b.patterns, hidden: !!b.hidden });
+    const r = editList(store, c.req.param('id'), {
+      action: b.action,
+      name: b.name,
+      patterns: b.patterns,
+      hidden: !!b.hidden,
+      tags: b.tags,
+      sources: b.sources,
+    });
     return c.json(r.ok ? { ok: true, deleted: !!r.deleted, message: r.message } : r, r.ok ? 200 : r.status);
   });
   miniApp.notFound((c) => c.json({ ok: false, error: 'Không có đường dẫn này.' }, 404));

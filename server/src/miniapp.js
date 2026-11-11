@@ -1,5 +1,6 @@
 // Trang Mini App quản trị (mở từ bot Telegram). Mọi dữ liệu lấy qua /tg/api kèm initData, không dùng cookie.
 // Tên danh sách do người dùng app gửi lên: luôn đưa vào trang bằng textContent, không ghép HTML.
+import { TAGS } from './tags.js';
 
 const CSS = `
 :root{--bg:var(--tg-theme-secondary-bg-color,#f1f2f5);--card:var(--tg-theme-section-bg-color,var(--tg-theme-bg-color,#fff));
@@ -28,6 +29,9 @@ button.danger{color:var(--bad);border-color:var(--bad)}button:disabled{opacity:.
 .item:last-child{border-bottom:0}label.item{margin:0;font-size:inherit;font-weight:400;color:inherit}label.item input{width:20px;height:20px;flex:none}.item .grow{flex:1;min-width:0}.item b{display:block;word-break:break-word}
 .list{padding:0}.empty{text-align:center;color:var(--hint);padding:40px 16px}
 .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:6px 10px;border-radius:99px;border:1px solid var(--line);font-weight:500;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.badge{color:var(--ok);font-weight:600}
 h3{font-size:16px;margin:0 0 4px;word-break:break-word}
 .pv{margin-top:12px;border:1px solid var(--accent);border-radius:12px;padding:12px}
 .sec{font-size:13px;font-weight:600;color:var(--hint);margin:12px 0 2px}
@@ -167,7 +171,23 @@ function previewBox(p, onMerge, onCancel, opts) {
     h('div', { class: 'row' }, mergeBtn, h('button', { onclick: onCancel }, 'Huỷ')));
 }
 
+// Bộ tag cố định (src/tags.js), máy chủ đưa vào trang: [[mã, nhãn], …].
+const TAGS = window.CHANSO_TAGS || [];
+const tagLabel = (t) => (TAGS.find((x) => x[0] === t) || [t, t])[1];
+const tagChips = (tags) => (tags || []).map((t) => h('span', { class: 'tag' }, tagLabel(t)));
+/** Ô chọn tag dạng nút bật/tắt; value() trả mảng mã theo thứ tự TAGS. */
+function tagPicker(selected) {
+  const on = new Set(selected || []);
+  const el = h('div', { class: 'chips' }, TAGS.map(([k, label]) => {
+    const b = h('button', { type: 'button', class: 'chip' + (on.has(k) ? ' on' : '') }, label);
+    b.addEventListener('click', () => { if (on.has(k)) on.delete(k); else on.add(k); b.classList.toggle('on', on.has(k)); });
+    return b;
+  }));
+  return { el, value: () => TAGS.map((x) => x[0]).filter((k) => on.has(k)) };
+}
+
 function subCard(s, targets, maxNumbers) {
+  const tags = tagPicker(s.tags);
   const name = h('input', { type: 'text', maxlength: 80, value: s.name });
   const pats = h('textarea', { rows: Math.min(12, s.patterns.length + 1) });
   pats.value = s.patterns.join('\n');
@@ -190,7 +210,7 @@ function subCard(s, targets, maxNumbers) {
     busy(true);
     err.textContent = '';
     const body = Object.assign({ action }, extra);
-    if (action !== 'reject') Object.assign(body, { name: name.value, patterns: body.patterns || pats.value });
+    if (action !== 'reject') Object.assign(body, { name: name.value, patterns: body.patterns || pats.value, tags: tags.value() });
     if (action === 'merge') body.target = select.value;
     const r = await api('/submissions/' + s.id, body);
     busy(false);
@@ -254,8 +274,12 @@ function subCard(s, targets, maxNumbers) {
   card.append(...[
     h('h2', {}, s.name, h('span', { class: 'tag' }, s.countryCode)),
     h('div', { class: 'hint' }, '#' + s.id + ' · ' + s.counts + ' · gửi ngày ' + s.createdOn),
+    h('div', { class: 'hint' },
+      s.verified ? h('span', { class: 'badge' }, '✓ Máy đã xác thực') : 'Chưa xác thực máy',
+      s.scanCount ? ' · ' + s.scanCount + ' dãy từ ảnh chụp' : ''),
     s.numberCount > maxNumbers ? h('div', { class: 'warn' }, 'Vượt giới hạn ' + fmt(maxNumbers) + ' số: bớt dãy trước khi duyệt.') : null,
     h('label', {}, 'Tên danh sách'), name,
+    h('label', {}, 'Tag (gộp thì thêm tag này vào danh sách đích)'), tags.el,
     h('label', {}, 'Dãy số (mỗi dòng một dãy, sửa được trước khi duyệt)'), pats,
     h('div', { class: 'row' }, btn('Duyệt', 'primary', () => act('approve')), btn('Từ chối', 'danger', () => act('reject'))),
     select ? h('div', { class: 'row' }, select, btn('Xem trước khi gộp', '', () => preview())) : null,
@@ -341,7 +365,7 @@ async function renderLists() {
   view.replaceChildren(h('div', { class: 'card list' }, d.lists.map((l) =>
     h('div', { class: 'item', onclick: () => { openList = l.id; render(); window.scrollTo(0, 0); } },
       h('div', { class: 'grow' },
-        h('b', {}, l.name, l.hidden ? h('span', { class: 'tag' }, 'ẩn') : null, l.numberCount > d.maxNumbers ? h('span', { class: 'tag' }, 'vượt giới hạn') : null),
+        h('b', {}, l.name, ...tagChips(l.tags), l.hidden ? h('span', { class: 'tag' }, 'ẩn') : null, l.numberCount > d.maxNumbers ? h('span', { class: 'tag' }, 'vượt giới hạn') : null),
         h('div', { class: 'hint' }, '#' + l.id + ' · ' + l.countryCode + ' · ' + l.patternCount + ' dãy · ' + fmt(l.numberCount) + ' số · ' + fmt(l.userCount) + ' lượt tải · v' + l.version)),
       h('span', { class: 'hint' }, '›')))));
 }
@@ -354,11 +378,16 @@ async function renderList(id) {
   const pats = h('textarea', { rows: Math.min(18, l.patternCount + 2) });
   pats.value = l.patterns.join('\n');
   const hidden = h('input', { type: 'checkbox', checked: l.hidden });
+  const tags = tagPicker(l.tags);
+  const sources = h('textarea', { rows: 3 });
+  sources.style.minHeight = '70px';
+  sources.value = (l.sources || []).map((x) => x.title + ' | ' + x.url).join('\n');
+  const st = d.stats || {};
   const err = h('div', { class: 'err' });
   const save = async (action) => {
     if (action === 'delete' && !(await confirmBox('Xoá hẳn danh sách “' + l.name + '”?'))) return;
     err.textContent = '';
-    const r = await api('/lists/' + encodeURIComponent(l.id), { action, name: name.value, patterns: pats.value, hidden: hidden.checked });
+    const r = await api('/lists/' + encodeURIComponent(l.id), { action, name: name.value, patterns: pats.value, hidden: hidden.checked, tags: tags.value(), sources: sources.value });
     if (!r.ok) { haptic('error'); err.textContent = r.error; return; }
     haptic('success');
     toast(r.message);
@@ -369,7 +398,10 @@ async function renderList(id) {
   view.replaceChildren(h('div', { class: 'card' },
     h('h1', {}, l.name, h('span', { class: 'tag' }, l.countryCode)),
     h('div', { class: 'hint' }, '#' + l.id + ' · phiên bản ' + l.version + ' · ' + l.patternCount + ' dãy · ' + fmt(l.numberCount) + ' số · ' + fmt(l.userCount) + ' lượt tải · cập nhật ' + l.updatedAt.slice(0, 10)),
+    h('div', { class: 'hint' }, 'Xác minh: ' + fmt(st.reporters || 0) + ' người báo · ' + fmt(st.verified || 0) + ' máy đã xác thực · ' + fmt(st.scans || 0) + ' máy gửi từ ảnh chụp'),
     h('label', {}, 'Tên danh sách'), name,
+    h('label', {}, 'Tag'), tags.el,
+    h('label', {}, 'Nguồn trên internet (mỗi dòng "tiêu đề | https://…" hoặc chỉ đường dẫn)'), sources,
     h('label', {}, 'Dãy số (đổi dãy thì phiên bản tăng 1, app sẽ thấy bản mới)'), pats,
     h('label', { class: 'check' }, hidden, 'Ẩn khỏi app'),
     h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => save('save') }, 'Lưu'), h('button', { class: 'danger', onclick: () => save('delete') }, 'Xoá')),
@@ -394,6 +426,7 @@ export function miniAppPage() {
 <title>Quản trị Chanso</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>${CSS}</style>
+<script>window.CHANSO_TAGS = ${JSON.stringify(TAGS)};</script>
 </head>
 <body>
 <nav class="tabs"><button data-tab="queue">Hàng chờ <span id="qn"></span></button><button data-tab="repeats">Số trùng</button><button data-tab="lists">Danh sách</button></nav>
