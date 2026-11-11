@@ -72,13 +72,38 @@ CREATE TABLE IF NOT EXISTS migrations (
   id         TEXT PRIMARY KEY,
   applied_at TEXT NOT NULL
 );
+
+-- Khoá Apple App Attest đã đăng ký (src/appattest.js): mỗi lần cài app một khoá ngẫu nhiên do chip bảo mật tạo,
+-- không gắn với tên, số điện thoại hay Apple ID. Dùng để đếm số máy thật khác nhau đã gửi một dãy.
+CREATE TABLE IF NOT EXISTS attest_keys (
+  key_id      TEXT PRIMARY KEY,           -- base64, = SHA-256 của khoá công khai
+  public_key  TEXT NOT NULL,              -- PEM
+  counter     INTEGER NOT NULL DEFAULT 0, -- bộ đếm của lần ký gần nhất, chống phát lại
+  environment TEXT NOT NULL,              -- production | development
+  created_on  TEXT NOT NULL               -- YYYY-MM-DD
+);
 `;
+
+// Cột thêm sau bản đầu; CREATE TABLE IF NOT EXISTS không thêm cột cho bảng đã có.
+const COLUMNS = [
+  ['lists', 'tags', "TEXT NOT NULL DEFAULT '[]'"], // JSON mảng mã tag (src/tags.js)
+  ['lists', 'sources', "TEXT NOT NULL DEFAULT '[]'"],  // JSON [{ title, url }]: nguồn trên internet
+  ['submissions', 'tags', "TEXT NOT NULL DEFAULT '[]'"],
+  ['submissions', 'origins', "TEXT NOT NULL DEFAULT '{}'"], // JSON { dãy: scan | manual | community }
+  ['submissions', 'verified', 'INTEGER NOT NULL DEFAULT 0'],
+  ['reports', 'origin', 'TEXT'],                       // scan | manual | community | NULL (app cũ)
+  ['reports', 'device', 'TEXT'],                       // mã máy đã xác thực (deviceTag), NULL nếu chưa xác thực
+];
 
 export function openDb(path) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  for (const [table, col, def] of COLUMNS) {
+    const has = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
+    if (!has) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  }
   return new Store(db);
 }
 
@@ -99,6 +124,8 @@ function rowToList(r) {
     userCount: r.downloads,
     version: r.version,
     hidden: !!r.hidden,
+    tags: JSON.parse(r.tags ?? '[]'),
+    sources: JSON.parse(r.sources ?? '[]'),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -111,6 +138,9 @@ function rowToSubmission(r) {
     name: r.name,
     countryCode: r.country_code,
     patterns: JSON.parse(r.patterns),
+    tags: JSON.parse(r.tags ?? '[]'),
+    origins: JSON.parse(r.origins ?? '{}'),
+    verified: !!r.verified,
     createdOn: r.created_on,
   };
 }
@@ -141,7 +171,7 @@ export class Store {
   publicLists(countryCode) {
     return this.db
       .prepare(
-        `SELECT id, name, country_code, pattern_count, number_count, downloads, version, updated_at
+        `SELECT id, name, country_code, pattern_count, number_count, downloads, version, updated_at, tags
            FROM lists WHERE country_code = ? AND hidden = 0 AND number_count <= ?
           ORDER BY downloads DESC, name COLLATE NOCASE, CAST(id AS INTEGER)`,
       )
@@ -155,6 +185,7 @@ export class Store {
         userCount: r.downloads,
         version: r.version,
         updatedAt: r.updated_at,
+        tags: JSON.parse(r.tags),
       }));
   }
 
@@ -213,14 +244,15 @@ export class Store {
     });
   }
 
-  createList({ id = this.nextListId(), name, countryCode, patterns }) {
+  createList({ id = this.nextListId(), name, countryCode, patterns, tags = [], sources = [] }) {
     const now = isoNow();
     this.db
       .prepare(
-        `INSERT INTO lists (id, name, country_code, patterns, pattern_count, number_count, version, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+        `INSERT INTO lists (id, name, country_code, patterns, pattern_count, number_count, version, tags, sources, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
       )
-      .run(id, name, countryCode, JSON.stringify(patterns), patterns.length, numberCount(patterns), now, now);
+      .run(id, name, countryCode, JSON.stringify(patterns), patterns.length, numberCount(patterns),
+        JSON.stringify(tags), JSON.stringify(sources), now, now);
     return this.getList(id);
   }
 
@@ -228,21 +260,25 @@ export class Store {
    * Sửa tên / dãy số / ẩn hiện. `version` chỉ tăng khi dãy số đổi (app dựa vào đó để biết có bản mới).
    * Trả về danh sách sau khi sửa, hoặc null nếu không có.
    */
-  updateList(id, { name, patterns, hidden }) {
+  updateList(id, { name, patterns, hidden, tags, sources }) {
     const cur = this.getList(id);
     if (!cur) return null;
     const next = {
       name: name ?? cur.name,
       patterns: patterns ?? cur.patterns,
       hidden: hidden ?? cur.hidden,
+      tags: tags ?? cur.tags,
+      sources: sources ?? cur.sources,
     };
-    const contentChanged = JSON.stringify(next.patterns) !== JSON.stringify(cur.patterns);
-    const changed = contentChanged || next.name !== cur.name || next.hidden !== cur.hidden;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const contentChanged = !same(next.patterns, cur.patterns);
+    const changed = contentChanged || next.name !== cur.name || next.hidden !== cur.hidden ||
+      !same(next.tags, cur.tags) || !same(next.sources, cur.sources);
     if (!changed) return cur;
     this.db
       .prepare(
         `UPDATE lists SET name = ?, patterns = ?, pattern_count = ?, number_count = ?,
-                          version = version + ?, hidden = ?, updated_at = ?
+                          version = version + ?, hidden = ?, tags = ?, sources = ?, updated_at = ?
           WHERE id = ?`,
       )
       .run(
@@ -252,6 +288,8 @@ export class Store {
         numberCount(next.patterns),
         contentChanged ? 1 : 0,
         next.hidden ? 1 : 0,
+        JSON.stringify(next.tags),
+        JSON.stringify(next.sources),
         isoNow(),
         id,
       );
@@ -286,7 +324,11 @@ export class Store {
   // ---- Hàng chờ ----
 
   /** Thêm bản gửi. Trả về mã bản gửi, hoặc false nếu đã có bản chờ duyệt giống hệt. */
-  addSubmission({ name, countryCode, patterns }) {
+  /**
+   * origins: { dãy: scan | manual | community } (app cũ không gửi). device: mã máy đã xác thực App Attest
+   * (deviceTag trong appattest.js) hoặc null. Cùng một máy gửi nhiều lần vẫn chỉ tính là một người trong thống kê.
+   */
+  addSubmission({ name, countryCode, patterns, tags = [], origins = {}, device = null }) {
     const fp = fingerprint(countryCode, patterns);
     const dup = this.db.prepare('SELECT 1 FROM submissions WHERE fingerprint = ?').get(fp);
     if (dup) return false;
@@ -294,14 +336,15 @@ export class Store {
     return this.tx(() => {
       const r = this.db
         .prepare(
-          'INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on) VALUES (?, ?, ?, ?, ?)',
+          `INSERT INTO submissions (name, country_code, patterns, fingerprint, created_on, tags, origins, verified)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .run(name, countryCode, JSON.stringify(patterns), fp, today);
+        .run(name, countryCode, JSON.stringify(patterns), fp, today, JSON.stringify(tags), JSON.stringify(origins), device ? 1 : 0);
       const batch = Number(r.lastInsertRowid);
       const add = this.db.prepare(
-        'INSERT OR IGNORE INTO reports (batch, country_code, pattern, reported_on) VALUES (?, ?, ?, ?)',
+        'INSERT OR IGNORE INTO reports (batch, country_code, pattern, reported_on, origin, device) VALUES (?, ?, ?, ?, ?, ?)',
       );
-      for (const p of patterns) add.run(batch, countryCode, p, today);
+      for (const p of patterns) add.run(batch, countryCode, p, today, origins[p] ?? null, device);
       const cutoff = new Date(Date.now() - REPORT_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
       this.db.prepare('DELETE FROM reports WHERE reported_on < ?').run(cutoff);
       return batch;
@@ -310,7 +353,8 @@ export class Store {
 
   /** Mọi dòng thống kê (cùng nước nếu có countryCode): [{ batch, countryCode, pattern, reportedOn }]. */
   reports(countryCode) {
-    const sql = 'SELECT batch, country_code AS countryCode, pattern, reported_on AS reportedOn FROM reports';
+    const sql =
+      'SELECT batch, country_code AS countryCode, pattern, reported_on AS reportedOn, origin, device FROM reports';
     return countryCode
       ? this.db.prepare(sql + ' WHERE country_code = ?').all(countryCode)
       : this.db.prepare(sql).all();
@@ -326,6 +370,27 @@ export class Store {
 
   getSubmission(id) {
     return rowToSubmission(this.db.prepare('SELECT * FROM submissions WHERE id = ?').get(id));
+  }
+
+  // ---- Khoá App Attest ----
+
+  getAttestKey(keyId) {
+    const r = this.db.prepare('SELECT * FROM attest_keys WHERE key_id = ?').get(keyId);
+    return r ? { keyId: r.key_id, publicKey: r.public_key, counter: r.counter, environment: r.environment } : null;
+  }
+
+  addAttestKey({ keyId, publicKey, environment }) {
+    this.db
+      .prepare(
+        `INSERT INTO attest_keys (key_id, public_key, counter, environment, created_on) VALUES (?, ?, 0, ?, ?)
+         ON CONFLICT(key_id) DO NOTHING`,
+      )
+      .run(keyId, publicKey, environment, isoNow().slice(0, 10));
+  }
+
+  /** Ghi bộ đếm mới nếu lớn hơn bộ đếm đã lưu. Trả về false nếu không lớn hơn (assertion bị phát lại). */
+  bumpAttestCounter(keyId, counter) {
+    return this.db.prepare('UPDATE attest_keys SET counter = ? WHERE key_id = ? AND counter < ?').run(counter, keyId, counter).changes > 0;
   }
 
   // ---- Tin nhắn Telegram ----

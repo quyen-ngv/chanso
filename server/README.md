@@ -16,9 +16,11 @@ Ngày theo ISO 8601 dạng `2026-11-07T10:00:00Z`, không có phần mili giây,
 
 | Gọi | Kết quả |
 |---|---|
-| `GET /lists?country=VN` | `200` `[{id, name, countryCode, patternCount, numberCount, userCount, version, updatedAt}]`: các danh sách đã duyệt, không bị ẩn, trong giới hạn số, của nước đó. Thiếu hoặc sai `country` thì `400`. |
-| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt}`. Mỗi lần gọi tính một lượt tải (`userCount`); thêm `?preview=1` khi app chỉ mở xem các dãy bên trong thì không tính. Không có, bị ẩn hoặc vượt giới hạn số thì `404`. |
-| `POST /submissions` | Nhận `{name, countryCode, patterns, appVersion}`, trả `202` `{status: "pending", duplicate, accepted, rejected}`. Sai dữ liệu thì `422`; vượt giới hạn số thì `422` kèm `{error, code: "too_many_numbers", numberCount, maxNumberCount}`; hàng chờ đầy thì `503`. |
+| `GET /lists?country=VN` | `200` `[{id, name, countryCode, patternCount, numberCount, userCount, version, updatedAt, tags, reporters, verified, scans, sourceCount}]`: các danh sách đã duyệt, không bị ẩn, trong giới hạn số, của nước đó. Huy hiệu xác minh tính lại tối đa mỗi phút. Thiếu hoặc sai `country` thì `400`. |
+| `GET /lists/{id}` | `200` `{id, name, countryCode, version, patterns, updatedAt, tags, sources: [{title, url}], reporters, verified, scans, patternStats: {dãy: {reporters, verified, scans}}}`. Mỗi lần gọi tính một lượt tải (`userCount`); thêm `?preview=1` khi app chỉ mở xem các dãy bên trong thì không tính. Không có, bị ẩn hoặc vượt giới hạn số thì `404`. |
+| `POST /submissions` | Nhận `{name, countryCode, patterns, appVersion, tags?, origins?: {dãy: scan\|manual\|community}, challenge?}`, có thể kèm header `X-Chanso-Key-Id` + `X-Chanso-Assertion` (App Attest ký SHA-256 của body). Trả `202` `{status: "pending", duplicate, accepted, rejected, verified, attestError?}`; xác thực hỏng (`unknown_key`, `invalid`, `challenge`) vẫn nhận bản gửi, chỉ không tính là máy đã xác thực. Sai dữ liệu thì `422`; vượt giới hạn số thì `422` kèm `{error, code: "too_many_numbers", numberCount, maxNumberCount}`; hàng chờ đầy thì `503`. |
+| `GET /attest/challenge` | `200` `{challenge}`: dùng một lần, hết hạn sau 5 phút, chỉ giữ trong bộ nhớ. |
+| `POST /attest` | Nhận `{keyId, attestation, challenge}` (clientDataHash = SHA-256 của challenge), kiểm chuỗi chứng chỉ về Apple App Attestation Root CA, App ID `46G9SW9UYL.buzz.livyatan.chanso`, nonce, keyId. Đúng thì `200` và lưu khoá công khai; sai thì `400` `{code: "attest_invalid" \| "challenge"}`. |
 
 **Mã danh sách** (`id`) là số tăng dần `"1"`, `"2"`, … nhưng trả dạng chuỗi JSON (app đọc `id` là `String`). Mã không bao giờ dùng lại, kể cả khi danh sách bị xoá, vì app giữ mã của danh sách đã tải để nhận bản cập nhật.
 
@@ -28,12 +30,19 @@ Luật dãy số (giống app): chữ số và `x` (một chữ số bất kỳ)
 
 ### Giới hạn số mỗi danh sách
 
-Mỗi danh sách nở ra **tối đa 10.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`), và mỗi dãy vẫn tối đa 6 chữ `x`. Đo trên iPhone (iOS 27.2), 10 triệu số nạp xong sau khoảng 82 giây; app Chanso giới hạn tổng mọi danh sách chặn của người dùng ở 10.000.000 và tự so `numberCount` với chỗ còn trống trước khi tải.
+Mỗi danh sách nở ra **tối đa 100.000.000 số** (`MAX_NUMBERS_PER_LIST` trong `src/patterns.js`), và mỗi dãy tối đa 7 chữ `x` (`MAX_WILDCARDS`). Đo trên iPhone (iOS 27.2), 10 triệu số nạp xong sau khoảng 82 giây; 100 triệu chưa đo. App Chanso mới giới hạn tổng mọi danh sách chặn của người dùng ở 100.000.000 (bản cũ: 10.000.000 và tối đa 6 chữ `x`) và tự so `numberCount` với chỗ còn trống trước khi tải. Bản gửi lên không có tên được lưu tên "Chưa đặt tên" để quản trị viên đặt lại khi duyệt.
 
 - Số nở ra của một dãy = 10^(số chữ `x`): `0241234xxx` là 1.000 số, `024712xxxxx` là 100.000 số, 6 chữ `x` là 1.000.000 số.
 - `numberCount` = tổng số nở ra của các dãy trong danh sách, không trừ phần trùng nhau giữa các dãy. Đây là cận trên của số app thực sự nạp, nên app có thể so trực tiếp với giới hạn của iPhone trước khi tải. `GET /lists` trả đúng con số này.
-- Kiểm tra ở mọi chỗ ghi (vượt 10.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
+- Kiểm tra ở mọi chỗ ghi (vượt 100.000.000 thì từ chối): `POST /submissions`, quản trị duyệt, gộp (tính trên danh sách sau khi gộp) và sửa. Vượt thì từ chối, báo rõ số nở ra và giới hạn.
 - Danh sách có từ trước khi có giới hạn mà vượt thì bị ẩn khỏi `GET /lists`, `GET /lists/{id}` trả `404`, trang quản trị đánh dấu "vượt giới hạn" cho tới khi bớt dãy.
+
+### Tag và huy hiệu xác minh
+
+- **Tag** (`src/tags.js`): bộ cố định `telesale, loan, insurance, real_estate, debt, scam, bank, other`, cùng mã với app. App bắt buộc chọn ít nhất một tag khi chia sẻ; máy chủ không bắt buộc (app cũ không gửi) và bỏ tag lạ. Duyệt thì danh sách mới nhận tag của bản gửi (quản trị viên sửa được); gộp thì thêm tag bản gửi vào danh sách đích.
+- **Nguồn web**: quản trị viên nhập trên trang sửa danh sách, mỗi dòng `tiêu đề | https://…`. Đổi tag hay nguồn không tăng `version` (app không phải tải lại dãy số).
+- **Huy hiệu** (`listStats` trong `src/repeats.js`, từ bảng `reports`): `reporters` = số người đã gửi các dãy của danh sách (tính cả dãy chứa/nằm trong); một máy đã xác thực App Attest tính một lần, bản gửi chưa xác thực mỗi lần tính một. `verified` = số máy khác nhau đã xác thực. `scans` = số máy đã xác thực gửi dãy đó từ ảnh chụp. Chỉ tin dấu "từ ảnh chụp" khi máy đã xác thực, vì app giả có thể gắn dấu tuỳ ý.
+- **App Attest** (`src/appattest.js`): chứng minh bản gửi đến từ app thật trên iPhone thật, không chứng minh ảnh chụp là thật. Simulator và iPhone không hỗ trợ thì gửi như cũ, không xác thực.
 
 ## Trang tĩnh cho App Store
 

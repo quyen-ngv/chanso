@@ -5,7 +5,7 @@
 // Đổi cấu hình (ví dụ bật access log ở proxy) thì phải sửa trang này.
 import { Hono } from 'hono';
 import { html, raw } from 'hono/html';
-import { MAX_NUMBERS_PER_LIST } from './patterns.js';
+import { MAX_NUMBERS_PER_LIST, MAX_WILDCARDS } from './patterns.js';
 
 export const CONTACT_EMAIL = 'ngquangdat13@gmail.com';
 const UPDATED = '2026-11-07';
@@ -87,10 +87,18 @@ export function privacyPage({ adminWeb = false } = {}) {
           <li>tên danh sách bạn đặt,</li>
           <li>mã nước,</li>
           <li>các dãy số chặn (ví dụ <code>0241234xxx</code>),</li>
-          <li>số phiên bản app (máy chủ nhận nhưng không lưu).</li>
+          <li>tag phân loại bạn chọn (ví dụ Bảo hiểm, Lừa đảo),</li>
+          <li>với mỗi dãy, dãy đó lấy từ ảnh chụp màn hình, tự nhập hay từ danh sách cộng đồng,</li>
+          <li>số phiên bản app (máy chủ nhận nhưng không lưu),</li>
+          <li>
+            trên iPhone hỗ trợ: một mã xác thực Apple App Attest, chứng minh bản gửi đến từ app Chanso thật trên một
+            iPhone thật. Mã này dùng một khoá ngẫu nhiên do chip bảo mật tạo cho mỗi lần cài app, không gắn với tên, số
+            điện thoại hay Apple ID của bạn; cài lại app là khoá mới. Máy chủ lưu khoá công khai đó và, cùng các dãy số đã
+            gửi, một mã rút gọn từ khoá để đếm số máy khác nhau đã báo một dãy, không phải để biết bạn là ai.
+          </li>
         </ul>
         <p>
-          App <strong>không</strong> gửi tên của bạn, số điện thoại của bạn, danh bạ hay mã định danh thiết bị. Máy chủ
+          App <strong>không</strong> gửi tên của bạn, số điện thoại của bạn, danh bạ hay mã quảng cáo. Máy chủ
           lưu bản chia sẻ cùng ngày gửi (không có giờ) để người quản trị duyệt; duyệt hoặc từ chối xong thì bản gửi bị
           xoá, danh sách được duyệt trở thành danh sách công khai cho người dùng cùng nước. Để duyệt, máy chủ gửi tên
           danh sách, mã nước và các dãy số tới người quản trị qua Telegram. Mỗi lần tải một danh sách, máy chủ chỉ tăng
@@ -98,8 +106,10 @@ export function privacyPage({ adminWeb = false } = {}) {
         </p>
         <p>
           Để biết số nào bị nhiều người gặp, máy chủ giữ riêng các dãy số đã gửi cùng mã nước và ngày gửi trong tối đa
-          365 ngày, kể cả sau khi bản gửi đã được duyệt hoặc từ chối. Phần này không kèm tên danh sách và không có thông
-          tin nào về người gửi; mỗi lần gửi chỉ được đếm là một lần.
+          365 ngày, kể cả sau khi bản gửi đã được duyệt hoặc từ chối. Phần này không kèm tên danh sách hay thông tin nào
+          về bạn; chỉ kèm dãy đó lấy từ ảnh chụp hay tự nhập và, nếu bản gửi có mã App Attest, mã rút gọn nói trên để một
+          máy gửi nhiều lần chỉ được đếm là một. Số người đã báo, số máy đã xác thực và số dãy lấy từ ảnh chụp được hiện
+          trong app cạnh mỗi danh sách cộng đồng.
         </p>
 
         <h2>Địa chỉ IP và nhật ký máy chủ</h2>
@@ -161,10 +171,19 @@ export function privacyPage({ adminWeb = false } = {}) {
           <li>the list name you type,</li>
           <li>the country code,</li>
           <li>the blocked number patterns (for example <code>0241234xxx</code>),</li>
-          <li>the app version (received but not stored).</li>
+          <li>the category tags you pick (for example Insurance, Scam),</li>
+          <li>for each pattern, whether it came from a screenshot, was typed, or came from a community list,</li>
+          <li>the app version (received but not stored),</li>
+          <li>
+            on supported iPhones: an Apple App Attest code proving the submission comes from the genuine Chanso app on a
+            real iPhone. It uses a random key that the Secure Enclave creates for each app install, not linked to your
+            name, phone number or Apple ID; reinstalling the app creates a new key. The server stores that public key and,
+            with the shared patterns, a short code derived from it to count how many different devices reported a
+            pattern, not to identify you.
+          </li>
         </ul>
         <p>
-          The app does <strong>not</strong> send your name, your phone number, your contacts or any device identifier.
+          The app does <strong>not</strong> send your name, your phone number, your contacts or an advertising identifier.
           The server keeps the shared list with the date (no time) for an administrator to review; after approval or
           rejection the submission is deleted, and an approved list becomes public for users in the same country. For
           review, the server sends the list name, country code and patterns to the administrator via Telegram. Each
@@ -173,7 +192,9 @@ export function privacyPage({ adminWeb = false } = {}) {
         <p>
           To see which numbers many people run into, the server separately keeps the shared patterns with the country
           code and date for up to 365 days, also after the submission is approved or rejected. This part has no list
-          name and nothing about who sent it; each submission only counts as one report.
+          name and nothing about you; only whether each pattern came from a screenshot and, if the submission had an App
+          Attest code, the short code above so one device sending many times counts once. The number of reporters,
+          verified devices and screenshot reports is shown in the app next to each community list.
         </p>
 
         <h2>IP addresses and server logs</h2>
@@ -230,7 +251,7 @@ export function supportPage() {
         <h2>3. Giới hạn ${MAX_VI} số</h2>
         <p>
           Mỗi chữ <code>x</code> nhân số lượng lên 10 lần: <code>0241234xxx</code> là 1.000 số,
-          <code>02412xxxxxx</code> là 1.000.000 số. Tổng mọi danh sách chặn tối đa ${MAX_VI} số, mỗi dãy tối đa 6 chữ
+          <code>02412xxxxxx</code> là 1.000.000 số. Tổng mọi danh sách chặn tối đa ${MAX_VI} số, mỗi dãy tối đa ${MAX_WILDCARDS} chữ
           <code>x</code>. Nạp nhiều số vào iPhone mất thời gian (10 triệu số khoảng một phút rưỡi), hãy giữ app mở tới khi
           xong.
         </p>
@@ -270,7 +291,7 @@ export function supportPage() {
         <p>
           Each <code>x</code> multiplies the count by 10: <code>0241234xxx</code> is 1,000 numbers,
           <code>02412xxxxxx</code> is 1,000,000. All your block lists together can hold up to ${MAX_EN} numbers, with at
-          most 6 <code>x</code> per pattern. Loading many numbers into iPhone takes a while (10 million takes about a
+          most ${MAX_WILDCARDS} <code>x</code> per pattern. Loading many numbers into iPhone takes a while (10 million takes about a
           minute and a half); keep the app open until it finishes.
         </p>
 

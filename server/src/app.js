@@ -12,8 +12,9 @@ import { appStoreRoutes } from './appstore.js';
  * telegram: kết quả createTelegram() (tuỳ chọn) — báo tin, webhook /telegram và Mini App /tg.
  * appStoreVerify: thay hàm kiểm chữ ký App Store (chỉ dùng trong kiểm thử).
  * adminPin: chỉ khi truyền vào mới có trang web /admin (đăng nhập PIN). Mặc định tắt, quản trị qua Telegram.
+ * attest: { appId, rootPem } thay cho App Attest thật (chỉ dùng trong kiểm thử).
  */
-export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify } = {}) {
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest } = {}) {
   const app = new Hono();
   const events = telegram?.events ?? NO_EVENTS;
   const strict = secureHeaders();
@@ -29,7 +30,7 @@ export function createApp(store, { adminPin, sessionSecret, secureCookie = true,
 
   const adminWeb = adminPin !== undefined;
   app.route('/', pageRoutes({ adminWeb }));
-  app.route('/api/v1', apiRoutes(store, { maxPending, events }));
+  app.route('/api/v1', apiRoutes(store, { maxPending, events, attest }));
   // Apple gọi khi có người mua/hoàn tiền; có bot Telegram thì báo tin.
   app.route('/appstore', appStoreRoutes({
     bundleId: 'buzz.livyatan.chanso',

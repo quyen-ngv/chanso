@@ -1,6 +1,7 @@
 // Xử lý hàng chờ và sửa danh sách, dùng chung cho trang /admin, nút trong tin nhắn Telegram và Mini App.
 import { cleanPatterns, compactPatterns, describeCounts, numberCount, numberLimitError, splitPatternText } from './patterns.js';
 import { cleanName } from './api.js';
+import { cleanTags, parseSources } from './tags.js';
 
 /** Sự kiện để báo ra ngoài (Telegram). Mặc định không làm gì. */
 export const NO_EVENTS = {
@@ -172,7 +173,8 @@ function tally(plan) {
 
 /**
  * Duyệt / gộp / từ chối một bản gửi.
- * input: { action: 'approve' | 'merge' | 'reject', name?, patterns?: string | string[], target?, version? }
+ * input: { action: 'approve' | 'merge' | 'reject', name?, patterns?: string | string[], tags?, target?, version? }
+ * Tag: duyệt thì dùng tags (thiếu thì tag của bản gửi); gộp thì thêm tag của bản gửi vào danh sách đích.
  * Thiếu name/patterns thì dùng đúng nội dung người dùng gửi (nút trong tin nhắn Telegram).
  * Gộp có `version` (từ lúc xem trước) mà danh sách đã sang phiên bản khác thì báo 409 để xem trước lại.
  * Dãy nằm trọn trong dãy khác bị bỏ khi duyệt và khi gộp.
@@ -203,7 +205,8 @@ export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } =
     const limitErr = numberLimitError(kept);
     if (limitErr) return { ok: false, status: 422, error: limitErr };
     const list = store.tx(() => {
-      const l = store.createList({ name, countryCode: sub.countryCode, patterns: kept });
+      const tags = input.tags === undefined ? sub.tags : cleanTags(input.tags);
+      const l = store.createList({ name, countryCode: sub.countryCode, patterns: kept, tags });
       store.deleteSubmission(sub.id);
       return l;
     });
@@ -221,7 +224,8 @@ export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } =
   if (stale) return stale;
   if (plan.limitError) return { ok: false, status: 422, error: plan.limitError };
   const list = store.tx(() => {
-    const l = store.updateList(plan.target.id, { patterns: plan.after });
+    const tags = cleanTags([...plan.target.tags, ...sub.tags]);
+    const l = store.updateList(plan.target.id, { patterns: plan.after, tags });
     store.deleteSubmission(sub.id);
     return l;
   });
@@ -238,7 +242,8 @@ export function resolveSubmission(store, id, input, { events = NO_EVENTS, by } =
 
 /**
  * Lưu hoặc xoá một danh sách đã duyệt.
- * input: { action: 'save' | 'delete', name, patterns: string | string[], hidden: boolean }
+ * input: { action: 'save' | 'delete', name, patterns: string | string[], hidden: boolean, tags?, sources?: string }
+ * tags / sources thiếu thì giữ nguyên (Mini App Telegram chưa sửa hai mục này).
  */
 export function editList(store, id, input) {
   const list = store.getList(String(id));
@@ -256,7 +261,14 @@ export function editList(store, id, input) {
   const { kept, dropped } = compactPatterns(valid);
   const limitErr = numberLimitError(kept);
   if (limitErr) return { ok: false, status: 422, error: limitErr };
-  const updated = store.updateList(list.id, { name, patterns: kept, hidden: !!input.hidden });
+  let sources;
+  if (input.sources !== undefined) {
+    const parsed = parseSources(input.sources);
+    if (parsed.error) return { ok: false, status: 422, error: parsed.error };
+    sources = parsed.sources;
+  }
+  const tags = input.tags === undefined ? undefined : cleanTags(input.tags);
+  const updated = store.updateList(list.id, { name, patterns: kept, hidden: !!input.hidden, tags, sources });
   const message =
     (updated.version !== list.version ? `Đã lưu, phiên bản ${updated.version}` : 'Đã lưu (dãy số không đổi)') +
     `${droppedNote(dropped.length)}.`;

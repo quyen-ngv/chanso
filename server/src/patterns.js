@@ -1,13 +1,14 @@
 // Dãy số: chuỗi chữ số và `x` (x = một chữ số bất kỳ), dạng nội địa như người dùng gõ.
-// Cùng luật với app (Sources/Shared/BlockPattern.swift): tối đa 6 chữ x.
+// Cùng luật với app (Sources/Shared/BlockPattern.swift): tối đa 7 chữ x (bản app cũ chỉ nhận 6).
 
 export const MIN_LENGTH = 6;
 export const MAX_LENGTH = 13;
-export const MAX_WILDCARDS = 6;
+export const MAX_WILDCARDS = 7;
 export const MAX_PATTERNS_PER_LIST = 2000;
-// Tổng số mà một danh sách nở ra (mỗi chữ x nhân 10). Đo trên iPhone (iOS 27.2): 10 triệu số nạp xong
-// sau khoảng 82 giây; app Chanso giới hạn tổng mọi danh sách chặn ở 10.000.000, nên một danh sách không vượt mức đó.
-export const MAX_NUMBERS_PER_LIST = 10_000_000;
+// Tổng số mà một danh sách nở ra (mỗi chữ x nhân 10). App Chanso giới hạn tổng mọi danh sách chặn ở
+// 100.000.000 (bản cũ: 10.000.000 và tự chặn tải nếu vượt), nên một danh sách không vượt mức đó.
+// Đo trên iPhone (iOS 27.2): 10 triệu số nạp xong sau khoảng 82 giây; 100 triệu chưa đo.
+export const MAX_NUMBERS_PER_LIST = 100_000_000;
 
 /** Bỏ khoảng trắng, dấu chấm, gạch; đổi X/*\/#/? thành x. Không bỏ dấu + (dạng quốc tế bị từ chối). */
 export function normalizePattern(input) {

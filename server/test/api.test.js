@@ -32,9 +32,11 @@ const form = (cookie, data) => ({
 });
 
 test('kiểm tra dãy số', () => {
-  const { valid, invalid } = cleanPatterns(['0241 234 XXX', '0241-234-xxx', '12345', '0xxxxxxx', '+84912345678', '09123456789012']);
-  assert.deepEqual(valid, ['0241234xxx']);
+  const { valid, invalid } = cleanPatterns(['0241 234 XXX', '0241-234-xxx', '12345', '0xxxxxxxx', '+84912345678', '09123456789012', '0241xxxxxxx']);
+  // 7 chữ x (10 triệu số) được, 8 chữ x thì không.
+  assert.deepEqual(valid, ['0241234xxx', '0241xxxxxxx']);
   assert.equal(invalid.length, 4);
+  assert.match(invalid.find((i) => i.input === '0xxxxxxxx').reason, /tối đa 7 chữ x/);
 });
 
 test('GET /lists trả tóm tắt đúng trường', async () => {
@@ -45,7 +47,8 @@ test('GET /lists trả tóm tắt đúng trường', async () => {
   assert.equal(lists.length, 3);
   for (const l of lists) {
     assert.deepEqual(Object.keys(l).sort(), [
-      'countryCode', 'id', 'name', 'numberCount', 'patternCount', 'updatedAt', 'userCount', 'version',
+      'countryCode', 'id', 'name', 'numberCount', 'patternCount', 'reporters', 'scans', 'sourceCount', 'tags',
+      'updatedAt', 'userCount', 'verified', 'version',
     ]);
     assert.equal(l.countryCode, 'VN');
     assert.match(l.updatedAt, ISO);
@@ -58,7 +61,10 @@ test('GET /lists/{id} kèm patterns và đếm lượt tải', async () => {
   const { app } = setup();
   const res = await app.request('/api/v1/lists/1');
   const d = await res.json();
-  assert.deepEqual(Object.keys(d).sort(), ['countryCode', 'id', 'name', 'patterns', 'updatedAt', 'version']);
+  assert.deepEqual(Object.keys(d).sort(), [
+    'countryCode', 'id', 'name', 'patternStats', 'patterns', 'reporters', 'scans', 'sources', 'tags', 'updatedAt',
+    'verified', 'version',
+  ]);
   assert.ok(d.patterns.includes('024712xxxxx'));
   const [l] = (await (await app.request('/api/v1/lists?country=VN')).json()).filter((x) => x.id === d.id);
   assert.equal(l.userCount, 1);
@@ -79,7 +85,11 @@ test('POST /submissions vào hàng chờ, không lưu appVersion', async () => {
   assert.deepEqual(s.patterns, ['0901234xxx']);
   assert.ok(!JSON.stringify(store.db.prepare('SELECT * FROM submissions').all()).includes('1.0'));
   assert.equal((await post({ name: 'Thử', countryCode: 'VN', patterns: ['abc'] })).status, 422);
-  assert.equal((await post({ name: '', countryCode: 'VN', patterns: ['0901234xxx'] })).status, 422);
+  // Tên không bắt buộc ở máy chủ (app cũ): bỏ trống hoặc thiếu thì lưu tên tạm.
+  assert.equal((await post({ name: '   ', countryCode: 'VN', patterns: ['0901235xxx'] })).status, 202);
+  assert.equal((await post({ countryCode: 'VN', patterns: ['0901236xxx'] })).status, 202);
+  const unnamed = store.pendingSubmissions().filter((x) => x.name === 'Chưa đặt tên');
+  assert.equal(unnamed.length, 2);
   assert.equal((await post({ name: 'a', countryCode: 'VNM', patterns: ['0901234xxx'] })).status, 422);
   // Danh sách mới chưa duyệt thì chưa hiện cho app.
   assert.equal((await (await app.request('/api/v1/lists?country=VN')).json()).length, 3);
@@ -154,11 +164,11 @@ test('PIN: phải đúng 8 chữ số, sai nhiều lần thì bị chặn', asyn
   assert.equal((await tryPin(PIN, '2.2.2.2')).status, 303);
 });
 
-test('giới hạn 10.000.000 số mỗi danh sách', async () => {
+test('giới hạn 100.000.000 số mỗi danh sách', async () => {
   const { app, store } = setup();
   const lists = await (await app.request('/api/v1/lists?country=VN')).json();
   for (const l of lists) {
-    assert.ok(l.numberCount <= 10_000_000, `${l.id}: ${l.numberCount}`);
+    assert.ok(l.numberCount <= 100_000_000, `${l.id}: ${l.numberCount}`);
     const d = await (await app.request(`/api/v1/lists/${l.id}`)).json();
     assert.equal(l.numberCount, d.patterns.reduce((s, p) => s + 10 ** (p.split('x').length - 1), 0));
   }
@@ -169,17 +179,17 @@ test('giới hạn 10.000.000 số mỗi danh sách', async () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Lớn', countryCode: 'VN', patterns, appVersion: '1.0' }),
     });
-  // Mỗi dãy 6 chữ x = 1.000.000 số. Đúng 10.000.000 thì được, hơn thì bị từ chối với lỗi rõ ràng.
-  const million = (n, tail = '1') => Array.from({ length: n }, (_, i) => `09${i}xxxxxx${tail}`);
+  // Mỗi dãy 7 chữ x = 10.000.000 số. Đúng 100.000.000 thì được, hơn thì bị từ chối với lỗi rõ ràng.
+  const million = (n, tail = '1') => Array.from({ length: n }, (_, i) => `09${i}xxxxxxx${tail}`);
   assert.equal((await post(million(10))).status, 202);
   assert.equal((await post([...million(10, '2'), '0912345678'])).status, 422);
   const big = await post(million(11, '3'));
   assert.equal(big.status, 422);
   const body = await big.json();
   assert.equal(body.code, 'too_many_numbers');
-  assert.equal(body.numberCount, 11_000_000);
-  assert.equal(body.maxNumberCount, 10_000_000);
-  assert.match(body.error, /nở ra 11\.000\.000 số, vượt giới hạn 10\.000\.000 số/);
+  assert.equal(body.numberCount, 110_000_000);
+  assert.equal(body.maxNumberCount, 100_000_000);
+  assert.match(body.error, /nở ra 110\.000\.000 số, vượt giới hạn 100\.000\.000 số/);
 
   // Quản trị: duyệt, gộp, sửa đều bị chặn khi vượt.
   const cookie = await login(app);
@@ -188,7 +198,7 @@ test('giới hạn 10.000.000 số mỗi danh sách', async () => {
   let r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'X', patterns: million(11, '4').join('\n') }));
   assert.equal(r.status, 422);
   assert.match(await r.text(), /vượt giới hạn/);
-  // Hà Nội 400.000 + 10.000.000 sau khi gộp thì vượt.
+  // Hà Nội 400.000 + 100.000.000 sau khi gộp thì vượt.
   r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'merge', target: '1', patterns: million(10, '4').join('\n') }));
   assert.equal(r.status, 422);
   assert.equal(store.getList('1').version, 1);
@@ -196,11 +206,11 @@ test('giới hạn 10.000.000 số mỗi danh sách', async () => {
   assert.equal(r.status, 422);
   assert.equal(store.getList('2').version, 1);
   // Trong giới hạn thì duyệt được.
-  r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'Mười triệu', patterns: million(10, '4').join('\n') }));
+  r = await app.request(`http://t/admin/submissions/${sub.id}`, form(cookie, { action: 'approve', name: 'Trăm triệu', patterns: million(10, '4').join('\n') }));
   assert.equal(r.status, 303);
 
   // Danh sách cũ đã vượt (có từ trước khi có giới hạn) thì app không thấy, không tải được.
-  store.db.prepare("UPDATE lists SET number_count = 11000000 WHERE id = '2'").run();
+  store.db.prepare("UPDATE lists SET number_count = 110000000 WHERE id = '2'").run();
   const ids = (await (await app.request('/api/v1/lists?country=VN')).json()).map((l) => l.id);
   assert.ok(!ids.includes('2'));
   assert.equal((await app.request('/api/v1/lists/2')).status, 404);
@@ -304,7 +314,7 @@ test('trang /privacy và /support song ngữ', async () => {
   const sup = await app.request('/support');
   assert.equal(sup.status, 200);
   const t = await sup.text();
-  for (const s of ['Chặn cuộc gọi &amp; Nhận dạng', 'Call Blocking &amp; Identification', 'Gần đây', 'Recents', '10.000.000', '10,000,000', 'Danh bạ', 'Contacts', 'ngquangdat13@gmail.com']) {
+  for (const s of ['Chặn cuộc gọi &amp; Nhận dạng', 'Call Blocking &amp; Identification', 'Gần đây', 'Recents', '100.000.000', '100,000,000', 'Danh bạ', 'Contacts', 'ngquangdat13@gmail.com']) {
     assert.ok(t.includes(s), `support thiếu: ${s}`);
   }
 });

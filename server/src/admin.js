@@ -5,6 +5,22 @@ import { getSignedCookie, setSignedCookie, deleteCookie } from 'hono/cookie';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { numberCount, MAX_NUMBERS_PER_LIST } from './patterns.js';
 import { resolveSubmission, editList, NO_EVENTS } from './moderation.js';
+import { TAGS, sourcesText } from './tags.js';
+import { listStats } from './repeats.js';
+
+/** Ô chọn tag; `tags_present` để phân biệt "bỏ hết tag" với form cũ không có ô tag. */
+const tagBoxes = (selected) => html`<label>Tag phân loại</label>
+  <input type="hidden" name="tags_present" value="1" />
+  <div class="row" style="margin-top:0">
+    ${TAGS.map(
+      ([k, label]) =>
+        html`<label style="font-weight:400;margin:0"
+          ><input type="checkbox" name="tags" value="${k}" ${selected.includes(k) ? 'checked' : ''} /> ${label}</label
+        >`,
+    )}
+  </div>`;
+const formTags = (form) => (form.tags_present ? [form.tags ?? []].flat() : undefined);
+const tagChips = (tags) => tags.map((t) => html` <span class="tag">${TAGS.find(([k]) => k === t)?.[1] ?? t}</span>`);
 
 const COOKIE = 'chanso_admin';
 const SESSION_HOURS = 12;
@@ -126,15 +142,15 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie, events = 
 
   admin.post('/submissions/:id', async (c) => {
     const id = Number(c.req.param('id'));
-    const form = await c.req.parseBody();
+    const form = await c.req.parseBody({ all: true });
     const input = { action: form.action, target: form.target };
-    if (form.action !== 'reject') Object.assign(input, { name: form.name, patterns: form.patterns });
+    if (form.action !== 'reject') Object.assign(input, { name: form.name, patterns: form.patterns, tags: formTags(form) });
     const r = resolveSubmission(store, id, input, { events, by: 'trang web' });
     if (r.ok || r.status === 404) {
       return c.redirect('/admin?msg=' + encodeURIComponent(r.ok ? r.message : r.error), 303);
     }
     if (r.status === 400) return c.text(r.error, 400);
-    const draft = { id, name: form.name, text: form.patterns };
+    const draft = { id, name: form.name, text: form.patterns, tags: formTags(form) };
     return c.html(queuePage(store, { error: r.error, draft }), r.status);
   });
 
@@ -145,19 +161,20 @@ export function adminRoutes(store, { pin, sessionSecret, secureCookie, events = 
   admin.get('/lists/:id', (c) => {
     const list = store.getList(c.req.param('id'));
     if (!list) return c.notFound();
-    return c.html(editPage(list, { msg: c.req.query('msg') }));
+    return c.html(editPage(list, { msg: c.req.query('msg'), stats: listStats(store, [list]).get(list.id) }));
   });
 
   admin.post('/lists/:id', async (c) => {
     const list = store.getList(c.req.param('id'));
     if (!list) return c.notFound();
-    const form = await c.req.parseBody();
+    const form = await c.req.parseBody({ all: true });
     const hidden = form.hidden === 'on';
-    const r = editList(store, list.id, { action: form.action, name: form.name, patterns: form.patterns, hidden });
+    const tags = formTags(form);
+    const r = editList(store, list.id, { action: form.action, name: form.name, patterns: form.patterns, hidden, tags, sources: form.sources });
     if (r.ok && r.deleted) return c.redirect('/admin/lists?msg=' + encodeURIComponent(r.message), 303);
     if (r.ok) return c.redirect(`/admin/lists/${list.id}?msg=` + encodeURIComponent(r.message), 303);
-    const draft = { name: form.name, text: form.patterns, hidden };
-    return c.html(editPage(list, { error: r.error, draft }), r.status);
+    const draft = { name: form.name, text: form.patterns, hidden, tags, sources: form.sources };
+    return c.html(editPage(list, { error: r.error, draft, stats: listStats(store, [list]).get(list.id) }), r.status);
   });
 
   return admin;
@@ -259,15 +276,20 @@ function queuePage(store, { msg, error, draft } = {}) {
         const d = draft?.id === s.id ? draft : null;
         const lists = targets(s.countryCode);
         return html`<form class="card" method="post" action="/admin/submissions/${s.id}">
-          <h2>${s.name} <span class="tag">${s.countryCode}</span></h2>
+          <h2>${s.name} <span class="tag">${s.countryCode}</span>${s.verified ? html` <span class="tag">máy đã xác thực</span>` : ''}</h2>
           <div class="muted">
-            Gửi ngày ${s.createdOn} · ${s.patterns.length} dãy · ${fmt(numberCount(s.patterns))} số
+            Gửi ngày ${s.createdOn} · ${s.patterns.length} dãy · ${fmt(numberCount(s.patterns))} số${
+              Object.values(s.origins).some((o) => o === 'scan')
+                ? ` · ${Object.values(s.origins).filter((o) => o === 'scan').length} dãy từ ảnh chụp`
+                : ''
+            }
           </div>
           ${numberCount(s.patterns) > MAX_NUMBERS_PER_LIST
             ? html`<div class="msg err">Vượt giới hạn ${fmt(MAX_NUMBERS_PER_LIST)} số: bớt dãy trước khi duyệt.</div>`
             : ''}
           <label>Tên danh sách</label>
           <input type="text" name="name" maxlength="80" value="${d ? d.name : s.name}" />
+          ${tagBoxes(d?.tags ?? s.tags)}
           <label>Dãy số (mỗi dòng một dãy, có thể sửa trước khi duyệt)</label>
           <textarea name="patterns" rows="${Math.min(14, s.patterns.length + 1)}">
 ${d ? d.text : s.patterns.join('\n')}</textarea
@@ -313,7 +335,7 @@ function listsPage(store, msg) {
           ${lists.map(
             (l) => html`<tr>
               <td class="muted">#${l.id}</td>
-              <td><a href="/admin/lists/${l.id}">${l.name}</a>${l.hidden ? html` <span class="tag">ẩn</span>` : ''}</td>
+              <td><a href="/admin/lists/${l.id}">${l.name}</a>${l.hidden ? html` <span class="tag">ẩn</span>` : ''}${tagChips(l.tags)}</td>
               <td>${l.countryCode}</td>
               <td>${l.patternCount}</td>
               <td>${fmt(l.numberCount)}${l.numberCount > MAX_NUMBERS_PER_LIST ? html` <span class="tag">vượt giới hạn</span>` : ''}</td>
@@ -327,7 +349,7 @@ function listsPage(store, msg) {
   );
 }
 
-function editPage(list, { msg, error, draft } = {}) {
+function editPage(list, { msg, error, draft, stats } = {}) {
   return layout(
     list.name,
     html`<h1><span class="muted">#${list.id}</span> ${list.name} <span class="tag">${list.countryCode}</span></h1>
@@ -337,6 +359,12 @@ function editPage(list, { msg, error, draft } = {}) {
           Mã <code>${list.id}</code> · phiên bản ${list.version} · ${list.patternCount} dãy ·
           ${fmt(list.numberCount)} số · ${fmt(list.userCount)} lượt tải · cập nhật ${list.updatedAt}
         </div>
+        ${stats
+          ? html`<div class="muted">
+              Xác minh: ${fmt(stats.reporters)} người báo · ${fmt(stats.verified)} máy đã xác thực ·
+              ${fmt(stats.scans)} máy gửi từ ảnh chụp · ${list.sources.length} nguồn web
+            </div>`
+          : ''}
         ${list.numberCount > MAX_NUMBERS_PER_LIST
           ? html`<div class="msg err">
               Danh sách nở ra ${fmt(list.numberCount)} số, vượt giới hạn ${fmt(MAX_NUMBERS_PER_LIST)}: app đang không thấy
@@ -348,6 +376,11 @@ function editPage(list, { msg, error, draft } = {}) {
         <label>Dãy số (mỗi dòng một dãy; tối đa ${fmt(MAX_NUMBERS_PER_LIST)} số khi nở ra; đổi dãy số thì phiên bản tăng 1)</label>
         <textarea name="patterns" rows="${Math.min(20, list.patternCount + 2)}">
 ${draft ? draft.text : list.patterns.join('\n')}</textarea
+        >
+        ${tagBoxes(draft?.tags ?? list.tags)}
+        <label>Nguồn trên internet (mỗi dòng "tiêu đề | https://…" hoặc chỉ đường dẫn; app hiện là "nguồn web")</label>
+        <textarea name="sources" rows="3" style="min-height:72px">
+${draft?.sources ?? sourcesText(list.sources)}</textarea
         >
         <label
           ><input type="checkbox" name="hidden" ${(draft ? draft.hidden : list.hidden) ? 'checked' : ''} /> Ẩn khỏi

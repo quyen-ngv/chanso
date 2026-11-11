@@ -6,6 +6,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js';
 import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
 import { repeatStats } from './repeats.js';
+import { tagLabel } from './tags.js';
 import { miniAppPage } from './miniapp.js';
 
 const fmt = (n) => n.toLocaleString('vi-VN');
@@ -83,6 +84,8 @@ function repeatsText(repeats) {
   return `\n\n🔁 <b>Đã có người khác gửi</b> (tính cả lần này)\n${rows.join('\n')}${more}`;
 }
 
+const scanCount = (sub) => Object.values(sub.origins ?? {}).filter((o) => o === 'scan').length;
+
 function submissionText(sub, repeats = []) {
   const n = numberCount(sub.patterns);
   const shown = sub.patterns
@@ -97,7 +100,11 @@ function submissionText(sub, repeats = []) {
   return (
     `📝 <b>Danh sách mới chờ duyệt</b>\n` +
     `#${sub.id} · <b>${esc(sub.name)}</b> · ${sub.countryCode}\n` +
-    `${describeCounts(sub.patterns)} · gửi ngày ${sub.createdOn}${over}\n\n${shown}${more}` +
+    (sub.tags?.length ? `🏷 ${sub.tags.map((t) => esc(tagLabel(t))).join(', ')}\n` : '') +
+    `${describeCounts(sub.patterns)} · gửi ngày ${sub.createdOn}${over}\n` +
+    `${sub.verified ? '✅ Máy đã xác thực (App Attest)' : '▫️ Chưa xác thực máy'}${
+      scanCount(sub) ? ` · ${scanCount(sub)} dãy từ ảnh chụp` : ''
+    }\n\n${shown}${more}` +
     repeatsText(repeats)
   );
 }

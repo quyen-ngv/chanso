@@ -1,7 +1,7 @@
 // Dữ liệu mẫu cho Việt Nam, nạp khi cơ sở dữ liệu còn trống (tắt bằng SEED=false).
 // Đây là ví dụ để thử app; quản trị viên nên rà lại trước khi mở cho người dùng thật.
 // Mỗi danh sách mẫu nở ra vài trăm nghìn số (mỗi dãy 5 chữ x = 100.000 số), dưới xa MAX_NUMBERS_PER_LIST,
-// để người dùng còn chỗ cho danh sách khác trong giới hạn 10.000.000 số của app.
+// để người dùng còn chỗ cho danh sách khác trong giới hạn tổng số của app (100.000.000 ở bản app mới, 10.000.000 ở bản cũ).
 import { cleanPatterns, numberLimitError } from './patterns.js';
 
 export const SAMPLE_LISTS = [
