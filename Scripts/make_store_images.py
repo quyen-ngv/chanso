@@ -22,7 +22,7 @@ CAPTIONS = {
         "community": "Dùng chung danh sách\ncủa cộng đồng",
         "communityDetail": "Xem rõ từng dãy số\ntrước khi tải về",
         "settings": "Tiếng Việt, tiếng Anh,\nhơn 230 quốc gia",
-        "paywall": "10 triệu số, dùng thử 3 ngày,\nmua một lần 130.000₫",
+        "paywall": "Mua một lần,\ndùng mãi",
     },
     "en": {
         "welcome": "Block up to 10 million\nnuisance numbers",
@@ -36,7 +36,7 @@ CAPTIONS = {
         "community": "Share block lists\nwith the community",
         "communityDetail": "See every pattern\nbefore you download",
         "settings": "Vietnamese, English,\n230+ countries",
-        "paywall": "10 million numbers, 3-day trial,\none-time $4.99",
+        "paywall": "Buy once,\nkeep it forever",
     },
 }
 

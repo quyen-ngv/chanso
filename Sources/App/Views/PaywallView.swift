@@ -9,6 +9,65 @@ struct PaywallView: View {
     var canClose: Bool
 
     var body: some View {
+        Group {
+            if storeKit.justPurchased, let receipt = storeKit.receipt {
+                receiptView(receipt)
+            } else {
+                paywall
+            }
+        }
+        .interactiveDismissDisabled(!canClose || storeKit.justPurchased)
+    }
+
+    /// Mua xong: cảm ơn và biên nhận giao dịch (Guideline 2.1(b): người mua phải thấy xác nhận thanh toán).
+    private func receiptView(_ r: StoreService.Receipt) -> some View {
+        ScreenScaffold(padding: CSSpacing.wideScreenPadding, background: .csCard) {
+            VStack(spacing: 14) {
+                Image(systemName: "checkmark").font(.system(size: 50, weight: .bold)).foregroundStyle(Color.csGreen)
+                    .frame(width: 104, height: 104).background(Color.csGreenTint).clipShape(Circle())
+                Text("Mua thành công").font(CSFont.title).foregroundStyle(Color.csGreen).multilineTextAlignment(.center)
+                Text("Cảm ơn bạn. Chanso bản đầy đủ đã mở khoá, chặn số không giới hạn.")
+                    .font(CSFont.body).foregroundStyle(Color.csTextSecondary).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 40)
+
+            VStack(spacing: 0) {
+                receiptRow("Sản phẩm", r.productName)
+                Divider().overlay(Color.csLine)
+                receiptRow("Số tiền", r.price)
+                Divider().overlay(Color.csLine)
+                receiptRow("Ngày mua", r.date.formatted(date: .abbreviated, time: .shortened))
+                Divider().overlay(Color.csLine)
+                receiptRow("Mã giao dịch", String(r.transactionID))
+            }
+            .background(Color.csBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+
+            Text("Apple cũng gửi hoá đơn tới email tài khoản Apple của bạn.")
+                .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+        } footer: {
+            Button("Xong") {
+                storeKit.justPurchased = false
+                router.showPaywall = false
+                dismiss()
+            }
+            .buttonStyle(LargeButtonStyle())
+        }
+    }
+
+    private func receiptRow(_ title: LocalizedStringKey, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(CSFont.body).foregroundStyle(Color.csTextSecondary)
+            Spacer(minLength: 8)
+            Text(value).font(CSFont.bodySemibold).multilineTextAlignment(.trailing).monospacedDigit()
+        }
+        .padding(EdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var paywall: some View {
         ScreenScaffold(padding: CSSpacing.wideScreenPadding, background: .csCard) {
             HStack {
                 Spacer()
@@ -42,7 +101,7 @@ struct PaywallView: View {
             }
             .padding(.top, 12)
 
-            Text("Các số đã chặn vẫn được giữ nguyên.")
+            Text(trial.isActive ? "Hết dùng thử mà chưa mua thì chặn số sẽ tạm ngưng. Danh sách của bạn vẫn được giữ." : "Chặn số đang tạm ngưng. Mua để bật lại ngay, danh sách của bạn vẫn được giữ.")
                 .font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 .padding(12).background(Color.csBackground).clipShape(RoundedRectangle(cornerRadius: 14))
@@ -74,9 +133,9 @@ struct PaywallView: View {
             }
         }
         .onChange(of: storeKit.isPurchased) { _, purchased in
-            if purchased { router.showPaywall = false; dismiss() }
+            // Khôi phục (hoặc mua ở máy khác) thì đóng luôn; mua ngay tại đây thì ở lại màn biên nhận.
+            if purchased, !storeKit.justPurchased { router.showPaywall = false; dismiss() }
         }
-        .interactiveDismissDisabled(!canClose)
     }
 
     private func benefit(_ text: LocalizedStringKey) -> some View {

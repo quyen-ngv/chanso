@@ -41,12 +41,13 @@ struct RootView: View {
                 case "list": router.go(to: .list)
                 case "settings": router.go(to: .settings)
                 case "paywall": router.showPaywall = true
+                case "receipt": storeKit.showDemoReceipt()
                 default: break
                 }
             }
         }
         .fullScreenCover(isPresented: Binding(
-            get: { settings.hasOnboarded && (isLocked || router.showPaywall) },
+            get: { settings.hasOnboarded && (isLocked || router.showPaywall || storeKit.justPurchased) },
             set: { if !$0 { router.showPaywall = false } }
         )) {
             PaywallView(canClose: !isLocked)

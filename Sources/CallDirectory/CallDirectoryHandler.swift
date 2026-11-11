@@ -23,7 +23,21 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
             context.removeAllBlockingEntries()
         }
 
+        // Hết dùng thử mà chưa mua: xoá mọi số đã nạp, không thêm số nào (danh sách vẫn giữ trong app).
+        guard BlockingAccess.allowsBlocking() else {
+            if context.isIncremental { context.removeAllBlockingEntries() }
+            progress.state = .done
+            progress.added = 0
+            progress.nextIndex = total
+            progress.message = "suspended"
+            progress.updatedAt = Date()
+            progress.write()
+            context.completeRequest()
+            return
+        }
+
         progress.state = .loading
+        progress.message = nil
         progress.updatedAt = Date()
         progress.write()
 

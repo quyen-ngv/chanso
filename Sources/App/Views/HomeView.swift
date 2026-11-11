@@ -73,7 +73,7 @@ struct HomeView: View {
                     if !enabled {
                         Button("Bật trong Cài đặt") { router.go(to: .settings) }
                             .buttonStyle(TextLinkStyle())
-                    } else if !storeKit.isPurchased {
+                    } else if !storeKit.isPurchased, !Demo.isEnabled { // ảnh App Store không được nhắc mua (2.3.7)
                         Button("Còn \(trial.daysLeft) ngày dùng thử · Mua ngay") { router.showPaywall = true }
                             .buttonStyle(TextLinkStyle())
                             .font(CSFont.secondarySemibold)

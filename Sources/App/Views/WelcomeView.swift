@@ -26,13 +26,16 @@ struct WelcomeView: View {
             }
             .padding(.top, 40)
         } footer: {
-            Button("Dùng thử 3 ngày miễn phí") { settings.hasOnboarded = true }
+            // Ảnh chụp cho App Store không được nhắc giá hay "miễn phí" (Guideline 2.3.7), nên chế độ demo ẩn đi.
+            Button(Demo.isEnabled ? "Bắt đầu" : "Dùng thử 3 ngày miễn phí") { settings.hasOnboarded = true }
                 .buttonStyle(LargeButtonStyle())
-            Text("Đủ mọi tính năng trong 3 ngày. Sau đó mua một lần \(storeKit.displayPrice), không thu phí hằng tháng.")
-                .font(CSFont.secondary)
-                .foregroundStyle(Color.csTextSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+            if !Demo.isEnabled {
+                Text("Đủ mọi tính năng trong 3 ngày. Sau đó mua một lần \(storeKit.displayPrice), không thu phí hằng tháng.")
+                    .font(CSFont.secondary)
+                    .foregroundStyle(Color.csTextSecondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
     }

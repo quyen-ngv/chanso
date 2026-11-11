@@ -5,7 +5,7 @@ import Combine
 /// Mua một lần (non-consumable) qua StoreKit 2.
 @MainActor
 final class StoreService: ObservableObject {
-    static let productID = "buzz.livyatan.chanso.full"
+    nonisolated static let productID = "buzz.livyatan.chanso.full"
     private static let purchasedKey = "chanso.purchased"
 
     @Published private(set) var product: Product?
@@ -15,6 +15,17 @@ final class StoreService: ObservableObject {
     @Published private(set) var busyAction: Action?
     var isBusy: Bool { busyAction != nil }
     @Published var lastError: String?
+
+    /// Biên nhận của giao dịch mua bản đầy đủ: hiện ngay sau khi mua (Guideline 2.1(b)) và trong Cài đặt.
+    struct Receipt: Equatable {
+        var productName: String
+        var price: String
+        var date: Date
+        var transactionID: UInt64
+    }
+    @Published private(set) var receipt: Receipt?
+    /// Vừa mua xong trong lần mở app này: paywall chuyển sang màn biên nhận thay vì đóng im lặng.
+    @Published var justPurchased = false
 
     private var updates: Task<Void, Never>?
 
@@ -46,6 +57,7 @@ final class StoreService: ObservableObject {
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil {
                 owned = true
+                receipt = makeReceipt(t)
             }
         }
         if owned != isPurchased {
@@ -73,6 +85,8 @@ final class StoreService: ObservableObject {
             case .success(let verification):
                 if case .verified(let t) = verification {
                     await t.finish()
+                    receipt = makeReceipt(t)
+                    justPurchased = true
                     isPurchased = true
                     UserDefaults.standard.set(true, forKey: Self.purchasedKey)
                 }
@@ -82,6 +96,20 @@ final class StoreService: ObservableObject {
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    /// Chỉ chế độ demo: hiện màn biên nhận để chụp ảnh và kiểm tra giao diện.
+    func showDemoReceipt() {
+        guard Demo.isEnabled else { return }
+        receipt = Receipt(productName: L("Chanso bản đầy đủ"), price: displayPrice, date: Date(), transactionID: 2000000912345678)
+        justPurchased = true
+    }
+
+    private func makeReceipt(_ t: Transaction) -> Receipt {
+        Receipt(productName: product?.displayName ?? L("Chanso bản đầy đủ"),
+                price: product?.displayPrice ?? displayPrice,
+                date: t.purchaseDate,
+                transactionID: t.originalID)
     }
 
     func restore() async {

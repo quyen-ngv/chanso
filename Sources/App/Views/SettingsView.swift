@@ -42,6 +42,10 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Bản đầy đủ").font(CSFont.bodySemibold)
                             Text("Đã mua, cảm ơn bạn.").font(CSFont.secondary).foregroundStyle(Color.csTextSecondary)
+                            if let r = storeKit.receipt {
+                                Text("Mua ngày \(r.date.formatted(date: .abbreviated, time: .omitted)) · mã \(String(r.transactionID))")
+                                    .font(CSFont.small).foregroundStyle(Color.csTextSecondary).monospacedDigit()
+                            }
                         }
                         Spacer()
                         Image(systemName: "checkmark").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.csGreen)

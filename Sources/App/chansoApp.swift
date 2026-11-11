@@ -8,6 +8,8 @@ struct ChansoApp: App {
     @StateObject private var storeKit = StoreService()
     @StateObject private var router = Router()
     @StateObject private var settings = AppSettings()
+    @StateObject private var gate = BlockingGate()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         LanguageManager.apply()
@@ -24,13 +26,32 @@ struct ChansoApp: App {
                 .environmentObject(storeKit)
                 .environmentObject(router)
                 .environmentObject(settings)
+                .environmentObject(gate)
                 .preferredColorScheme(.light)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .task {
                     await storeKit.load()
                     await callDirectory.refreshStatus()
+                    await syncAccess()
+                }
+                .onChange(of: storeKit.isPurchased) { _, _ in Task { await syncAccess() } }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    Task {
+                        await storeKit.refreshEntitlements()
+                        await syncAccess()
+                    }
                 }
         }
+        // Lớp 2 của BlockingGate: iOS gọi khi cho app chạy nền sau lúc hết dùng thử.
+        .backgroundTask(.appRefresh(BlockingGate.refreshTaskID)) {
+            await BlockingGate.backgroundCheck()
+        }
+    }
+
+    /// Hết dùng thử mà chưa mua thì tạm ngưng chặn, mua thì bật lại (BlockingGate).
+    private func syncAccess() async {
+        await gate.sync(purchased: storeKit.isPurchased, trialEnd: trial.endDate, callDirectory: callDirectory)
     }
 }
 

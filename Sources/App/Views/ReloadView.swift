@@ -5,6 +5,8 @@ struct ReloadView: View {
     @EnvironmentObject private var store: BlockStore
     @EnvironmentObject private var callDirectory: CallDirectoryService
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var storeKit: StoreService
+    @EnvironmentObject private var trial: TrialManager
 
     var job: ReloadJob
 
@@ -159,6 +161,10 @@ struct ReloadView: View {
             try await callDirectory.reload(expectedTotal: total)
             store.markReloaded(count: total)
             phase = .done
+            // Lần chặn đầu trong lúc dùng thử: xin quyền thông báo để báo trước khi hết hạn (BlockingGate lớp 3).
+            if !storeKit.isPurchased, trial.isActive, !Demo.isEnabled {
+                await BlockingGate.scheduleTrialNotifications(trialEnd: trial.endDate, askPermission: true)
+            }
         } catch {
             phase = .failed(error.localizedDescription)
         }

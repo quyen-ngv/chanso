@@ -21,6 +21,8 @@ enum AppGroup {
     static var numbersURL: URL { containerURL.appendingPathComponent("numbers.bin") }
     /// Tiến độ nạp số do extension ghi, app đọc để vẽ vòng tiến độ.
     static var progressURL: URL { containerURL.appendingPathComponent("progress.json") }
+    /// Quyền chặn (đã mua / hạn dùng thử) do app ghi, extension đọc. Xem BlockingAccess.
+    static var accessURL: URL { containerURL.appendingPathComponent("access.json") }
 
     static func ensureContainer() {
         try? FileManager.default.createDirectory(at: containerURL, withIntermediateDirectories: true)

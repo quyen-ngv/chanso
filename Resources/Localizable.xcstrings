@@ -311,6 +311,16 @@
         }
       }
     },
+    "Apple cũng gửi hoá đơn tới email tài khoản Apple của bạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple also emails a receipt to your Apple Account address."
+          }
+        }
+      }
+    },
     "Bạn chưa gõ số.": {
       "localizations": {
         "en": {
@@ -422,6 +432,16 @@
         }
       }
     },
+    "Bắt đầu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        }
+      }
+    },
     "Bắt đầu chặn cuộc gọi": {
       "localizations": {
         "en": {
@@ -489,6 +509,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chanso %@ · All data stays on your phone."
+          }
+        }
+      }
+    },
+    "Chanso bản đầy đủ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chanso Full"
           }
         }
       }
@@ -719,6 +749,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Block this number"
+          }
+        }
+      }
+    },
+    "Chặn số sẽ tạm ngưng. Mở Chanso để mua và chặn tiếp, danh sách của bạn vẫn được giữ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocking will pause. Open Chanso to buy and keep blocking. Your lists are kept."
+          }
+        }
+      }
+    },
+    "Chặn số đang tạm ngưng. Mua để bật lại ngay, danh sách của bạn vẫn được giữ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocking is paused. Buy to turn it back on right away. Your lists are kept."
           }
         }
       }
@@ -965,6 +1015,16 @@
         }
       }
     },
+    "Còn 1 ngày dùng thử": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 day of trial left"
+          }
+        }
+      }
+    },
     "Có người xem trước khi đăng": {
       "localizations": {
         "en": {
@@ -991,6 +1051,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The same number called %lld times"
+          }
+        }
+      }
+    },
+    "Cảm ơn bạn. Chanso bản đầy đủ đã mở khoá, chặn số không giới hạn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you. Chanso Full is unlocked with unlimited blocking."
           }
         }
       }
@@ -1348,6 +1418,16 @@
         }
       }
     },
+    "Hết dùng thử mà chưa mua thì chặn số sẽ tạm ngưng. Danh sách của bạn vẫn được giữ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you don't buy after the trial, blocking pauses. Your lists are kept."
+          }
+        }
+      }
+    },
     "Hết dùng thử · trả một lần %@": {
       "localizations": {
         "en": {
@@ -1489,12 +1569,42 @@
         }
       }
     },
+    "Mua Chanso để tiếp tục chặn số làm phiền sau khi hết dùng thử.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy Chanso to keep blocking unwanted numbers after the trial."
+          }
+        }
+      }
+    },
     "Mua bản đầy đủ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Buy full version"
+          }
+        }
+      }
+    },
+    "Mua ngày %@ · mã %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bought %@ · ID %@"
+          }
+        }
+      }
+    },
+    "Mua thành công": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase complete"
           }
         }
       }
@@ -1515,6 +1625,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server returned an error (%lld). Please try again later."
+          }
+        }
+      }
+    },
+    "Mã giao dịch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction ID"
           }
         }
       }
@@ -1575,6 +1695,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open the **Phone** app and tap **Recents**."
+          }
+        }
+      }
+    },
+    "Ngày mua": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase date"
           }
         }
       }
@@ -1720,6 +1850,16 @@
         }
       }
     },
+    "Sản phẩm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Product"
+          }
+        }
+      }
+    },
     "Sẽ chặn mọi số bắt đầu bằng %@": {
       "localizations": {
         "en": {
@@ -1806,6 +1946,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Numbers are usually %lld to %lld digits long."
+          }
+        }
+      }
+    },
+    "Số tiền": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
           }
         }
       }
