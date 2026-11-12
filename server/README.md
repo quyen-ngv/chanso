@@ -184,6 +184,12 @@ Cloudflare tự tạo bản ghi DNS `CNAME chanso → <tunnel-id>.cfargotunnel.c
 
 Lưu ý: cloudflared đang là tiến trình con của tcbs-agent (`run.py`), nên khi tcbs-agent dừng thì `chanso.livyatan.buzz` cũng không vào được (dịch vụ chanso vẫn chạy).
 
+### Cache (máy chủ và Cloudflare)
+
+- Huy hiệu xác minh tính trong worker thread (`src/statscache.js`, `src/stats-worker.js`), chỉ tính lại khi dữ liệu đổi (`store.rev`). Đang tính thì trả bản cũ.
+- `/lists` và `/lists/:id` trả câu trả lời dựng sẵn kèm `ETag`; `If-None-Match` khớp thì trả 304.
+- Cloudflare: Cache Rule "chanso lists 60s" ở zone livyatan.buzz (Caching → Cache Rules) giữ `GET /api/v1/lists` theo `Cache-Control: public, max-age=60` của máy chủ, khoá cache gồm `?country=`. Danh sách mới hoặc huy hiệu mới có thể chậm tối đa 60 giây mới hiện trong app. **Không** cache `/lists/:id` ở Cloudflare vì máy chủ cần đếm lượt tải.
+
 ### 3. Kiểm tra
 
 ```bash
