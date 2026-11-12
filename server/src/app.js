@@ -14,9 +14,10 @@ import { mergeEvents } from './push.js';
  * appStoreVerify: thay hàm kiểm chữ ký App Store (chỉ dùng trong kiểm thử).
  * adminPin: chỉ khi truyền vào mới có trang web /admin (đăng nhập PIN). Mặc định tắt, quản trị qua Telegram.
  * attest: { appId, rootPem } thay cho App Attest thật (chỉ dùng trong kiểm thử).
+ * stats: createStatsCache() (tuỳ chọn); mặc định tính huy hiệu ngay trong tiến trình.
  * push: kết quả createPush() (tuỳ chọn); có Telegram thì truyền push.events vào createTelegram({ extraEvents }) thay vì ở đây.
  */
-export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest, push } = {}) {
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest, push, stats } = {}) {
   const app = new Hono();
   const events = telegram?.events ?? mergeEvents(NO_EVENTS, push?.events);
   const strict = secureHeaders();
@@ -32,7 +33,7 @@ export function createApp(store, { adminPin, sessionSecret, secureCookie = true,
 
   const adminWeb = adminPin !== undefined;
   app.route('/', pageRoutes({ adminWeb }));
-  app.route('/api/v1', apiRoutes(store, { maxPending, events, attest }));
+  app.route('/api/v1', apiRoutes(store, { maxPending, events, attest, ...(stats && { stats }) }));
   // Apple gọi khi có người mua/hoàn tiền; có bot Telegram thì báo tin.
   app.route('/appstore', appStoreRoutes({
     bundleId: 'buzz.livyatan.chanso',

@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { NO_EVENTS } from './moderation.js';
 import { cleanPatterns, normalizePattern, numberCount, numberLimitError, MAX_NUMBERS_PER_LIST, MAX_PATTERNS_PER_LIST } from './patterns.js';
 import { cleanTags, ORIGINS } from './tags.js';
-import { listStats } from './repeats.js';
+import { createStatsCache } from './statscache.js';
 import { challengeStore, deviceTag, verifyAssertion, verifyAttestation } from './appattest.js';
 import { createHash } from 'node:crypto';
 
@@ -32,40 +32,55 @@ function cleanOrigins(input, valid) {
 }
 
 const sha256 = (b) => createHash('sha256').update(b).digest();
-const STATS_TTL_MS = 60_000;
+/** ETag của một câu trả lời JSON. */
+const etagOf = (body) => '"' + createHash('sha1').update(body).digest('base64url').slice(0, 22) + '"';
+/** Cloudflare có thể đổi ETag thành dạng yếu (W/"…") khi nén, nên so cả hai dạng. */
+const matches = (header, etag) => !!header && header.split(',').some((t) => t.trim().replace(/^W\//, '') === etag);
+const MAX_CACHED_LISTS = 500;
 
 /**
  * API công khai cho app: /api/v1
  * attest: { appId, rootPem, now } để kiểm thử App Attest với chứng chỉ giả; challenges: challengeStore() dùng chung.
  */
-export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest = {}, challenges = challengeStore() } = {}) {
+export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest = {}, challenges = challengeStore(), stats = createStatsCache(store) } = {}) {
   const api = new Hono();
-
-  // Huy hiệu xác minh của mọi danh sách một nước, tính lại tối đa mỗi phút.
-  const statsCache = new Map();
-  const statsFor = (country, lists) => {
-    const hit = statsCache.get(country);
-    if (hit && hit.at > Date.now() - STATS_TTL_MS) return hit.stats;
-    const stats = listStats(store, lists);
-    statsCache.set(country, { at: Date.now(), stats });
-    return stats;
-  };
   const badge = (s) => ({ reporters: s?.reporters ?? 0, verified: s?.verified ?? 0, scans: s?.scans ?? 0 });
 
-  api.get('/lists', (c) => {
+  // Câu trả lời đã dựng sẵn: { key, body, etag }. key đổi khi dữ liệu, huy hiệu hoặc lượt tải đổi.
+  const listsCache = new Map();
+  const detailCache = new Map();
+  const cached = (map, id, key, build) => {
+    const hit = map.get(id);
+    if (hit?.key === key) return hit;
+    if (map.size >= MAX_CACHED_LISTS) map.clear();
+    const body = JSON.stringify(build());
+    const entry = { key, body, etag: etagOf(body) };
+    map.set(id, entry);
+    return entry;
+  };
+  const send = (c, { body, etag }) => {
+    c.header('ETag', etag);
+    if (matches(c.req.header('If-None-Match'), etag)) return c.body(null, 304);
+    return c.body(body, 200, { 'Content-Type': 'application/json; charset=UTF-8' });
+  };
+
+  api.get('/lists', async (c) => {
     const country = String(c.req.query('country') ?? '').toUpperCase();
     if (!COUNTRY_RE.test(country)) {
       return c.json({ error: 'Cần tham số country là mã nước 2 chữ, ví dụ VN.' }, 400);
     }
     c.header('Cache-Control', 'public, max-age=60');
-    const summaries = store.publicLists(country);
-    const full = summaries.length ? store.listsForCountry(country).filter((l) => summaries.some((s) => s.id === l.id)) : [];
-    const stats = statsFor(country, full);
-    const sourceCount = new Map(full.map((l) => [l.id, l.sources.length]));
-    return c.json(summaries.map((s) => ({ ...s, ...badge(stats.get(s.id)), sourceCount: sourceCount.get(s.id) ?? 0 })));
+    const s = await stats.get(country);
+    const key = `${store.rev}|${s.version}|${store.downloadsRev}`;
+    return send(c, cached(listsCache, country, key, () => {
+      const summaries = store.publicLists(country);
+      const full = summaries.length ? store.listsForCountry(country) : [];
+      const sourceCount = new Map(full.map((l) => [l.id, l.sources.length]));
+      return summaries.map((x) => ({ ...x, ...badge(s.stats.get(x.id)), sourceCount: sourceCount.get(x.id) ?? 0 }));
+    }));
   });
 
-  api.get('/lists/:id', (c) => {
+  api.get('/lists/:id', async (c) => {
     const list = store.getList(c.req.param('id'));
     // Danh sách vượt giới hạn (dữ liệu cũ) cũng không cho tải, để app không bị quá tải.
     if (!list || list.hidden || list.numberCount > MAX_NUMBERS_PER_LIST) {
@@ -76,19 +91,22 @@ export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest
       store.countDownload(list.id);
       events.listDownloaded({ ...list, userCount: list.userCount + 1 });
     }
-    const stats = listStats(store, [list]).get(list.id);
-    return c.json({
-      id: list.id,
-      name: list.name,
-      countryCode: list.countryCode,
-      version: list.version,
-      patterns: list.patterns,
-      updatedAt: list.updatedAt,
-      tags: list.tags,
-      sources: list.sources,
-      ...badge(stats),
-      patternStats: stats.patternStats,
-    });
+    const s = await stats.get(list.countryCode);
+    return send(c, cached(detailCache, list.id, `${store.rev}|${s.version}`, () => {
+      const st = s.stats.get(list.id);
+      return {
+        id: list.id,
+        name: list.name,
+        countryCode: list.countryCode,
+        version: list.version,
+        patterns: list.patterns,
+        updatedAt: list.updatedAt,
+        tags: list.tags,
+        sources: list.sources,
+        ...badge(st),
+        patternStats: st?.patternStats ?? {},
+      };
+    }));
   });
 
   // ---- Apple App Attest (src/appattest.js) ----
@@ -166,7 +184,6 @@ export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest
       });
       if (added) {
         events.submissionAdded(store.getSubmission(added));
-        statsCache.delete(countryCode);
       }
       return c.json(
         {

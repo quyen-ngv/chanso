@@ -180,6 +180,14 @@ function rowToSubmission(r) {
 export class Store {
   constructor(db) {
     this.db = db;
+    /** Tăng mỗi lần danh sách hoặc bảng thống kê đổi; cache của API (src/statscache.js) dựa vào đây để biết đã cũ. */
+    this.rev = 0;
+    /** Tăng mỗi lần đếm lượt tải (userCount trong /lists). */
+    this.downloadsRev = 0;
+  }
+
+  touch() {
+    this.rev++;
   }
 
   tx(fn) {
@@ -245,6 +253,7 @@ export class Store {
 
   countDownload(id) {
     this.db.prepare('UPDATE lists SET downloads = downloads + 1 WHERE id = ?').run(id);
+    this.downloadsRev++;
   }
 
   /**
@@ -272,6 +281,7 @@ export class Store {
     return old.map(({ id }) => {
       const next = this.nextListId();
       this.db.prepare('UPDATE lists SET id = ? WHERE id = ?').run(next, id);
+      this.touch();
       return [id, next];
     });
   }
@@ -285,6 +295,7 @@ export class Store {
       )
       .run(id, name, countryCode, JSON.stringify(patterns), patterns.length, numberCount(patterns),
         JSON.stringify(tags), JSON.stringify(sources), now, now);
+    this.touch();
     return this.getList(id);
   }
 
@@ -325,10 +336,12 @@ export class Store {
         isoNow(),
         id,
       );
+    this.touch();
     return this.getList(id);
   }
 
   deleteList(id) {
+    this.touch();
     return this.db.prepare('DELETE FROM lists WHERE id = ?').run(id).changes > 0;
   }
 
@@ -349,6 +362,7 @@ export class Store {
       if (this.db.prepare('SELECT 1 FROM migrations WHERE id = ?').get(id)) return false;
       fn();
       this.db.prepare('INSERT INTO migrations (id, applied_at) VALUES (?, ?)').run(id, isoNow());
+      this.touch();
       return true;
     });
   }
@@ -379,6 +393,7 @@ export class Store {
       for (const p of patterns) add.run(batch, countryCode, p, today, origins[p] ?? null, device);
       const cutoff = new Date(Date.now() - REPORT_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
       this.db.prepare('DELETE FROM reports WHERE reported_on < ?').run(cutoff);
+      this.touch();
       return batch;
     });
   }

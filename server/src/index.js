@@ -9,6 +9,7 @@ import { createTelegram, parseAdminIds } from './telegram.js';
 import { readFileSync } from 'node:fs';
 import { createApns } from './apns.js';
 import { createPush } from './push.js';
+import { createStatsCache, workerCompute } from './statscache.js';
 
 const env = process.env;
 const port = Number(env.PORT ?? 3000);
@@ -55,7 +56,12 @@ const telegram = env.TELEGRAM_BOT_TOKEN
     })
   : null;
 
+// Huy hiệu xác minh: tính trong worker thread, chỉ tính lại khi dữ liệu đổi; tính sẵn cho các nước đang có danh sách.
+const stats = createStatsCache(store, dbPath === ':memory:' ? {} : { compute: workerCompute(dbPath) });
+stats.warm([...new Set(store.allLists().map((l) => l.countryCode))]);
+
 const app = createApp(store, {
+  stats,
   telegram,
   push,
   adminPin,
