@@ -114,3 +114,10 @@ test('worker thread tính huy hiệu giống hệt khi tính trong tiến trình
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('Cache-Control: xem trước cho Cloudflare giữ 60 giây, tải thật thì không', async () => {
+  const { app } = setup();
+  const id = (await (await app.request('http://t/api/v1/lists?country=VN')).json())[0].id;
+  assert.equal((await app.request(`http://t/api/v1/lists/${id}?preview=1`)).headers.get('cache-control'), 'public, max-age=60');
+  assert.equal((await app.request(`http://t/api/v1/lists/${id}`)).headers.get('cache-control'), 'private, no-cache');
+});

@@ -87,7 +87,10 @@ export function apiRoutes(store, { maxPending = 5000, events = NO_EVENTS, attest
       return c.json({ error: 'Không có danh sách này.' }, 404);
     }
     // ?preview=1: app chỉ mở xem các dãy bên trong (ví dụ để phân biệt danh sách trùng tên), không tính lượt tải.
-    if (c.req.query('preview') !== '1') {
+    // Xem trước được Cloudflare giữ 60 giây (Cache Rule "chanso lists 60s"); lần tải thật phải tới máy chủ để đếm lượt tải.
+    const preview = c.req.query('preview') === '1';
+    c.header('Cache-Control', preview ? 'public, max-age=60' : 'private, no-cache');
+    if (!preview) {
       store.countDownload(list.id);
       events.listDownloaded({ ...list, userCount: list.userCount + 1 });
     }

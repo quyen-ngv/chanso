@@ -188,7 +188,7 @@ Lưu ý: cloudflared đang là tiến trình con của tcbs-agent (`run.py`), n�
 
 - Huy hiệu xác minh tính trong worker thread (`src/statscache.js`, `src/stats-worker.js`), chỉ tính lại khi dữ liệu đổi (`store.rev`). Đang tính thì trả bản cũ.
 - `/lists` và `/lists/:id` trả câu trả lời dựng sẵn kèm `ETag`; `If-None-Match` khớp thì trả 304.
-- Cloudflare: Cache Rule "chanso lists 60s" ở zone livyatan.buzz (Caching → Cache Rules) giữ `GET /api/v1/lists` theo `Cache-Control: public, max-age=60` của máy chủ, khoá cache gồm `?country=`. Danh sách mới hoặc huy hiệu mới có thể chậm tối đa 60 giây mới hiện trong app. **Không** cache `/lists/:id` ở Cloudflare vì máy chủ cần đếm lượt tải.
+- Cloudflare: Cache Rule "chanso lists 60s" ở zone livyatan.buzz (Caching → Cache Rules) giữ `GET /api/v1/lists` và `GET /api/v1/lists/:id?preview=1` theo `Cache-Control: public, max-age=60` của máy chủ (khoá cache gồm query). Danh sách mới, huy hiệu mới hay nội dung xem trước có thể chậm tối đa 60 giây. **Không** cache lần tải thật `/lists/:id` (không có `preview=1`, máy chủ gửi `private, no-cache`) vì máy chủ cần đếm lượt tải và app phải nhận ngay bản mới sau thông báo "Danh sách có bản mới".
 
 ### 3. Kiểm tra
 
