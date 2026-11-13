@@ -1,5 +1,5 @@
 // Trang tĩnh cho App Store: /privacy (Chính sách quyền riêng tư) và /support (Hỗ trợ).
-// Mỗi trang có tiếng Việt và tiếng Anh. Nội dung về máy chủ phải khớp cấu hình thật:
+// /privacy có cả tiếng Việt và tiếng Anh trên một trang; Hỗ trợ tách hai địa chỉ: /support (Việt) và /en/support (Anh). Nội dung về máy chủ phải khớp cấu hình thật:
 // - Hono không ghi nhật ký truy cập; cơ sở dữ liệu không có cột IP (src/db.js).
 // - Ra Internet qua Cloudflare Tunnel; cloudflared chỉ ghi lỗi và sự kiện kết nối, không ghi IP người dùng.
 // Đổi cấu hình (ví dụ bật access log ở proxy) thì phải sửa trang này.
@@ -22,6 +22,17 @@ function page(title, description, body) {
       ${body}`,
   });
 }
+
+/** Hai địa chỉ của trang Hỗ trợ: tiếng Việt ở /support, tiếng Anh ở /en/support. */
+const supportAlternates = (base) =>
+  base
+    ? [
+        { hreflang: 'vi', href: base + '/support' },
+        { hreflang: 'en', href: base + '/en/support' },
+        { hreflang: 'x-default', href: base + '/en/support' },
+      ]
+    : [];
+const supportLangs = html`<p class="langs"><a href="/support">Tiếng Việt</a><a href="/en/support">English</a></p>`;
 
 // Cloudflare (Email Address Obfuscation bật cho cả zone) mã hoá email, cần JavaScript mới hiện lại.
 // Bọc email_off để email đọc được cả khi không có JavaScript.
@@ -225,11 +236,14 @@ export function privacyPage({ adminWeb = false } = {}) {
   );
 }
 
-export function supportPage() {
-  return page(
-    'Chanso: Hỗ trợ · Support',
-    'Hỗ trợ Chanso: bật chặn cuộc gọi trong Cài đặt, tìm số từ ảnh chụp, giới hạn số, liên hệ. Chanso support.',
-    html`<section id="vi">
+export function supportPage({ base } = {}) {
+  return shell({
+    title: 'Hỗ trợ Chanso',
+    description: 'Hỗ trợ Chanso: bật chặn cuộc gọi trong Cài đặt, tìm số từ ảnh chụp, giới hạn số, liên hệ.',
+    ...(base && { canonical: base + '/support' }),
+    alternates: supportAlternates(base),
+    body: html`${supportLangs}
+      <section id="vi">
         <h1>Hỗ trợ Chanso</h1>
         <p class="muted">Chanso chặn cuộc gọi làm phiền theo số hoặc theo dãy số (<code>x</code> = một chữ số bất kỳ).</p>
 
@@ -266,8 +280,18 @@ export function supportPage() {
 
         <h2>Liên hệ</h2>
         <p>Gửi email tới ${mail}. Nên kèm đời iPhone, phiên bản iOS và mô tả lỗi (có thể kèm ảnh chụp).</p>
-      </section>
+      </section>`,
+  });
+}
 
+export function supportPageEn({ base } = {}) {
+  return shell({
+    title: 'Chanso Support',
+    description: 'Chanso support: turn on call blocking in Settings, find numbers from a screenshot, the number limit, contact.',
+    lang: 'en',
+    ...(base && { canonical: base + '/en/support' }),
+    alternates: supportAlternates(base),
+    body: html`${supportLangs}
       <section id="en">
         <h1>Chanso Support</h1>
         <p class="muted">Chanso blocks nuisance calls by number or number pattern (<code>x</code> = any digit).</p>
@@ -306,16 +330,17 @@ export function supportPage() {
         <h2>Contact</h2>
         <p>Email ${mail}. Please include your iPhone model, iOS version and a description of the problem (screenshots help).</p>
       </section>`,
-  );
+  });
 }
 
-export function pageRoutes({ adminWeb = false } = {}) {
+export function pageRoutes({ adminWeb = false, base } = {}) {
   const r = new Hono();
   const send = (c, body) => {
     c.header('Cache-Control', 'public, max-age=3600');
     return c.html(body);
   };
   r.get('/privacy', (c) => send(c, privacyPage({ adminWeb })));
-  r.get('/support', (c) => send(c, supportPage()));
+  r.get('/support', (c) => send(c, supportPage({ base })));
+  r.get('/en/support', (c) => send(c, supportPageEn({ base })));
   return r;
 }

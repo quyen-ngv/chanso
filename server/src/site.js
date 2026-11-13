@@ -90,9 +90,9 @@ const CHROME = {
     home: '/en',
     store: APP_STORE_URL_EN,
     locale: 'en_US',
-    nav: [['/en', 'Guide', true], ['/support#en', 'Support', true], ['/', 'Tiếng Việt', false]],
+    nav: [['/en', 'Guide', true], ['/en/support', 'Support', true], ['/', 'Tiếng Việt', false]],
     get: 'Get',
-    foot: [['/en', 'How to block numbers on iPhone'], ['/support#en', 'Support'], ['/privacy#en', 'Privacy'], ['/', 'Tiếng Việt']],
+    foot: [['/en', 'How to block numbers on iPhone'], ['/en/support', 'Support'], ['/privacy#en', 'Privacy'], ['/', 'Tiếng Việt']],
     note: html`iPhone and App Store are trademarks of Apple Inc.`,
   },
 };
@@ -516,6 +516,7 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
       { loc: '/', lastmod },
       { loc: '/en', lastmod },
       { loc: '/support' },
+      { loc: '/en/support' },
     ];
     const xml =
       '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

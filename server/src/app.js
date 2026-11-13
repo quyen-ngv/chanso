@@ -36,7 +36,7 @@ export function createApp(store, { adminPin, sessionSecret, secureCookie = true,
   app.get('/healthz', (c) => c.json({ ok: true }));
 
   const adminWeb = adminPin !== undefined;
-  app.route('/', pageRoutes({ adminWeb }));
+  app.route('/', pageRoutes({ adminWeb, base: publicUrl?.replace(/\/$/, '') }));
   app.route('/api/v1', apiRoutes(store, { maxPending, events, attest, stats }));
   // Apple gọi khi có người mua/hoàn tiền; có bot Telegram thì báo tin.
   app.route('/appstore', appStoreRoutes({

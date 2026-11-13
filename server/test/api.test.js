@@ -300,7 +300,7 @@ test('đổi mã chữ cũ sang mã số một lần', async () => {
   assert.equal(store.allLists().length, 3);
 });
 
-test('trang /privacy và /support song ngữ', async () => {
+test('trang /privacy song ngữ; Hỗ trợ tách /support (Việt) và /en/support (Anh)', async () => {
   const { app } = setup();
   const priv = await app.request('/privacy');
   assert.equal(priv.status, 200);
@@ -314,7 +314,15 @@ test('trang /privacy và /support song ngữ', async () => {
   const sup = await app.request('/support');
   assert.equal(sup.status, 200);
   const t = await sup.text();
-  for (const s of ['Chặn cuộc gọi &amp; Nhận dạng', 'Call Blocking &amp; Identification', 'Gần đây', 'Recents', '100.000.000', '100,000,000', 'Danh bạ', 'Contacts', 'ngquangdat13@gmail.com']) {
+  for (const s of ['Chặn cuộc gọi &amp; Nhận dạng', 'Gần đây', '100.000.000', 'Danh bạ', 'ngquangdat13@gmail.com', 'href="/en/support"']) {
     assert.ok(t.includes(s), `support thiếu: ${s}`);
   }
+  assert.ok(!t.includes('Call Blocking'));
+  const en = await app.request('/en/support');
+  assert.equal(en.status, 200);
+  const e = await en.text();
+  for (const s of ['<html lang="en">', 'Call Blocking &amp; Identification', 'Recents', '100,000,000', 'Contacts', 'ngquangdat13@gmail.com', 'href="/support"']) {
+    assert.ok(e.includes(s), `support tiếng Anh thiếu: ${s}`);
+  }
+  assert.ok(!e.includes('Gần đây'));
 });
