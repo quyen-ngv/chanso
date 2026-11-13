@@ -63,6 +63,8 @@ Mỗi danh sách nở ra **tối đa 100.000.000 số** (`MAX_NUMBERS_PER_LIST` 
 | `GET /so/{số hoặc dãy}` | Tra một số: nằm trong dãy của danh sách công khai thì `200`, không có thì `404`. Luôn `noindex`, và `robots.txt` chặn `/so`. `/so?q=…` và cách viết có dấu chuyển về địa chỉ chuẩn. Không tính lượt tải. |
 | `GET /sitemap.xml`, `GET /robots.txt` | Sitemap chỉ có trang chủ, `/en`, `/support` và `/en/support`. |
 
+**Tự nhận ngôn ngữ theo nước.** Vào `/` hoặc `/support` từ IP ngoài Việt Nam (header `CF-IPCountry` của Cloudflare) thì được chuyển (`302`) sang `/en` hoặc `/en/support`. Không có header hoặc không rõ nước thì giữ bản tiếng Việt. Trình thu thập (Googlebot…) không bị chuyển, để bản tiếng Việt vẫn được lập chỉ mục. Liên kết "Tiếng Việt" ở bản tiếng Anh dùng `?hl=vi` để không bị chuyển ngược lại. Máy chủ chỉ đọc mã nước, không thấy và không lưu IP. Cần bật IP Geolocation ở Cloudflare (mặc định bật).
+
 **Không đăng danh sách số lên web.** Phần lớn dãy số lấy từ nguồn khác, nên không có trang nào liệt kê tên danh sách hay các dãy; trang chỉ trả lời từng số khi có người tra. Địa chỉ gốc cho canonical và sitemap lấy từ `PUBLIC_URL`. Sau khi triển khai, gửi `https://chanso.livyatan.buzz/sitemap.xml` trong Google Search Console.
 
 ## Trang tĩnh cho App Store

@@ -321,7 +321,7 @@ test('trang /privacy song ngữ; Hỗ trợ tách /support (Việt) và /en/supp
   const en = await app.request('/en/support');
   assert.equal(en.status, 200);
   const e = await en.text();
-  for (const s of ['<html lang="en">', 'Call Blocking &amp; Identification', 'Recents', '100,000,000', 'Contacts', 'ngquangdat13@gmail.com', 'href="/support"']) {
+  for (const s of ['<html lang="en">', 'Call Blocking &amp; Identification', 'Recents', '100,000,000', 'Contacts', 'ngquangdat13@gmail.com', 'href="/support?hl=vi"']) {
     assert.ok(e.includes(s), `support tiếng Anh thiếu: ${s}`);
   }
   assert.ok(!e.includes('Gần đây'));

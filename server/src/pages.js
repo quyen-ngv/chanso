@@ -6,7 +6,7 @@
 import { Hono } from 'hono';
 import { html } from 'hono/html';
 import { MAX_NUMBERS_PER_LIST, MAX_WILDCARDS } from './patterns.js';
-import { shell } from './site.js';
+import { PER_VIEWER_CACHE, prefersEnglish, shell, toEnglish } from './site.js';
 
 export const CONTACT_EMAIL = 'ngquangdat13@gmail.com';
 const UPDATED = '2026-11-07';
@@ -32,7 +32,7 @@ const supportAlternates = (base) =>
         { hreflang: 'x-default', href: base + '/en/support' },
       ]
     : [];
-const supportLangs = html`<p class="langs"><a href="/support">Tiếng Việt</a><a href="/en/support">English</a></p>`;
+const supportLangs = html`<p class="langs"><a href="/support?hl=vi">Tiếng Việt</a><a href="/en/support">English</a></p>`;
 
 // Cloudflare (Email Address Obfuscation bật cho cả zone) mã hoá email, cần JavaScript mới hiện lại.
 // Bọc email_off để email đọc được cả khi không có JavaScript.
@@ -340,7 +340,11 @@ export function pageRoutes({ adminWeb = false, base } = {}) {
     return c.html(body);
   };
   r.get('/privacy', (c) => send(c, privacyPage({ adminWeb })));
-  r.get('/support', (c) => send(c, supportPage({ base })));
+  r.get('/support', (c) => {
+    if (prefersEnglish(c)) return toEnglish(c, '/en/support');
+    c.header('Cache-Control', PER_VIEWER_CACHE);
+    return c.html(supportPage({ base }));
+  });
   r.get('/en/support', (c) => send(c, supportPageEn({ base })));
   return r;
 }

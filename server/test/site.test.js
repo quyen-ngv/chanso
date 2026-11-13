@@ -57,6 +57,26 @@ test('trang chủ tiếng Anh ở /en, hai bản trỏ hreflang sang nhau', asyn
   assert.match(await (await get(app, '/sitemap.xml')).text(), /<loc>https:\/\/example\.test\/en<\/loc>/);
 });
 
+test('tự nhận ngôn ngữ theo nước của IP: ngoài Việt Nam được chuyển sang bản tiếng Anh', async () => {
+  const { app } = setup();
+  const go = (path, country, ua) =>
+    app.request('http://t' + path, { headers: { ...(country && { 'CF-IPCountry': country }), ...(ua && { 'User-Agent': ua }) } });
+  const us = await go('/', 'US');
+  assert.equal(us.status, 302);
+  assert.equal(us.headers.get('location'), '/en');
+  assert.match(us.headers.get('cache-control'), /no-store/);
+  assert.equal((await go('/support', 'JP')).headers.get('location'), '/en/support');
+  // Ở Việt Nam, không rõ nước, không có header, hoặc tự chọn ?hl=vi: giữ bản tiếng Việt.
+  for (const cc of ['VN', 'XX', 'T1', undefined]) assert.equal((await go('/', cc)).status, 200);
+  assert.equal((await go('/?hl=vi', 'US')).status, 200);
+  assert.equal((await go('/support?hl=vi', 'US')).status, 200);
+  assert.match((await go('/', 'VN')).headers.get('cache-control'), /private/);
+  // Googlebot thu thập từ Mỹ vẫn phải thấy bản tiếng Việt ở /.
+  assert.equal((await go('/', 'US', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).status, 200);
+  // Bản tiếng Anh không chuyển ngược lại.
+  assert.equal((await go('/en', 'VN')).status, 200);
+});
+
 test('không có trang liệt kê số', async () => {
   const { app, scam } = setup();
   assert.equal((await get(app, '/danh-sach')).status, 404);

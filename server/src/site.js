@@ -1,4 +1,5 @@
 // Trang công khai cho máy tìm kiếm (SEO), tiếng Việt:
+//   Người xem có IP ngoài Việt Nam (CF-IPCountry) vào / hoặc /support thì được chuyển sang bản tiếng Anh (prefersEnglish).
 //   /en               bản tiếng Anh của trang chủ (không có ô tra số: kết quả tra chỉ có tiếng Việt)
 //   /                 hướng dẫn "cách chặn số trên iPhone" và giới thiệu app
 //   /so/:q            tra một số (hoặc dãy có chữ x) có nằm trong danh sách đang chặn không; không cho lập chỉ mục
@@ -90,9 +91,9 @@ const CHROME = {
     home: '/en',
     store: APP_STORE_URL_EN,
     locale: 'en_US',
-    nav: [['/en', 'Guide', true], ['/en/support', 'Support', true], ['/', 'Tiếng Việt', false]],
+    nav: [['/en', 'Guide', true], ['/en/support', 'Support', true], ['/?hl=vi', 'Tiếng Việt', false]],
     get: 'Get',
-    foot: [['/en', 'How to block numbers on iPhone'], ['/en/support', 'Support'], ['/privacy#en', 'Privacy'], ['/', 'Tiếng Việt']],
+    foot: [['/en', 'How to block numbers on iPhone'], ['/en/support', 'Support'], ['/privacy#en', 'Privacy'], ['/?hl=vi', 'Tiếng Việt']],
     note: html`iPhone and App Store are trademarks of Apple Inc.`,
   },
 };
@@ -275,6 +276,30 @@ function homePage({ base, lists, patternTotal }) {
   `;
   return shell({ title, description, canonical: base + '/', ld, ogType: 'article', alternates: homeAlternates(base), body });
 }
+
+/** Trình thu thập của máy tìm kiếm và mạng xã hội: luôn thấy đúng trang ở địa chỉ được hỏi, không bị chuyển. */
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|inspection/i;
+
+/**
+ * Người xem có nên được chuyển sang bản tiếng Anh không: Cloudflare cho biết IP của họ ở ngoài Việt Nam
+ * (header CF-IPCountry). Máy chủ chỉ đọc mã nước Cloudflare gửi kèm, không thấy và không lưu IP.
+ * Không có header hoặc không rõ nước (XX, T1) thì giữ bản tiếng Việt. ?hl=vi là người xem tự chọn tiếng Việt.
+ */
+export function prefersEnglish(c) {
+  if (c.req.query('hl') === 'vi') return false;
+  if (BOT_RE.test(c.req.header('User-Agent') ?? '')) return false;
+  const country = (c.req.header('CF-IPCountry') ?? '').toUpperCase();
+  return /^[A-Z]{2}$/.test(country) && !['VN', 'XX', 'T1'].includes(country);
+}
+
+/** Chuyển sang bản tiếng Anh; không cho cache vì câu trả lời tuỳ nơi người xem đang ở. */
+export function toEnglish(c, path) {
+  c.header('Cache-Control', 'private, no-store');
+  return c.redirect(path, 302);
+}
+
+/** Trang có thể bị chuyển theo nước thì chỉ trình duyệt của người xem được giữ lại, bộ nhớ đệm dùng chung thì không. */
+export const PER_VIEWER_CACHE = 'private, max-age=300';
 
 const homeAlternates = (base) => [
   { hreflang: 'vi', href: base + '/' },
@@ -476,8 +501,10 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
   };
 
   r.get('/', (c) => {
+    if (prefersEnglish(c)) return toEnglish(c, '/en');
     const s = snapshot();
-    return send(c, homePage({ base, lists: s.lists, patternTotal: s.patternTotal }));
+    c.header('Cache-Control', PER_VIEWER_CACHE);
+    return c.html(homePage({ base, lists: s.lists, patternTotal: s.patternTotal }));
   });
 
   r.get('/en', (c) => send(c, homePageEn({ base, lists: snapshot().lists })));
