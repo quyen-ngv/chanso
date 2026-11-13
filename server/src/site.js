@@ -359,7 +359,9 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
     const q = cleanQuery(rawQ);
     if (!q) return c.notFound();
     if (q !== rawQ) return c.redirect(`/so/${q}`, 301);
-    const hits = snapshot().entries.filter((e) => covers(e.pattern, q));
+    // Một dãy có thể nằm trong nhiều danh sách: chỉ hiện một dòng.
+    const seen = new Set();
+    const hits = snapshot().entries.filter((e) => covers(e.pattern, q) && !seen.has(e.pattern) && seen.add(e.pattern));
     // Dãy hẹp (ít chữ x) trước: sát với số đang tra nhất.
     hits.sort((a, b) => wildcards(a.pattern) - wildcards(b.pattern));
     return send(c, numberPage({ q, hits }), hits.length ? 200 : 404);
