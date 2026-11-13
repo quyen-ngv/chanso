@@ -1,4 +1,5 @@
 // Trang công khai cho máy tìm kiếm (SEO), tiếng Việt:
+//   /en               bản tiếng Anh của trang chủ (không có ô tra số: kết quả tra chỉ có tiếng Việt)
 //   /                 hướng dẫn "cách chặn số trên iPhone" và giới thiệu app
 //   /so/:q            tra một số (hoặc dãy có chữ x) có nằm trong danh sách đang chặn không; không cho lập chỉ mục
 //   /sitemap.xml, /robots.txt
@@ -11,6 +12,8 @@ import { MAX_NUMBERS_PER_LIST, normalizePattern, patternError, wildcards } from 
 
 export const APP_STORE_ID = '6831969401';
 export const APP_STORE_URL = `https://apps.apple.com/vn/app/id${APP_STORE_ID}`;
+/** Không ghi mã nước: App Store tự mở đúng cửa hàng của người xem. */
+export const APP_STORE_URL_EN = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 const SITE_NAME = 'Chanso';
 const GOOGLE_VERIFICATION_FILE = 'google4957a185296334da.html';
 /** Ngày đăng bài hướng dẫn ở trang chủ. */
@@ -71,9 +74,33 @@ footer a{color:var(--text);opacity:.8;margin-right:22px}footer p{margin:12px 0 0
 /** JSON-LD an toàn để nhúng trong <script>. */
 const jsonLd = (data) => raw(`<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`);
 
-export function shell({ title, description, canonical, noindex = false, ld = [], ogType = 'website', body }) {
+/** Chữ của thanh trên cùng và chân trang theo ngôn ngữ. */
+const CHROME = {
+  vi: {
+    home: '/',
+    store: APP_STORE_URL,
+    locale: 'vi_VN',
+    nav: [['/', 'Hướng dẫn', true], ['/#tra-so', 'Tra số', false], ['/support', 'Hỗ trợ', true], ['/en', 'English', false]],
+    get: 'Tải về',
+    foot: [['/', 'Cách chặn số trên iPhone'], ['/support', 'Hỗ trợ'], ['/privacy', 'Quyền riêng tư'], ['/en', 'English']],
+    note: html`Kết quả tra số chỉ để tham khảo. Thấy số của bạn bị chặn nhầm? Xem cách liên hệ ở trang
+      <a href="/support">Hỗ trợ</a>. iPhone và App Store là nhãn hiệu của Apple Inc.`,
+  },
+  en: {
+    home: '/en',
+    store: APP_STORE_URL_EN,
+    locale: 'en_US',
+    nav: [['/en', 'Guide', true], ['/support#en', 'Support', true], ['/', 'Tiếng Việt', false]],
+    get: 'Get',
+    foot: [['/en', 'How to block numbers on iPhone'], ['/support#en', 'Support'], ['/privacy#en', 'Privacy'], ['/', 'Tiếng Việt']],
+    note: html`iPhone and App Store are trademarks of Apple Inc.`,
+  },
+};
+
+export function shell({ title, description, canonical, noindex = false, ld = [], ogType = 'website', lang = 'vi', alternates = [], body }) {
+  const t = CHROME[lang];
   return html`<!doctype html>
-    <html lang="vi">
+    <html lang="${lang}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -85,7 +112,8 @@ export function shell({ title, description, canonical, noindex = false, ld = [],
         <meta property="og:site_name" content="${SITE_NAME}" />
         <meta property="og:title" content="${title}" />
         <meta property="og:description" content="${description}" />
-        <meta property="og:locale" content="vi_VN" />
+        ${alternates.map((a) => html`<link rel="alternate" hreflang="${a.hreflang}" href="${a.href}" />`)}
+        <meta property="og:locale" content="${t.locale}" />
         ${noindex || !canonical ? '' : html`<meta property="og:url" content="${canonical}" />`}
         <style>
           ${raw(CSS)}
@@ -95,21 +123,16 @@ export function shell({ title, description, canonical, noindex = false, ld = [],
       <body>
         <header class="top">
           <div class="in">
-            <a class="brand" href="/">Chanso</a>
-            <a class="hide-s" href="/">Hướng dẫn</a>
-            <a href="/#tra-so">Tra số</a>
-            <a class="hide-s" href="/support">Hỗ trợ</a>
-            <a class="get" href="${APP_STORE_URL}">Tải về</a>
+            <a class="brand" href="${t.home}">Chanso</a>
+            ${t.nav.map(([href, text, hide]) => html`<a class="${hide ? 'hide-s' : ''}" href="${href}">${text}</a>`)}
+            <a class="get" href="${t.store}">${t.get}</a>
           </div>
         </header>
         <main>${body}</main>
         <footer>
           <div class="in">
-            <a href="/">Cách chặn số trên iPhone</a><a href="/support">Hỗ trợ</a><a href="/privacy">Quyền riêng tư</a>
-            <p>
-              Kết quả tra số chỉ để tham khảo. Thấy số của bạn bị chặn nhầm? Xem cách liên hệ ở trang
-              <a href="/support">Hỗ trợ</a>. iPhone và App Store là nhãn hiệu của Apple Inc.
-            </p>
+            ${t.foot.map(([href, text]) => html`<a href="${href}">${text}</a>`)}
+            <p>${t.note}</p>
           </div>
         </footer>
       </body>
@@ -250,7 +273,115 @@ function homePage({ base, lists, patternTotal }) {
       <p>${cta()}</p>
     </div>
   `;
-  return shell({ title, description, canonical: base + '/', ld, ogType: 'article', body });
+  return shell({ title, description, canonical: base + '/', ld, ogType: 'article', alternates: homeAlternates(base), body });
+}
+
+const homeAlternates = (base) => [
+  { hreflang: 'vi', href: base + '/' },
+  { hreflang: 'en', href: base + '/en' },
+  { hreflang: 'x-default', href: base + '/en' },
+];
+
+const FAQ_EN = [
+  [
+    'Can iPhone block a whole range of numbers?',
+    'Not on its own. iPhone can block numbers one at a time or silence every unknown caller. With Chanso, typing 0287300xxxx blocks all 10,000 numbers that share that prefix.',
+  ],
+  [
+    'Why do the calls keep coming after I block the number?',
+    'Call centers rent whole ranges and change the last few digits on every call. Blocking the range stops all of them.',
+  ],
+  [
+    'What happens when a blocked number calls?',
+    'Your iPhone does not ring and the call does not show up.',
+  ],
+  [
+    'Does Chanso read my contacts or call history?',
+    'No. Your block list stays on your iPhone.',
+  ],
+];
+
+function homePageEn({ base, lists }) {
+  const title = 'How to block phone numbers on iPhone, including whole number ranges | Chanso';
+  const description =
+    'How to block a number on iPhone, and how to block a whole range of spam numbers at once with Chanso, a call blocker that works by number pattern.';
+  const latest = lists.map((l) => isoDate(l.updatedAt)).sort().pop() || ARTICLE_PUBLISHED;
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'How to block phone numbers on iPhone',
+      inLanguage: 'en',
+      datePublished: ARTICLE_PUBLISHED,
+      dateModified: latest,
+      author: { '@type': 'Organization', name: 'Chanso', url: base + '/en' },
+      publisher: { '@type': 'Organization', name: 'Chanso' },
+      mainEntityOfPage: base + '/en',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_EN.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MobileApplication',
+      name: 'Chanso – Block Nuisance Calls',
+      operatingSystem: 'iOS',
+      applicationCategory: 'UtilitiesApplication',
+      url: base + '/en',
+      downloadUrl: APP_STORE_URL_EN,
+      description: 'Block nuisance calls on iPhone by number or by number pattern.',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: 'How to block a range of phone numbers on iPhone',
+      step: [
+        { '@type': 'HowToStep', name: 'Install Chanso', text: 'Get Chanso from the App Store.' },
+        { '@type': 'HowToStep', name: 'Turn on Chanso in Settings', text: 'Open Settings → Apps → Phone → Call Blocking & Identification and turn on Chanso.' },
+        { '@type': 'HowToStep', name: 'Enter a pattern', text: 'Type the pattern to block, using x for any digit, for example 0287300xxxx.' },
+      ],
+    },
+  ];
+  const get = html`<a class="cta" href="${APP_STORE_URL_EN}">Get Chanso on the App Store</a>`;
+  const body = html`
+    <div class="hero">
+      <h1>How to block phone numbers on iPhone</h1>
+      <p class="lead">Block one number, or block a whole range of spam numbers at once with Chanso.</p>
+      <p>${get}</p>
+      <p class="muted">3-day free trial. Pay once. No account, no ads.</p>
+    </div>
+
+    <h2 id="how">Block a whole range with Chanso</h2>
+    <ol class="steps">
+      <li>Get <a href="${APP_STORE_URL_EN}">Chanso on the App Store</a>.</li>
+      <li>
+        Open <strong>Settings</strong> → <strong>Apps</strong> → <strong>Phone</strong> →
+        <strong>Call Blocking &amp; Identification</strong> and turn on <strong>Chanso</strong>.
+      </li>
+      <li>
+        In the app, type the pattern to block, for example <span class="num">0287300xxxx</span> (each
+        <code>x</code> is any digit), or download a ready-made list.
+      </li>
+    </ol>
+    <p>Call centers keep changing numbers within the same range, so blocking the range is what stops them.</p>
+
+    <h2>Block one number, built into iPhone</h2>
+    <ol class="steps">
+      <li>Open <strong>Phone</strong> and tap <strong>Recents</strong>.</li>
+      <li>Tap <strong>ⓘ</strong> next to the number.</li>
+      <li>Tap <strong>Block Caller</strong>.</li>
+    </ol>
+
+    <h2>Questions</h2>
+    ${FAQ_EN.map(([q, a]) => html`<h3>${q}</h3><p>${a}</p>`)}
+
+    <div class="hero end">
+      <p>${get}</p>
+    </div>
+  `;
+  return shell({ title, description, canonical: base + '/en', ld, ogType: 'article', lang: 'en', alternates: homeAlternates(base), body });
 }
 
 function numberPage({ q, hits }) {
@@ -349,6 +480,8 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
     return send(c, homePage({ base, lists: s.lists, patternTotal: s.patternTotal }));
   });
 
+  r.get('/en', (c) => send(c, homePageEn({ base, lists: snapshot().lists })));
+
   // Ô tra số: /so?q=… chuyển sang địa chỉ chuẩn /so/<số>.
   r.get('/so', (c) => {
     const q = cleanQuery(c.req.query('q'));
@@ -381,6 +514,7 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
     const lastmod = s.lists.map((l) => isoDate(l.updatedAt)).sort().pop();
     const urls = [
       { loc: '/', lastmod },
+      { loc: '/en', lastmod },
       { loc: '/support' },
     ];
     const xml =

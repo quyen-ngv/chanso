@@ -40,6 +40,23 @@ test('trang chủ: bài hướng dẫn, có canonical và JSON-LD, không đăng
   for (const m of t.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(m[1]);
 });
 
+test('trang chủ tiếng Anh ở /en, hai bản trỏ hreflang sang nhau', async () => {
+  const { app } = setup();
+  const r = await get(app, '/en');
+  assert.equal(r.status, 200);
+  const t = await r.text();
+  assert.match(t, /<html lang="en">/);
+  assert.match(t, /<h1>How to block phone numbers on iPhone<\/h1>/);
+  assert.match(t, /<link rel="canonical" href="https:\/\/example\.test\/en"/);
+  assert.match(t, /hreflang="vi" href="https:\/\/example\.test\/"/);
+  assert.doesNotMatch(t, /Máy bàn lừa đảo|02499950012/);
+  for (const m of t.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(m[1]);
+  const vi = await (await get(app, '/')).text();
+  assert.match(vi, /<html lang="vi">/);
+  assert.match(vi, /hreflang="en" href="https:\/\/example\.test\/en"/);
+  assert.match(await (await get(app, '/sitemap.xml')).text(), /<loc>https:\/\/example\.test\/en<\/loc>/);
+});
+
 test('không có trang liệt kê số', async () => {
   const { app, scam } = setup();
   assert.equal((await get(app, '/danh-sach')).status, 404);

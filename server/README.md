@@ -59,8 +59,9 @@ Mỗi danh sách nở ra **tối đa 100.000.000 số** (`MAX_NUMBERS_PER_LIST` 
 | Trang | Nội dung |
 |---|---|
 | `GET /` | Bài hướng dẫn chặn số trên iPhone (chặn một số, tắt tiếng số lạ, chặn cả dãy bằng Chanso), ô tra số, câu hỏi thường gặp. Có JSON-LD `Article`, `FAQPage`, `HowTo`, `MobileApplication`. |
+| `GET /en` | Bản tiếng Anh của trang chủ. Hai bản trỏ `hreflang` sang nhau; không có ô tra số vì kết quả tra chỉ có tiếng Việt. |
 | `GET /so/{số hoặc dãy}` | Tra một số: nằm trong dãy của danh sách công khai thì `200`, không có thì `404`. Luôn `noindex`, và `robots.txt` chặn `/so`. `/so?q=…` và cách viết có dấu chuyển về địa chỉ chuẩn. Không tính lượt tải. |
-| `GET /sitemap.xml`, `GET /robots.txt` | Sitemap chỉ có trang chủ và `/support`. |
+| `GET /sitemap.xml`, `GET /robots.txt` | Sitemap chỉ có trang chủ, `/en` và `/support`. |
 
 **Không đăng danh sách số lên web.** Phần lớn dãy số lấy từ nguồn khác, nên không có trang nào liệt kê tên danh sách hay các dãy; trang chỉ trả lời từng số khi có người tra. Địa chỉ gốc cho canonical và sitemap lấy từ `PUBLIC_URL`. Sau khi triển khai, gửi `https://chanso.livyatan.buzz/sitemap.xml` trong Google Search Console.
 
