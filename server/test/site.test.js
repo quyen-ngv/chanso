@@ -86,6 +86,7 @@ test('sitemap và robots', async () => {
   const x = await (await get(app, '/sitemap.xml')).text();
   assert.match(x, /<loc>https:\/\/example\.test\/<\/loc>/);
   assert.doesNotMatch(x, /\/so\/|danh-sach|0287300|0241111/);
+  assert.equal(await (await get(app, '/google4957a185296334da.html')).text(), 'google-site-verification: google4957a185296334da.html');
   const rb = await (await get(app, '/robots.txt')).text();
   assert.match(rb, /Sitemap: https:\/\/example\.test\/sitemap\.xml/);
   assert.match(rb, /Disallow: \/api\//);

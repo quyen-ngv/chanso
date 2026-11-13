@@ -12,6 +12,7 @@ import { MAX_NUMBERS_PER_LIST, normalizePattern, patternError, wildcards } from 
 export const APP_STORE_ID = '6831969401';
 export const APP_STORE_URL = `https://apps.apple.com/vn/app/id${APP_STORE_ID}`;
 const SITE_NAME = 'Chanso';
+const GOOGLE_VERIFICATION_FILE = 'google4957a185296334da.html';
 /** Ngày đăng bài hướng dẫn ở trang chủ. */
 const ARTICLE_PUBLISHED = '2026-11-13';
 
@@ -366,6 +367,9 @@ export function siteRoutes(store, { base = 'https://chanso.livyatan.buzz' } = {}
     hits.sort((a, b) => wildcards(a.pattern) - wildcards(b.pattern));
     return send(c, numberPage({ q, hits }), hits.length ? 200 : 404);
   });
+
+  // Tệp xác minh quyền sở hữu của Google Search Console. Xoá tệp này thì mất xác minh.
+  r.get(`/${GOOGLE_VERIFICATION_FILE}`, (c) => c.text(`google-site-verification: ${GOOGLE_VERIFICATION_FILE}`));
 
   r.get('/robots.txt', (c) => {
     c.header('Cache-Control', 'public, max-age=3600');
