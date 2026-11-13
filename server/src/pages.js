@@ -4,46 +4,23 @@
 // - Ra Internet qua Cloudflare Tunnel; cloudflared chỉ ghi lỗi và sự kiện kết nối, không ghi IP người dùng.
 // Đổi cấu hình (ví dụ bật access log ở proxy) thì phải sửa trang này.
 import { Hono } from 'hono';
-import { html, raw } from 'hono/html';
+import { html } from 'hono/html';
 import { MAX_NUMBERS_PER_LIST, MAX_WILDCARDS } from './patterns.js';
+import { shell } from './site.js';
 
 export const CONTACT_EMAIL = 'ngquangdat13@gmail.com';
 const UPDATED = '2026-11-07';
 const MAX_VI = MAX_NUMBERS_PER_LIST.toLocaleString('vi-VN');
 const MAX_EN = MAX_NUMBERS_PER_LIST.toLocaleString('en-US');
 
-const CSS = `
-:root{--bg:#fbfbfc;--text:#1b1f24;--muted:#5f6b7a;--line:#e3e6ea;--accent:#0b6bcb;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--text:#e8eaed;--muted:#9aa4b2;--line:#2c323a;--accent:#5aa9ff;--card:#1a1e23}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
-nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-bottom:8px}
-a{color:var(--accent)}h1{font-size:28px;line-height:1.25;margin:16px 0 4px}h2{font-size:20px;margin:28px 0 8px}
-.muted{color:var(--muted);font-size:15px}section{border-top:1px solid var(--line);margin-top:32px;padding-top:8px}
-li{margin:6px 0}code{font-size:15px}
-`;
-
-function page(title, body) {
-  return html`<!doctype html>
-    <html lang="vi">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>${title}</title>
-        <style>
-          ${raw(CSS)}
-        </style>
-      </head>
-      <body>
-        <main>
-          <nav>
-            <a href="/privacy">Quyền riêng tư · Privacy</a><a href="/support">Hỗ trợ · Support</a>
-            <a href="#vi">Tiếng Việt</a><a href="#en">English</a>
-          </nav>
-          ${body}
-        </main>
-      </body>
-    </html>`;
+/** Trang hai thứ tiếng, dùng chung khung và giao diện với các trang ở src/site.js. */
+function page(title, description, body) {
+  return shell({
+    title,
+    description,
+    body: html`<p class="langs"><a href="#vi">Tiếng Việt</a><a href="#en">English</a></p>
+      ${body}`,
+  });
 }
 
 // Cloudflare (Email Address Obfuscation bật cho cả zone) mã hoá email, cần JavaScript mới hiện lại.
@@ -53,7 +30,8 @@ const mail = html`<!--email_off--><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EM
 export function privacyPage({ adminWeb = false } = {}) {
   return page(
     'Chanso: Quyền riêng tư · Privacy Policy',
-    html`<section id="vi" style="border:0;margin:0">
+    'Chính sách quyền riêng tư của ứng dụng Chanso. Chanso privacy policy.',
+    html`<section id="vi">
         <h1>Chính sách quyền riêng tư</h1>
         <p class="muted">Ứng dụng Chanso (chặn cuộc gọi theo dãy số). Cập nhật ${UPDATED}.</p>
 
@@ -250,7 +228,8 @@ export function privacyPage({ adminWeb = false } = {}) {
 export function supportPage() {
   return page(
     'Chanso: Hỗ trợ · Support',
-    html`<section id="vi" style="border:0;margin:0">
+    'Hỗ trợ Chanso: bật chặn cuộc gọi trong Cài đặt, tìm số từ ảnh chụp, giới hạn số, liên hệ. Chanso support.',
+    html`<section id="vi">
         <h1>Hỗ trợ Chanso</h1>
         <p class="muted">Chanso chặn cuộc gọi làm phiền theo số hoặc theo dãy số (<code>x</code> = một chữ số bất kỳ).</p>
 

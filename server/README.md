@@ -52,6 +52,18 @@ Mỗi danh sách nở ra **tối đa 100.000.000 số** (`MAX_NUMBERS_PER_LIST` 
 - Token chết (410, `Unregistered`, `BadDeviceToken`) tự xoá.
 - Bật bằng `APNS_KEY_PATH` (tệp `.p8`, quyền 600) và `APNS_KEY_ID`; `APNS_TEAM_ID` mặc định `46G9SW9UYL`. Thiếu thì tắt thông báo đẩy.
 
+## Trang công khai cho máy tìm kiếm (`src/site.js`)
+
+Để người tìm "cách chặn số trên iPhone" trên Google thấy Chanso.
+
+| Trang | Nội dung |
+|---|---|
+| `GET /` | Bài hướng dẫn chặn số trên iPhone (chặn một số, tắt tiếng số lạ, chặn cả dãy bằng Chanso), ô tra số, câu hỏi thường gặp. Có JSON-LD `Article`, `FAQPage`, `HowTo`, `MobileApplication`. |
+| `GET /so/{số hoặc dãy}` | Tra một số: nằm trong dãy của danh sách công khai thì `200`, không có thì `404`. Luôn `noindex`, và `robots.txt` chặn `/so`. `/so?q=…` và cách viết có dấu chuyển về địa chỉ chuẩn. Không tính lượt tải. |
+| `GET /sitemap.xml`, `GET /robots.txt` | Sitemap chỉ có trang chủ và `/support`. |
+
+**Không đăng danh sách số lên web.** Phần lớn dãy số lấy từ nguồn khác, nên không có trang nào liệt kê tên danh sách hay các dãy; trang chỉ trả lời từng số khi có người tra. Địa chỉ gốc cho canonical và sitemap lấy từ `PUBLIC_URL`. Sau khi triển khai, gửi `https://chanso.livyatan.buzz/sitemap.xml` trong Google Search Console.
+
 ## Trang tĩnh cho App Store
 
 | Trang | Nội dung |

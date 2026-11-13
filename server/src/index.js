@@ -62,6 +62,7 @@ stats.warm([...new Set(store.allLists().map((l) => l.countryCode))]);
 
 const app = createApp(store, {
   stats,
+  publicUrl: env.PUBLIC_URL || 'https://chanso.livyatan.buzz',
   telegram,
   push,
   adminPin,

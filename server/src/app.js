@@ -4,6 +4,8 @@ import { HTTPException } from 'hono/http-exception';
 import { apiRoutes } from './api.js';
 import { adminRoutes } from './admin.js';
 import { pageRoutes } from './pages.js';
+import { siteRoutes } from './site.js';
+import { createStatsCache } from './statscache.js';
 import { NO_EVENTS } from './moderation.js';
 import { appStoreRoutes } from './appstore.js';
 import { mergeEvents } from './push.js';
@@ -15,9 +17,10 @@ import { mergeEvents } from './push.js';
  * adminPin: chỉ khi truyền vào mới có trang web /admin (đăng nhập PIN). Mặc định tắt, quản trị qua Telegram.
  * attest: { appId, rootPem } thay cho App Attest thật (chỉ dùng trong kiểm thử).
  * stats: createStatsCache() (tuỳ chọn); mặc định tính huy hiệu ngay trong tiến trình.
+ * publicUrl: địa chỉ gốc công khai cho canonical và sitemap của các trang SEO.
  * push: kết quả createPush() (tuỳ chọn); có Telegram thì truyền push.events vào createTelegram({ extraEvents }) thay vì ở đây.
  */
-export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest, push, stats } = {}) {
+export function createApp(store, { adminPin, sessionSecret, secureCookie = true, maxPending, telegram, appStoreVerify, attest, push, stats = createStatsCache(store), publicUrl } = {}) {
   const app = new Hono();
   const events = telegram?.events ?? mergeEvents(NO_EVENTS, push?.events);
   const strict = secureHeaders();
@@ -28,12 +31,13 @@ export function createApp(store, { adminPin, sessionSecret, secureCookie = true,
   });
   app.use('*', (c, next) => (c.req.path === '/tg' || c.req.path.startsWith('/tg/') ? framed(c, next) : strict(c, next)));
 
-  app.get('/', (c) => c.text('chanso: máy chủ danh sách cộng đồng. API ở /api/v1.\n'));
+  // Trang công khai cho máy tìm kiếm: hướng dẫn chặn số, danh sách cộng đồng, tra từng số (src/site.js).
+  app.route('/', siteRoutes(store, publicUrl ? { base: publicUrl } : {}));
   app.get('/healthz', (c) => c.json({ ok: true }));
 
   const adminWeb = adminPin !== undefined;
   app.route('/', pageRoutes({ adminWeb }));
-  app.route('/api/v1', apiRoutes(store, { maxPending, events, attest, ...(stats && { stats }) }));
+  app.route('/api/v1', apiRoutes(store, { maxPending, events, attest, stats }));
   // Apple gọi khi có người mua/hoàn tiền; có bot Telegram thì báo tin.
   app.route('/appstore', appStoreRoutes({
     bundleId: 'buzz.livyatan.chanso',
