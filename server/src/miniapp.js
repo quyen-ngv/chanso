@@ -448,7 +448,7 @@ async function renderRepeats() {
     const same = d.lists.find((l) => l.countryCode === f.countryCode);
     if (best) select.value = best[0]; else if (same) select.value = same.id;
   }
-  const btn = h('button', { class: 'primary' }, 'Xem trước khi thêm');
+  const btn = h('button', { class: 'primary' }, 'Xem trước');
   const body = () => {
     const sel = chosen();
     const countries = [...new Set(sel.map((x) => x.countryCode))];
