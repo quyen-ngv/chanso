@@ -246,7 +246,7 @@ Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ 
   - `/cho`: gửi lại các bản đang chờ, tối đa 10, kèm nút.
 - **Mini App.** Ở `/tg`, mở bằng nút **Quản trị** cạnh ô chat. Có hai tab:
   - **Hàng chờ:** sửa tên và dãy, duyệt, từ chối, gộp.
-    - Gộp phải qua bước **Xem trước khi gộp**: hiện danh sách sau khi gộp, dòng thêm mới, dòng cũ bị bỏ vì dãy mới đã chứa, và dòng gửi lên không được thêm (đã có, hoặc nằm trong dãy khác).
+    - Gộp phải qua bước **Xem trước**: hiện danh sách sau khi gộp, dòng thêm mới, dòng cũ bị bỏ vì dãy mới đã chứa, và dòng gửi lên không được thêm (đã có, hoặc nằm trong dãy khác).
     - Nếu danh sách bị sửa sau lúc xem trước thì máy chủ không gộp (409) và Mini App tự xem trước lại.
   - **Gợi ý** (trước đây là Số trùng; mã ở `src/analysis.js`): mở từ một bản gửi thì phân tích từng dòng của bản gửi đó.
     - Mỗi dòng cho biết: đã có đúng dòng này trong danh sách nào, hay nằm trong dãy nào của danh sách nào; đã có bao nhiêu người khác gửi trước đó (không tính chính bản gửi).

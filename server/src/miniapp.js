@@ -321,7 +321,7 @@ function subCard(s, targets, maxNumbers) {
     h('label', {}, 'Tag (gộp thì thêm tag này vào danh sách đích)'), tags.el,
     h('label', {}, 'Dãy số (mỗi dòng một dãy, sửa được trước khi duyệt)'), pats,
     h('div', { class: 'row' }, btn('Duyệt', 'primary', () => act('approve')), btn('Từ chối', 'danger', () => act('reject'))),
-    select ? h('div', { class: 'row' }, select, btn('Xem trước khi gộp', '', () => preview())) : null,
+    select ? h('div', { class: 'row' }, select, btn('Xem trước', '', () => preview())) : null,
     pv,
     err,
   ].filter(Boolean));
