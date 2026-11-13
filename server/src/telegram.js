@@ -6,6 +6,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { numberCount, describeCounts, MAX_NUMBERS_PER_LIST } from './patterns.js';
 import { resolveSubmission, editList, previewMerge, previewAdd, addToList } from './moderation.js';
 import { listStats, repeatStats } from './repeats.js';
+import { analyzePatterns, overview } from './analysis.js';
 import { tagLabel } from './tags.js';
 import { mergeEvents, reminderReport } from './push.js';
 import { miniAppPage } from './miniapp.js';
@@ -367,6 +368,17 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
   });
   const userName = (c) => c.get('tgUser').first_name || String(c.get('tgUser').id);
 
+  /** Tóm tắt phân tích cho thẻ bản gửi ở hàng chờ: số dòng mới, đã có, đã có người khác gửi, và các dãy gợi ý. */
+  const analysisSummary = (sub) => {
+    const a = analyzePatterns(store, { countryCode: sub.countryCode, patterns: sub.patterns, excludeBatch: sub.id });
+    return {
+      fresh: a.items.filter((i) => i.status === 'new').length,
+      known: a.items.filter((i) => i.status !== 'new').length,
+      reported: a.items.filter((i) => i.others).length,
+      ranges: a.ranges.map((r) => r.pattern),
+    };
+  };
+
   miniApp.get('/api/queue', (c) =>
     c.json({
       ok: true,
@@ -376,6 +388,7 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
         numberCount: numberCount(s.patterns),
         counts: describeCounts(s.patterns),
         scanCount: scanCount(s),
+        analysis: analysisSummary(s),
       })),
       lists: store.allLists().map(summary),
     }),
@@ -392,13 +405,21 @@ export function createTelegram(store, { token, adminIds = [], publicUrl, call, l
     const r = resolveSubmission(store, c.req.param('id'), input, { events, by: userName(c) });
     return c.json(r.ok ? { ok: true, kind: r.kind, message: r.message, listId: r.list?.id } : r, r.ok ? 200 : r.status);
   });
-  // Số trùng: số/dãy có từ 2 người gửi trở lên. ?sub=id thì đánh dấu sẵn các dòng của bản gửi đó.
+  // Tab Gợi ý: phân tích từng dòng của bản gửi ?sub=id (đã có ở danh sách nào, ai gửi trước chưa, nên thêm số hay
+  // thêm cả dãy), kèm tổng quan các dãy và số đáng thêm từ mọi bản gửi (src/analysis.js).
   miniApp.get('/api/repeats', (c) => {
     const sub = c.req.query('sub') ? store.getSubmission(Number(c.req.query('sub'))) : null;
     return c.json({
       ok: true,
-      repeats: repeatStats(store),
-      focus: sub ? { id: sub.id, name: sub.name, countryCode: sub.countryCode, patterns: sub.patterns } : null,
+      focus: sub
+        ? {
+            id: sub.id,
+            name: sub.name,
+            countryCode: sub.countryCode,
+            ...analyzePatterns(store, { countryCode: sub.countryCode, patterns: sub.patterns, excludeBatch: sub.id }),
+          }
+        : null,
+      overview: overview(store),
       lists: store.allLists().map(summary),
     });
   });

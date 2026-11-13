@@ -248,7 +248,12 @@ Có `TELEGRAM_BOT_TOKEN` thì máy chủ bật bot. Không có thì mọi thứ 
   - **Hàng chờ:** sửa tên và dãy, duyệt, từ chối, gộp.
     - Gộp phải qua bước **Xem trước khi gộp**: hiện danh sách sau khi gộp, dòng thêm mới, dòng cũ bị bỏ vì dãy mới đã chứa, và dòng gửi lên không được thêm (đã có, hoặc nằm trong dãy khác).
     - Nếu danh sách bị sửa sau lúc xem trước thì máy chủ không gộp (409) và Mini App tự xem trước lại.
-  - **Số trùng:** số hoặc dãy có từ 2 người gửi trở lên. Tick các dòng, chọn danh sách cùng nước, **Xem trước khi thêm** rồi **Thêm vào**. Thêm kiểu này không đụng tới hàng chờ.
+  - **Gợi ý** (trước đây là Số trùng; mã ở `src/analysis.js`): mở từ một bản gửi thì phân tích từng dòng của bản gửi đó.
+    - Mỗi dòng cho biết: đã có đúng dòng này trong danh sách nào, hay nằm trong dãy nào của danh sách nào; đã có bao nhiêu người khác gửi trước đó (không tính chính bản gửi).
+    - **Nên thêm cả dãy:** số lẻ chưa có ở đâu mà cùng đầu với các số đã biết (số trong danh sách, số người khác gửi, số trong cùng bản gửi) thì gợi ý dãy thay vì từng số. Cần từ 3 số cùng đầu cho dãy 100 hoặc 1.000 số, từ 4 số cho dãy 10.000 số; dãy được thu hẹp về đúng phần đầu chung. Mỗi gợi ý xem được các số làm căn cứ, và đổi được sang "chỉ thêm các số lẻ".
+    - Bên dưới là gợi ý từ mọi bản gửi: các dãy gợi ý khác và dòng lẻ có từ 2 người gửi mà chưa nằm trong danh sách. Dòng đã có trong danh sách, hoặc mới một người gửi, chỉ được đếm chứ không liệt kê.
+    - Danh sách đích chọn sẵn là nơi đã chứa nhiều số cùng đầu nhất. Tick các dòng, **Xem trước khi thêm** rồi **Thêm vào**. Thêm kiểu này không đụng tới hàng chờ.
+  - Thẻ bản gửi ở **Hàng chờ** có ba con số tóm tắt (chưa có ở đâu, đã có trong danh sách, đã có người gửi), dãy gợi ý nếu có, và liên kết sang phần phân tích.
   - Khi duyệt, gộp và lưu, dòng nằm trọn trong một dãy khác cùng độ dài bị bỏ (vd. `02738891234` nằm trong `0273889xxxx`, `0273889xxxx` nằm trong `02xx889xxxx`). Hai dãy chỉ chồng một phần thì giữ cả hai, nên tổng số vẫn có thể hơi dư.
   - **Danh sách:** sửa, ẩn, xoá.
 - **Bảo mật.**

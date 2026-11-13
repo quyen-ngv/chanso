@@ -311,7 +311,14 @@ test('số trùng: đếm mỗi bản gửi một người, tính cả số tron
   };
   const r = await get(`/repeats?sub=${id}`);
   assert.equal(r.focus.id, id);
-  assert.ok(r.repeats.some((x) => x.pattern === '0274899xxxx' && x.people === 2));
+  // Phân tích bản gửi: 02748995035 và 0274899xxxx được tính cho nhau, một người khác đã gửi dãy; 0912000000 chưa ai gửi.
+  const item = Object.fromEntries(r.focus.items.map((x) => [x.pattern, x]));
+  assert.equal(item['0274899xxxx'].status, 'new');
+  assert.equal(item['0274899xxxx'].others, 1);
+  assert.equal(item['0274899xxxx'].exact, 1);
+  assert.equal(item['02748995035'].others, 1);
+  assert.equal(item['0912000000'].others, 0);
+  assert.ok(Array.isArray(r.overview));
   let p = await post(`/lists/${vp.id}/preview-add`, { patterns: ['0274899xxxx', '02748995035', '02628890848'], countryCode: 'VN' });
   assert.deepEqual(p.body.added, ['0274899xxxx']);
   assert.deepEqual(p.body.skipped, [
