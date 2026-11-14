@@ -52,9 +52,10 @@ code,.num{font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font
 @media (max-width:520px){.card{padding:22px 20px 24px;margin:32px 0}}
 .card h2{font-size:24px;margin:0 0 6px}.card p{margin-bottom:16px}.card strong{display:block;font-size:19px;font-weight:600;margin-bottom:12px}
 form.lookup{display:flex;gap:10px;flex-wrap:wrap}
-form.lookup input{flex:1;min-width:0;font:17px/1.2 inherit;font-family:inherit;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:0}
+/* iPhone tự phóng to khi chạm vào ô nhập có chữ dưới 16px, nên ô nhập luôn ghi cỡ chữ rõ ràng (17px). */
+form.lookup input{flex:1;min-width:0;font-family:inherit;font-size:17px;line-height:1.2;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);outline:0}
 form.lookup input:focus{border-color:var(--btn);box-shadow:0 0 0 4px rgba(0,125,250,.25)}
-form.lookup button,.cta{font:400 17px/1.2 inherit;font-family:inherit;padding:13px 24px;border:0;border-radius:980px;background:var(--btn);color:#fff;cursor:pointer;display:inline-block}
+form.lookup button,.cta{font-family:inherit;font-size:17px;font-weight:400;line-height:1.2;padding:13px 24px;border:0;border-radius:980px;background:var(--btn);color:#fff;cursor:pointer;display:inline-block}
 .cta:hover,form.lookup button:hover{background:#0077ed;text-decoration:none}
 .tag{font-size:12px;font-weight:600;color:var(--kicker);margin-right:10px;letter-spacing:0}
 .verdict{background:var(--box);border-radius:18px;padding:20px 24px;margin:0 0 28px;font-size:21px;line-height:1.35;font-weight:600;letter-spacing:-.015em}

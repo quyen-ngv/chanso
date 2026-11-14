@@ -21,7 +21,7 @@ h3{font-size:17px;font-weight:600;margin:0 0 4px;word-break:break-word}
 .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:0;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--hint);margin-left:6px;vertical-align:2px}
 .tag.new{background:rgba(36,138,61,.14);color:var(--ok)}.tag.has{background:rgba(191,72,0,.13);color:var(--warn)}
 label{display:block;font-size:13px;font-weight:600;color:var(--hint);letter-spacing:0;margin:14px 0 6px}
-input[type=text],textarea,select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);outline:0}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);outline:0}
 input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,125,250,.22)}
 /* iPhone tự phóng to khi chạm vào ô nhập có chữ dưới 16px, nên mọi ô nhập giữ đúng 16px. */
 textarea{font:16px/1.45 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:0;min-height:110px;resize:vertical}

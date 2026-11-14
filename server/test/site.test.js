@@ -129,3 +129,12 @@ test('sitemap và robots', async () => {
   assert.match(rb, /Disallow: \/api\//);
   assert.match(rb, /Disallow: \/so/);
 });
+
+test('ô nhập có cỡ chữ từ 16px để iPhone không tự phóng to', async () => {
+  const { app } = setup();
+  const css = (await (await get(app, '/')).text()).match(/<style>([\s\S]*?)<\/style>/)[1];
+  const rule = css.match(/form\.lookup input\{([^}]*)\}/)[1];
+  assert.match(rule, /font-size:1[6-9]px/);
+  // Khai báo font viết tắt sai cú pháp làm trình duyệt bỏ cả dòng và dùng cỡ chữ mặc định nhỏ hơn 16px.
+  assert.doesNotMatch(css, /font:[^;}]*\binherit\b[^;}]*\d/);
+});
