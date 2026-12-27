@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="sharedpref" path="trial.xml" />
+    <include domain="sharedpref" path="settings.xml" />
+    <include domain="file" path="store.json" />
+</full-backup-content>

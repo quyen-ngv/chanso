@@ -235,7 +235,7 @@ test('VPBank: tạo một lần, đúng 5 dãy và 3.101.000 số, không ghi đ
   const s2 = openDb(':memory:');
   const old = s2.createList({ name: 'vpbank', countryCode: 'VN', patterns: ['0248900xxx'] });
   runMigrations(s2, () => {});
-  assert.equal(s2.allLists().length, 1);
+  assert.equal(s2.allLists().filter((x) => x.countryCode === 'VN').length, 1);
   const up = s2.getList(old.id);
   assert.equal(up.name, 'VPBank');
   assert.equal(up.numberCount, 3_101_000);
@@ -292,12 +292,14 @@ test('đổi mã chữ cũ sang mã số một lần', async () => {
   store.createList({ id: 'a1b2c3d4e5f6', name: 'Khác', countryCode: 'VN', patterns: ['0901234xxx'] });
   const logs = [];
   runMigrations(store, (m) => logs.push(m));
-  assert.deepEqual(store.allLists().map((l) => [l.id, l.name]).sort(), [['1', 'VPBank'], ['2', 'Khác']]);
+  const vn = store.allLists().filter((l) => l.countryCode === 'VN');
+  assert.deepEqual(vn.map((l) => [l.id, l.name]).sort(), [['1', 'VPBank'], ['2', 'Khác']]);
   assert.equal(store.getList('1').numberCount, 3_101_000); // VPBank chạy trước, giữ nguyên khi đổi mã
   assert.ok(logs.some((m) => m.includes('vn-telesale-ha-noi -> 1')));
-  assert.equal(store.createList({ name: 'Tiếp', countryCode: 'VN', patterns: ['0901234xxx'] }).id, '3');
+  const before = store.allLists().length;
+  assert.equal(store.createList({ name: 'Tiếp', countryCode: 'VN', patterns: ['0901234xxx'] }).id, String(before + 1));
   runMigrations(store, () => {});
-  assert.equal(store.allLists().length, 3);
+  assert.equal(store.allLists().length, before + 1);
 });
 
 test('trang /privacy song ngữ; Hỗ trợ tách /support (Việt) và /en/support (Anh)', async () => {

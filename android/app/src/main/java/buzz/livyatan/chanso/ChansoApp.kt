@@ -1,0 +1,24 @@
+package buzz.livyatan.chanso
+
+import android.app.Application
+import buzz.livyatan.chanso.data.Billing
+import buzz.livyatan.chanso.data.BlockLog
+import buzz.livyatan.chanso.data.BlockStore
+import buzz.livyatan.chanso.data.TrialManager
+import buzz.livyatan.chanso.i18n.Lang
+import buzz.livyatan.chanso.screening.CallBlocking
+import buzz.livyatan.chanso.ui.AppState
+
+/** Khởi tạo một lần cho cả app, dịch vụ chặn cuộc gọi và các bộ nhận lời nhắc (cùng tiến trình). */
+class ChansoApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Lang.init(this)
+        BlockStore.init(this)
+        BlockLog.init(this)
+        TrialManager.init(this)
+        Billing.init(this)
+        AppState.init(this)
+        CallBlocking.refresh(this)
+    }
+}
