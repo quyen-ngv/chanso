@@ -104,7 +104,7 @@ fun ScanGuideScreen() {
                 style = CSFont.Secondary, color = CSColor.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
             )
         }) {
-            BackLink(L("Trang chính")) { Router.pop() }
+            BackLink(L("Trang chủ")) { Router.pop() }
             ScreenTitle(L("Tìm số làm phiền"))
             Text(L("Bạn chụp màn hình nhật ký cuộc gọi, app đọc số từ ảnh."), style = CSFont.Body, color = CSColor.TextSecondary)
             Column(Modifier.csCard(padding = 0.dp)) {
@@ -255,7 +255,7 @@ fun SuggestionsScreen(numbers: List<OcrNumber>) {
                 Column(Modifier.csCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(L("Đọc được %d số, nhưng chưa số nào gọi từ 2 lần hay cùng kiểu số.", numbers.size), style = CSFont.Body, color = CSColor.Text)
                     if (singles.isEmpty()) {
-                        Text(L("Bạn vẫn có thể chặn tay từng số ở Trang chính → Chặn số."), style = CSFont.Secondary, color = CSColor.TextSecondary)
+                        Text(L("Bạn vẫn có thể chặn tay từng số ở Trang chủ → Chặn số."), style = CSFont.Secondary, color = CSColor.TextSecondary)
                     }
                 }
             }

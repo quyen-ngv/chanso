@@ -34,7 +34,7 @@ Ghép nối chỉ làm một lần; các lần sau chỉ cần `adb connect` (c�
 | Bật chặn | Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận dạng | Hộp thoại hệ thống "Đặt Chanso làm ứng dụng chặn cuộc gọi" ngay trong app |
 | Phạm vi chặn | Mọi số trong danh sách | Android chỉ gọi dịch vụ chặn cho số **không có trong danh bạ** |
 | Đọc số từ ảnh | Vision | ML Kit Text Recognition (chạy trên máy) |
-| Mua | StoreKit 2 | Google Play Billing 8, cùng mã sản phẩm `buzz.livyatan.chanso.full` (phải tạo trong Play Console) |
+| Mua | StoreKit 2 | Google Play Billing 8, tên gói `com.onion.chanso`, mã sản phẩm `com.onion.chanso.full` (phải tạo trong Play Console) |
 | Dùng thử | Keychain + iCloud KVS | SharedPreferences `trial.xml`, được Android Auto Backup sao lưu (máy tắt sao lưu thì cài lại được thử lại) |
 | Thông báo | APNs từ máy chủ + nhắc trên máy | Chỉ nhắc hết dùng thử trên máy (AlarmManager). Chưa có thông báo đẩy: cần Firebase Cloud Messaging và sửa máy chủ |
 | Gửi danh sách | Kèm App Attest | Gửi như bản chưa xác thực (máy chủ vẫn nhận), `appVersion` = `android-x.y` |

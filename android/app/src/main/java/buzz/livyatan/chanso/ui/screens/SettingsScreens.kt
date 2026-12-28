@@ -1,5 +1,16 @@
 package buzz.livyatan.chanso.ui.screens
 
+import androidx.compose.foundation.layout.Spacer
+import buzz.livyatan.chanso.model.BlockData
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
+import java.util.Calendar
+import android.text.format.DateFormat
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -17,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -129,7 +141,7 @@ fun SettingsScreen() {
             SettingRow(L("Ngôn ngữ"), null, onClick = { Router.push(Route.LanguagePicker) }) {
                 Icon(Icons.Filled.Language, contentDescription = null, tint = CSColor.Blue, modifier = Modifier.size(24.dp))
                 Text(Lang.current.nativeName, style = CSFont.Body, color = CSColor.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false))
+                    modifier = Modifier.widthIn(max = 170.dp))
                 ChevronIcon()
             }
             LineDivider()
@@ -158,12 +170,12 @@ fun SettingsScreen() {
             LineDivider()
             SettingRow(L("Quốc gia"), L("Dãy số và cộng đồng theo nước này"), onClick = { Router.push(Route.CountryPicker) }) {
                 Text(country.localizedName, style = CSFont.Body, color = CSColor.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false))
+                    modifier = Modifier.widthIn(max = 170.dp))
                 ChevronIcon()
             }
         }
 
-        ExtraBlockingCard(data.silenceUnknown, data.blockInternational, data.blockHidden, country.dialCode)
+        ExtraBlockingCard(data, country.dialCode)
 
         if (!purchased) ReminderSettingsCard()
 
@@ -231,32 +243,139 @@ private fun ReminderSettingsCard() {
  * Android không đưa số trong danh bạ cho app chặn, nên người thân ở nước ngoài đã lưu số vẫn gọi được.
  */
 @Composable
-private fun ExtraBlockingCard(silenceUnknown: Boolean, blockInternational: Boolean, blockHidden: Boolean, dialCode: String) {
+private fun ExtraBlockingCard(data: BlockData, dialCode: String) {
+    val context = LocalContext.current
+    var pickStart by remember { mutableStateOf(false) }
+    var pickEnd by remember { mutableStateOf(false) }
+    var pickMinutes by remember { mutableStateOf(false) }
+    fun clock(minutes: Int): String {
+        val cal = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, minutes / 60); set(Calendar.MINUTE, minutes % 60) }
+        return DateFormat.getTimeFormat(context).format(cal.time)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(L("Chặn thêm"))
+        SectionHeader(L("Số lạ"))
         Column(Modifier.csCard(padding = 0.dp)) {
             ToggleRow(
                 L("Chỉ người quen mới đổ chuông"),
-                L("Số không có trong danh bạ gọi đến sẽ không đổ chuông, vẫn hiện là cuộc gọi nhỡ để bạn gọi lại."),
-                checked = silenceUnknown,
+                L("Số ngoài danh bạ sẽ không đổ chuông, vẫn hiện là cuộc gọi nhỡ."),
+                checked = data.silenceUnknown,
                 onCheckedChange = { BlockStore.setSilenceUnknown(it) },
             )
             LineDivider()
             ToggleRow(
+                L("Giờ yên tĩnh"),
+                L("Trong khung giờ này, chỉ người quen mới đổ chuông."),
+                checked = data.quietHours,
+                onCheckedChange = { BlockStore.setQuietHours(it) },
+            )
+            if (data.quietHours) {
+                SettingRow(L("Bắt đầu"), null, onClick = { pickStart = true }) {
+                    Text(clock(data.quietStart), style = CSFont.BodySemibold, color = CSColor.Blue)
+                    ChevronIcon()
+                }
+                SettingRow(L("Kết thúc"), null, onClick = { pickEnd = true }) {
+                    Text(clock(data.quietEnd), style = CSFont.BodySemibold, color = CSColor.Blue)
+                    ChevronIcon()
+                }
+            }
+            LineDivider()
+            ToggleRow(
+                L("Gọi lại thì đổ chuông"),
+                L("Số lạ gọi lại ngay sẽ đổ chuông."),
+                checked = data.repeatRings,
+                onCheckedChange = { BlockStore.setRepeatRings(it) },
+            )
+            if (data.repeatRings) {
+                SettingRow(L("Trong vòng"), null, onClick = { pickMinutes = true }) {
+                    Text(L("%d phút", data.repeatMinutes), style = CSFont.BodySemibold, color = CSColor.Blue)
+                    ChevronIcon()
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        SectionHeader(L("Chặn thêm"))
+        Column(Modifier.csCard(padding = 0.dp)) {
+            ToggleRow(
                 L("Cuộc gọi từ nước ngoài"),
-                L("Mọi số có mã nước khác +%s. Người thân đã lưu trong danh bạ vẫn gọi được.", dialCode),
-                checked = blockInternational,
+                L("Mọi số có mã nước khác +%s.", dialCode),
+                checked = data.blockInternational,
                 onCheckedChange = { BlockStore.setBlockInternational(it) },
             )
             LineDivider()
             ToggleRow(
                 L("Số ẩn"),
-                L("Cuộc gọi không hiện số. Vài tổng đài ngân hàng, giao hàng cũng gọi bằng số ẩn."),
-                checked = blockHidden,
+                L("Cuộc gọi không hiện số."),
+                checked = data.blockHidden,
                 onCheckedChange = { BlockStore.setBlockHidden(it) },
             )
         }
     }
+
+    if (pickStart) TimeDialog(L("Bắt đầu"), data.quietStart, { BlockStore.setQuietTimes(it, data.quietEnd); pickStart = false }) { pickStart = false }
+    if (pickEnd) TimeDialog(L("Kết thúc"), data.quietEnd, { BlockStore.setQuietTimes(data.quietStart, it); pickEnd = false }) { pickEnd = false }
+    if (pickMinutes) {
+        AlertDialog(
+            onDismissRequest = { pickMinutes = false },
+            title = { Text(L("Gọi lại thì đổ chuông"), style = CSFont.Subheading, color = CSColor.Text) },
+            text = {
+                Column {
+                    REPEAT_MINUTE_CHOICES.forEach { m ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                .selectable(selected = m == data.repeatMinutes, role = Role.RadioButton) {
+                                    BlockStore.setRepeatMinutes(m)
+                                    pickMinutes = false
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            RadioButton(selected = m == data.repeatMinutes, onClick = null)
+                            Text(L("%d phút", m), style = CSFont.Body, color = CSColor.Text)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { pickMinutes = false }) { Text(L("Giữ nguyên"), style = CSFont.BodySemibold, color = CSColor.Blue) }
+            },
+            containerColor = CSColor.Card,
+        )
+    }
+}
+
+/** Các lựa chọn cho "gọi lại trong bao nhiêu phút thì đổ chuông". */
+private val REPEAT_MINUTE_CHOICES = listOf(3, 5, 10, 15)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeDialog(title: String, minutes: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    val state = rememberTimePickerState(minutes / 60, minutes % 60, DateFormat.is24HourFormat(LocalContext.current))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, style = CSFont.Subheading, color = CSColor.Text) },
+        text = {
+            // Màu theo bảng của app thay cho tím mặc định của Material.
+            TimePicker(state, colors = TimePickerDefaults.colors(
+                containerColor = CSColor.Card,
+                clockDialColor = CSColor.Background,
+                selectorColor = CSColor.Blue,
+                timeSelectorSelectedContainerColor = CSColor.BlueTint,
+                timeSelectorSelectedContentColor = CSColor.Blue,
+                timeSelectorUnselectedContainerColor = CSColor.Background,
+                timeSelectorUnselectedContentColor = CSColor.Text,
+                periodSelectorSelectedContainerColor = CSColor.BlueTint,
+                periodSelectorSelectedContentColor = CSColor.Blue,
+                periodSelectorUnselectedContentColor = CSColor.TextSecondary,
+            ))
+        },
+        confirmButton = {
+            TextButton(onClick = { onPick(state.hour * 60 + state.minute) }) { Text(L("Xong"), style = CSFont.BodySemibold, color = CSColor.Blue) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(L("Giữ nguyên"), style = CSFont.BodySemibold, color = CSColor.Blue) }
+        },
+        containerColor = CSColor.Card,
+    )
 }
 
 /**

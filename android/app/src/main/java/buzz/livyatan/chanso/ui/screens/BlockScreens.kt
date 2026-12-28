@@ -1,5 +1,6 @@
 package buzz.livyatan.chanso.ui.screens
 
+import buzz.livyatan.chanso.data.CallMatcher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import buzz.livyatan.chanso.data.BlockStore
+import buzz.livyatan.chanso.data.CommunityListSummary
 import buzz.livyatan.chanso.i18n.L
 import buzz.livyatan.chanso.i18n.fmt
 import buzz.livyatan.chanso.model.BlockPattern
@@ -80,14 +82,18 @@ private enum class HintTone { NORMAL, WARNING, BLOCKED }
 private const val WIDE_THRESHOLD = 100_000L
 
 @Composable
-fun AddBlockScreen() {
-    var isPattern by remember { mutableStateOf(true) }
+fun AddBlockScreen(allow: Boolean = false) {
+    // `allow`: thêm số vào danh sách luôn cho gọi, chỉ nhận một số cụ thể.
+    var isPattern by remember { mutableStateOf(!allow) }
     var raw by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val country = BlockStore.country
 
     val s = BlockPattern.normalize(raw)
     val (title, detail, tone) = run {
+        if (s.isEmpty() && allow) {
+            return@run Triple(L("Ví dụ: 0111 123 456"), L("Số này sẽ luôn gọi được đến bạn, kể cả khi nằm trong dãy bị chặn."), HintTone.NORMAL)
+        }
         if (s.isEmpty()) {
             return@run if (isPattern) {
                 Triple(L("Ví dụ: 0241 234 xxx"), L("Chặn mọi số bắt đầu bằng 0241 234, tổng 1.000 số."), HintTone.NORMAL)
@@ -104,6 +110,7 @@ fun AddBlockScreen() {
             else -> return@run Triple(L("Chỉ gõ chữ số và x"), "", HintTone.BLOCKED)
         }
         val p = BlockPattern.create(s, country.code)
+        if (allow) return@run Triple(L("Luôn cho gọi"), L("Số này sẽ luôn gọi được đến bạn, kể cả khi nằm trong dãy bị chặn."), HintTone.NORMAL)
         if (!p.isPattern) return@run Triple(L("Sẽ chặn đúng số này"), L("Cuộc gọi từ %s sẽ không đổ chuông.", p.display), HintTone.NORMAL)
         val count = p.expandedCount
         if (count >= WIDE_THRESHOLD) {
@@ -114,6 +121,10 @@ fun AddBlockScreen() {
     val isValid = s.isNotEmpty() && BlockPattern.validate(s, country) == null && tone != HintTone.BLOCKED
 
     fun submit() {
+        if (allow) {
+            if (BlockStore.allow(raw)) Router.pop()
+            return
+        }
         try {
             val p = BlockStore.add(raw)
             val summary = if (p.isPattern) L("%s số bắt đầu bằng %s", fmt(p.expandedCount), p.displayPrefix) else L("Số %s", p.display)
@@ -125,13 +136,16 @@ fun AddBlockScreen() {
     }
 
     ScreenScaffold(footer = {
-        LargeButton(if (isPattern) L("Chặn dãy số này") else L("Chặn số này"), onClick = ::submit, enabled = isValid)
+        LargeButton(
+            if (allow) L("Thêm số luôn cho gọi") else if (isPattern) L("Chặn dãy số này") else L("Chặn số này"),
+            onClick = ::submit, enabled = isValid,
+        )
     }) {
-        BackLink(L("Trang chính")) { Router.pop() }
-        ScreenTitle(L("Chặn số mới"))
+        BackLink(if (allow) L("Danh sách") else L("Trang chủ")) { Router.pop() }
+        ScreenTitle(if (allow) L("Thêm số luôn cho gọi") else L("Chặn số mới"))
 
         // Bộ chọn 2 ngả
-        Row(
+        if (!allow) Row(
             Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(CSRadius.MediumButton)).background(CSColor.Line).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -153,7 +167,7 @@ fun AddBlockScreen() {
                 .semantics { contentDescription = L("Số đang gõ") + ": " + if (raw.isEmpty()) L("trống") else country.format(raw) },
             contentAlignment = Alignment.CenterStart,
         ) {
-            PhoneText(shown, style = CSFont.size(30, FontWeight.Bold), color = if (raw.isEmpty()) CSColor.Chevron else CSColor.Text)
+            PhoneText(shown, style = CSFont.size(26, FontWeight.Bold), color = if (raw.isEmpty()) CSColor.Chevron else CSColor.Text)
         }
 
         // Ô gợi ý luôn chiếm chỗ cố định để bàn phím không nhảy.
@@ -191,7 +205,7 @@ private fun androidx.compose.foundation.layout.RowScope.Segment(title: String, s
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            title, style = if (selected) CSFont.size(20, FontWeight.Bold) else CSFont.BodySemibold,
+            title, style = if (selected) CSFont.size(17, FontWeight.Bold) else CSFont.BodySemibold,
             color = if (selected) CSColor.Blue else CSColor.Text, maxLines = 1,
         )
     }
@@ -222,8 +236,8 @@ fun Keypad(allowX: Boolean, onKey: (Char) -> Unit) {
                     ) {
                         when (k) {
                             'D' -> Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = null, tint = CSColor.Text, modifier = Modifier.size(28.dp))
-                            'x' -> Text("x", style = CSFont.size(26, FontWeight.Bold), color = if (allowX) CSColor.Blue else CSColor.Chevron)
-                            else -> Text("$k", style = CSFont.size(26, FontWeight.Medium), color = CSColor.Text)
+                            'x' -> Text("x", style = CSFont.size(22, FontWeight.Bold), color = if (allowX) CSColor.Blue else CSColor.Chevron)
+                            else -> Text("$k", style = CSFont.size(22, FontWeight.Medium), color = CSColor.Text)
                         }
                     }
                 }
@@ -248,7 +262,7 @@ fun BlockListScreen() {
         if (data.patterns.isEmpty() && data.communityLists.isEmpty()) {
             Column(Modifier.csCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(L("Chưa chặn số nào"), style = CSFont.Subheading, color = CSColor.Text)
-                Text(L("Bấm Chặn số mới bên dưới, hoặc về Trang chính để tìm số làm phiền từ ảnh."), style = CSFont.Secondary, color = CSColor.TextSecondary)
+                Text(L("Bấm Chặn số mới bên dưới, hoặc về Trang chủ để tìm số làm phiền từ ảnh."), style = CSFont.Secondary, color = CSColor.TextSecondary)
             }
         }
         if (patterns.isNotEmpty()) {
@@ -267,11 +281,19 @@ fun BlockListScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(list.name, style = CSFont.Subheading, color = CSColor.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Column(
+                                Modifier.weight(1f).clickable(role = Role.Button) {
+                                    Router.push(Route.CommunityDetail(CommunityListSummary(
+                                        id = list.id, name = list.name, countryCode = list.countryCode,
+                                        patternCount = list.patterns.size, version = list.version,
+                                    )))
+                                },
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(list.name, style = CSFont.Subheading, color = CSColor.Blue, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(L("%d dãy số", list.patterns.size), style = CSFont.Small, color = CSColor.TextSecondary)
                             }
-                            SmallButton(L("Gỡ"), onClick = { listToRemove = list })
+                            SmallButton(L("Gỡ"), onClick = { listToRemove = list }, tone = Tone.RedText)
                         }
                         if (i < data.communityLists.lastIndex) LineDivider()
                     }
@@ -279,6 +301,31 @@ fun BlockListScreen() {
             }
         }
         LargeButton(L("Chặn số mới"), onClick = { Router.push(Route.AddBlock) }, modifier = Modifier.padding(top = 8.dp))
+
+        // Số luôn cho gọi: bác sĩ, ngân hàng, người thân dùng số chưa lưu. Qua được mọi quy tắc chặn và tắt chuông.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L("Luôn cho gọi · %d", data.allowList.size))
+            Column(Modifier.csCard(padding = 0.dp)) {
+                data.allowList.forEach { e164 ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        PhoneText(CallMatcher.display("+$e164", BlockStore.country), modifier = Modifier.weight(1f))
+                        SmallButton(L("Gỡ"), onClick = { BlockStore.removeAllowed(e164) }, tone = Tone.RedText)
+                    }
+                    LineDivider()
+                }
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        L("Số này sẽ luôn gọi được đến bạn, kể cả khi nằm trong dãy bị chặn."),
+                        style = CSFont.Secondary, color = CSColor.TextSecondary,
+                    )
+                    TextLink(L("Thêm số luôn cho gọi"), onClick = { Router.push(Route.AddAllowed) })
+                }
+            }
+        }
     }
 
     toRemove?.let { p ->
@@ -329,7 +376,7 @@ private fun PatternSection(
                         PhoneText(p.display)
                         subtitle(p)?.let { Text(it, style = CSFont.Small, color = CSColor.TextSecondary) }
                     }
-                    SmallButton(L("Bỏ chặn"), onClick = { onRemove(p) })
+                    SmallButton(L("Bỏ chặn"), onClick = { onRemove(p) }, tone = Tone.RedText)
                 }
                 if (i < items.lastIndex) LineDivider()
             }

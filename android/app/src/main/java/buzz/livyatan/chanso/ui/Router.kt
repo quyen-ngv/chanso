@@ -15,6 +15,8 @@ data class DoneJob(val summary: String, val isRemoval: Boolean = false)
 
 sealed interface Route {
     data object AddBlock : Route
+    /** Thêm số vào danh sách luôn cho gọi. */
+    data object AddAllowed : Route
     data object ScanGuide : Route
     data class Suggestions(val numbers: List<OcrNumber>) : Route
     data class Done(val job: DoneJob) : Route
@@ -53,7 +55,7 @@ object Router {
         tab = to
     }
 
-    /** Nút quay lại của hệ thống. Trả về false khi đã ở gốc Trang chính (để thoát app). */
+    /** Nút quay lại của hệ thống. Trả về false khi đã ở gốc Trang chủ (để thoát app). */
     fun back(): Boolean {
         val s = stacks.getValue(tab)
         return when {

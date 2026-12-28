@@ -101,8 +101,35 @@ object BlockStore {
     fun setSilenceUnknown(on: Boolean) = update { it.copy(silenceUnknown = on) }
 
     /** Lý do chặn một cuộc gọi đến, hoặc null nếu cho qua. Xem CallMatcher. */
-    fun check(number: String?, hidden: Boolean): BlockReason? =
-        CallMatcher.check(number, hidden, _data.value, country, e164Index)
+    fun check(number: String?, hidden: Boolean, now: Long = System.currentTimeMillis()): BlockReason? {
+        val d = _data.value
+        val c = country
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+        val minute = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        return CallMatcher.check(number, hidden, d, c, e164Index, minute) { e164 ->
+            val since = now - d.repeatMinutes * 60_000L
+            BlockLog.calls.value.any { it.at >= since && it.reason == BlockReason.Unknown.code && CallMatcher.toE164(it.number, c) == e164 }
+        }
+    }
+
+    fun setQuietHours(on: Boolean) = update { it.copy(quietHours = on) }
+
+    fun setQuietTimes(start: Int, end: Int) = update { it.copy(quietStart = start, quietEnd = end) }
+
+    fun setRepeatRings(on: Boolean) = update { it.copy(repeatRings = on) }
+
+    fun setRepeatMinutes(minutes: Int) = update { it.copy(repeatMinutes = minutes) }
+
+    /** Thêm số vào danh sách luôn cho gọi. Trả về false nếu không đọc được số. */
+    fun allow(number: String): Boolean {
+        val e164 = CallMatcher.toE164(number, country) ?: return false
+        update { if (e164 in it.allowList) it else it.copy(allowList = listOf(e164) + it.allowList) }
+        return true
+    }
+
+    fun removeAllowed(e164: String) = update { it.copy(allowList = it.allowList - e164) }
+
+    fun isAllowed(number: String): Boolean = CallMatcher.toE164(number, country)?.let { it in _data.value.allowList } == true
 
     private fun update(change: (BlockData) -> BlockData) {
         synchronized(this) {

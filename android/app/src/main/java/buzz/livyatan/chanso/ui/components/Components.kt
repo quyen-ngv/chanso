@@ -90,6 +90,9 @@ enum class Tone(val background: Color, val foreground: Color) {
     BlueTint(CSColor.BlueTint, CSColor.Blue),
     RedTint(CSColor.RedTint, CSColor.Red),
     Outline(CSColor.Card, CSColor.Blue),
+    /** Chỉ có chữ, không nền: việc phụ trong một dòng (Gỡ, Bỏ chặn) để mỗi màn chỉ có một nút nổi. */
+    RedText(Color.Transparent, CSColor.Red),
+    BlueText(Color.Transparent, CSColor.Blue),
 }
 
 @Composable
@@ -109,30 +112,31 @@ private fun CsButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(radius)
+    // Nút chưa bấm được: nền xám, chữ xám, thay vì làm mờ cả nút (chữ trắng trên xanh nhạt rất khó đọc).
+    val foreground = if (enabled) tone.foreground else CSColor.Chevron
     Row(
         modifier = modifier
             .then(if (fill) Modifier.fillMaxWidth() else Modifier)
             .height(height)
-            .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
-            .background(tone.background.copy(alpha = if (pressed) 0.85f else 1f))
-            .then(if (tone == Tone.Outline) Modifier.border(2.dp, CSColor.Blue, shape) else Modifier)
+            .background(if (enabled) tone.background.copy(alpha = tone.background.alpha * if (pressed) 0.85f else 1f) else CSColor.Line)
+            .then(if (tone == Tone.Outline && enabled) Modifier.border(2.dp, CSColor.Blue, shape) else Modifier)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled && !loading, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (loading) {
-            CircularProgressIndicator(color = tone.foreground, strokeWidth = 3.dp, modifier = Modifier.size(26.dp))
+            CircularProgressIndicator(color = foreground, strokeWidth = 3.dp, modifier = Modifier.size(26.dp))
         } else {
             if (icon != null) {
-                Icon(icon, contentDescription = null, tint = tone.foreground, modifier = Modifier.size(24.dp))
+                Icon(icon, contentDescription = null, tint = foreground, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
             }
             // Chữ dài (bản dịch, cỡ chữ lớn) thì thu nhỏ dần đến 15 chứ không cắt bằng dấu ba chấm.
             BasicText(
-                text, style = style.copy(color = tone.foreground), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
+                text, style = style.copy(color = foreground), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = 13.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
             )
         }
     }

@@ -6,6 +6,7 @@ import buzz.livyatan.chanso.data.BlockLog
 import buzz.livyatan.chanso.data.BlockStore
 import buzz.livyatan.chanso.data.TrialManager
 import buzz.livyatan.chanso.i18n.Lang
+import buzz.livyatan.chanso.reminders.ProtectionCheck
 import buzz.livyatan.chanso.screening.CallBlocking
 import buzz.livyatan.chanso.ui.AppState
 
@@ -20,5 +21,6 @@ class ChansoApp : Application() {
         Billing.init(this)
         AppState.init(this)
         CallBlocking.refresh(this)
+        ProtectionCheck.schedule(this)
     }
 }

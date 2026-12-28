@@ -132,6 +132,7 @@ private fun MainTabs() {
                 Tab.SETTINGS -> SettingsScreen()
             }
             Route.AddBlock -> AddBlockScreen()
+            Route.AddAllowed -> AddBlockScreen(allow = true)
             Route.ScanGuide -> ScanGuideScreen()
             is Route.Suggestions -> SuggestionsScreen(top.numbers)
             is Route.Done -> DoneScreen(top.job)
@@ -166,7 +167,7 @@ private fun TabBar() {
     Column(Modifier.fillMaxWidth().background(CSColor.Card).navigationBarsPadding()) {
         LineDivider()
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)) {
-            TabItem(Tab.HOME, Icons.Filled.Home, L("Trang chính"))
+            TabItem(Tab.HOME, Icons.Filled.Home, L("Trang chủ"))
             TabItem(Tab.LIST, Icons.AutoMirrored.Filled.FormatListBulleted, L("Danh sách"))
             TabItem(Tab.SETTINGS, Icons.Filled.Settings, L("Cài đặt"))
         }

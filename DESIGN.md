@@ -46,6 +46,8 @@ Font SF Pro (hệ thống). Số điện thoại luôn `monospacedDigit()` và t
 | 17 / 400–600 | Chữ phụ, giải thích dưới số, tiêu đề mục (600 màu phụ), chữ nút nhỏ (600) |
 | 15 / 600–700 | Chữ dưới tab, nhãn (huy hiệu), dòng phụ trong danh sách. Không có gì nhỏ hơn |
 
+Bản Android (Roboto rộng hơn SF Pro, màn 384 dp) dùng bảng nhỏ hơn khoảng 15%: 40, 28, 22, 19 (nút lớn 18), 17, 15, 13. Chữ vẫn theo cỡ chữ hệ thống của máy.
+
 ## 3. Nút · đúng 3 cỡ
 
 | Thành phần | Cao | Bo | Chữ | Quy tắc |

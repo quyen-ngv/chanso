@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.PhoneDisabled
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -38,9 +37,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import buzz.livyatan.chanso.data.Billing
 import buzz.livyatan.chanso.data.BlockLog
+import buzz.livyatan.chanso.data.BlockReason
 import buzz.livyatan.chanso.data.BlockStore
 import buzz.livyatan.chanso.data.TrialManager
 import buzz.livyatan.chanso.i18n.L
+import buzz.livyatan.chanso.ui.components.LineDivider
+import buzz.livyatan.chanso.ui.Tab
+import buzz.livyatan.chanso.i18n.fmtDateTime
 import buzz.livyatan.chanso.screening.CallBlocking
 import buzz.livyatan.chanso.ui.AppState
 import buzz.livyatan.chanso.ui.Route
@@ -88,8 +91,8 @@ fun WelcomeScreen() {
             ) {
                 Icon(Icons.Filled.VerifiedUser, contentDescription = null, tint = Color.White, modifier = Modifier.size(60.dp))
             }
-            Text("Chanso", style = CSFont.size(40, androidx.compose.ui.text.font.FontWeight.ExtraBold), color = CSColor.Text)
-            Text(L("Chặn cuộc gọi làm phiền"), style = CSFont.size(22, androidx.compose.ui.text.font.FontWeight.Medium), color = CSColor.TextSecondary)
+            Text("Chanso", style = CSFont.size(34, androidx.compose.ui.text.font.FontWeight.ExtraBold), color = CSColor.Text)
+            Text(L("Chặn cuộc gọi làm phiền"), style = CSFont.size(19, androidx.compose.ui.text.font.FontWeight.Medium), color = CSColor.TextSecondary)
         }
         Column(Modifier.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             StepRow(1, L("Nhập số hoặc dãy số bạn muốn chặn."))
@@ -108,7 +111,8 @@ fun HomeScreen() {
     val enable = rememberEnableCallBlocking()
     val all = data.allPatterns
     val blockedCalls by BlockLog.calls.collectAsState()
-    val week = BlockLog.countSince(blockedCalls, System.currentTimeMillis() - BlockLog.WEEK)
+    // Dòng "đã chặn N cuộc" chỉ đếm cuộc bị từ chối, không đếm số lạ chỉ bị tắt chuông.
+    val week = BlockLog.countSince(blockedCalls.filter { it.reason != BlockReason.Unknown.code }, System.currentTimeMillis() - BlockLog.WEEK)
     val extras = listOfNotNull(
         L("quốc tế").takeIf { data.blockInternational },
         L("số ẩn").takeIf { data.blockHidden },
@@ -116,7 +120,7 @@ fun HomeScreen() {
     )
 
     TabScreen {
-        ScreenTitle(L("Trang chính"))
+        ScreenTitle(L("Trang chủ"))
 
         // Thẻ trạng thái
         Row(
@@ -132,7 +136,7 @@ fun HomeScreen() {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     if (enabled) L("Đang bảo vệ") else L("Chưa bật chặn cuộc gọi"),
-                    style = CSFont.size(24, androidx.compose.ui.text.font.FontWeight.Bold),
+                    style = CSFont.size(20, androidx.compose.ui.text.font.FontWeight.Bold),
                     color = if (enabled) CSColor.Green else CSColor.Red,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -178,42 +182,80 @@ fun HomeScreen() {
             ChevronIcon()
         }
 
-        if (blockedCalls.isNotEmpty()) {
-            Row(
-                Modifier.clip(RoundedCornerShape(CSRadius.Card)).clickable(role = Role.Button) { Router.push(Route.BlockedCalls) }
-                    .csCard(padding = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                Icon(Icons.Filled.PhoneDisabled, contentDescription = null, tint = CSColor.Green, modifier = Modifier.size(40.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(L("Cuộc gọi đã chặn"), style = CSFont.Subheading, color = CSColor.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(L("%d trong 7 ngày qua, %d tất cả", week, blockedCalls.size), style = CSFont.Secondary, color = CSColor.TextSecondary)
+        // Lịch sử cuộc gọi đã bị chặn: vài cuộc mới nhất, bấm để xem hết.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L("Cuộc gọi đã chặn"))
+            Column(Modifier.csCard(padding = 0.dp)) {
+                if (blockedCalls.isEmpty()) {
+                    Text(L("Chưa chặn cuộc gọi nào"), style = CSFont.Body, color = CSColor.TextSecondary, modifier = Modifier.padding(20.dp))
                 }
-                ChevronIcon()
+                blockedCalls.take(HOME_PREVIEW).forEach { call ->
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        PhoneText(blockedNumberText(call))
+                        Text(blockedReasonText(call) + " · " + fmtDateTime(call.at), style = CSFont.Small, color = CSColor.TextSecondary)
+                    }
+                    LineDivider()
+                }
+                if (blockedCalls.isNotEmpty()) SeeAllRow { Router.push(Route.BlockedCalls) }
             }
         }
 
-        data.patterns.firstOrNull()?.let { latest ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(L("Mới chặn gần đây"))
-                Row(Modifier.csCard(padding = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PhoneText(latest.display, modifier = Modifier.weight(1f))
-                    Text(if (latest.isPattern) L("Dãy số") else L("Một số"), style = CSFont.Secondary, color = CSColor.TextSecondary)
+        // Đang chặn những số nào: vài dòng đầu (số tự thêm trước, rồi đến danh sách cộng đồng), bấm để sang tab Danh sách.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L("Số đang chặn"))
+            Column(Modifier.csCard(padding = 0.dp)) {
+                if (all.isEmpty()) {
+                    Text(L("Chưa chặn số nào"), style = CSFont.Body, color = CSColor.TextSecondary, modifier = Modifier.padding(20.dp))
                 }
+                all.take(HOME_PREVIEW).forEach { p ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        PhoneText(p.display)
+                        // Số từ danh sách cộng đồng ghi tên danh sách; số tự thêm ghi loại.
+                        Text(
+                            data.communityLists.firstOrNull { it.id == p.communityListId }?.name
+                                ?: if (p.isPattern) L("Dãy số") else L("Một số"),
+                            style = CSFont.Secondary, color = CSColor.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End, modifier = Modifier.weight(1f),
+                        )
+                    }
+                    LineDivider()
+                }
+                if (all.isNotEmpty()) SeeAllRow { Router.go(Tab.LIST) }
             }
         }
     }
 }
 
+/** Số dòng xem trước của mỗi mục ở Trang chủ. */
+private const val HOME_PREVIEW = 5
+
+@Composable
+private fun SeeAllRow(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(L("Xem tất cả"), style = CSFont.BodySemibold, color = CSColor.Blue, modifier = Modifier.weight(1f))
+        ChevronIcon()
+    }
+}
+
+
 @Composable
 private fun Tile(icon: ImageVector, title: String, subtitle: String, primary: Boolean, onClick: () -> Unit) {
     val fg = if (primary) Color.White else CSColor.Text
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(RoundedCornerShape(CSRadius.Card))
+        Modifier.fillMaxWidth().heightIn(min = 88.dp).clip(RoundedCornerShape(CSRadius.Card))
             .background(if (primary) CSColor.Blue else CSColor.Card)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 22.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = if (primary) Color.White else CSColor.Blue, modifier = Modifier.size(40.dp))

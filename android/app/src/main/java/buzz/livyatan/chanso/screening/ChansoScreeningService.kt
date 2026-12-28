@@ -41,7 +41,9 @@ class ChansoScreeningService : CallScreeningService() {
         }
         if (reason == BlockReason.Unknown) {
             // Số lạ: cho cuộc gọi vào nhưng không đổ chuông. Điện thoại vẫn ghi cuộc gọi nhỡ và báo như thường.
+            // Ghi lại để người dùng xem được, và để lần gọi lại ngay sau đó được đổ chuông.
             Log.i("Chanso", "Tắt chuông số lạ")
+            BlockLog.add(BlockedCall(number.orEmpty(), reason.code, BlockStore.country.code, System.currentTimeMillis()))
             respondToCall(details, CallResponse.Builder().setSilenceCall(true).build())
             return
         }
@@ -67,6 +69,7 @@ object CallBlocking {
     fun refresh(context: Context) {
         val rm = context.getSystemService(RoleManager::class.java)
         _enabled.value = rm?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+        buzz.livyatan.chanso.reminders.ProtectionCheck.record(context, _enabled.value)
     }
 
     /** Hộp thoại hệ thống "Đặt Chanso làm ứng dụng chặn cuộc gọi?". null nếu máy không có vai trò này. */

@@ -68,6 +68,47 @@ class Batch1Test {
         assertEquals(BlockReason.Hidden, check(null, hidden = true, data = on.copy(blockHidden = true)))
     }
 
+    @Test fun allowedNumberPassesEveryRule() {
+        val data = BlockData(silenceUnknown = true, blockInternational = true, allowList = listOf("84241234567", "14155550100"))
+        // Nằm trong dãy bị chặn, là số nước ngoài, là số lạ: vẫn được gọi.
+        assertNull(check("0241234567", data = data))
+        assertNull(check("+14155550100", data = data))
+        assertEquals(BlockReason.Pattern(pattern), check("0241234568", data = data))
+    }
+
+    @Test fun quietHoursSilenceUnknownOnlyInsideTheWindow() {
+        val data = BlockData(quietHours = true, quietStart = 21 * 60, quietEnd = 7 * 60)
+        fun at(hour: Int) = CallMatcher.check("0912345678", false, data, vn, index, minuteOfDay = hour * 60)
+        assertEquals(BlockReason.Unknown, at(22))
+        assertEquals(BlockReason.Unknown, at(3))
+        assertNull(at(7))
+        assertNull(at(12))
+        // Khung trong ngày, và khung rỗng.
+        assertEquals(true, CallMatcher.inQuietHours(13 * 60, 12 * 60, 14 * 60))
+        assertEquals(false, CallMatcher.inQuietHours(15 * 60, 12 * 60, 14 * 60))
+        assertEquals(false, CallMatcher.inQuietHours(600, 600, 600))
+    }
+
+    @Test fun repeatCallerRingsOnSecondCallUnlessSwitchedOff() {
+        val on = BlockData(silenceUnknown = true)
+        fun again(data: BlockData, number: String = "0912345678") =
+            CallMatcher.check(number, false, data, vn, index, silencedRecently = { it == "84912345678" })
+        assertNull(again(on))
+        assertEquals(BlockReason.Unknown, again(on.copy(repeatRings = false)))
+        assertEquals(BlockReason.Unknown, again(on, number = "0987654321"))
+        // Số trong danh sách chặn gọi lại bao nhiêu lần vẫn bị chặn.
+        assertEquals(BlockReason.Pattern(pattern), CallMatcher.check("0241234567", false, on, vn, index, silencedRecently = { true }))
+    }
+
+    @Test fun alertsOnceWhenBlockingRoleIsLost() {
+        val shouldAlert = buzz.livyatan.chanso.reminders.ProtectionCheck::shouldAlert
+        assertEquals(true, shouldAlert(false, true, false))
+        // Chưa từng bật, đang bật, hoặc đã báo rồi thì không báo.
+        assertEquals(false, shouldAlert(false, false, false))
+        assertEquals(false, shouldAlert(true, true, false))
+        assertEquals(false, shouldAlert(false, true, true))
+    }
+
     @Test fun displaysDomesticGroupedAndForeignWithPlus() {
         assertEquals("0241 234 567", CallMatcher.display("+84241234567", vn))
         assertEquals("+14155550100", CallMatcher.display("+14155550100", vn))

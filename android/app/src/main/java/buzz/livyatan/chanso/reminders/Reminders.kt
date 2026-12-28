@@ -114,6 +114,9 @@ class ReminderReceiver : BroadcastReceiver() {
 /** AlarmManager quên mọi hẹn khi máy khởi động lại. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) Reminders.schedule(context)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        Reminders.schedule(context)
+        ProtectionCheck.schedule(context)
+        ProtectionCheck.check(context)
     }
 }

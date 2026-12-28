@@ -1,5 +1,7 @@
 package buzz.livyatan.chanso.ui.screens
 
+import buzz.livyatan.chanso.ui.components.SmallButton
+import buzz.livyatan.chanso.data.BlockStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +52,7 @@ fun blockedNumberText(call: BlockedCall): String {
 fun blockedReasonText(call: BlockedCall): String = when (call.reason) {
     BlockReason.International.code -> L("Cuộc gọi quốc tế")
     BlockReason.Hidden.code -> L("Số ẩn")
+    BlockReason.Unknown.code -> L("Số lạ, đã tắt chuông")
     else -> {
         val country = Country.byCode(call.countryCode) ?: Country.VIETNAM
         if ('x' in call.reason) L("Khớp dãy %s", country.format(call.reason)) else L("Số trong danh sách chặn")
@@ -60,11 +63,12 @@ fun blockedReasonText(call: BlockedCall): String = when (call.reason) {
 @Composable
 fun BlockedCallsScreen() {
     val calls by BlockLog.calls.collectAsState()
+    val data by BlockStore.data.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
     val week = BlockLog.countSince(calls, System.currentTimeMillis() - BlockLog.WEEK)
 
     ScreenScaffold {
-        BackLink(L("Trang chính")) { Router.pop() }
+        BackLink(L("Trang chủ")) { Router.pop() }
         ScreenTitle(L("Cuộc gọi đã chặn"))
 
         if (calls.isEmpty()) {
@@ -82,15 +86,24 @@ fun BlockedCallsScreen() {
             )
             Column(Modifier.csCard(padding = 0.dp)) {
                 calls.forEachIndexed { i, call ->
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            PhoneText(blockedNumberText(call), modifier = Modifier.weight(1f))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PhoneText(blockedNumberText(call))
+                            Text(blockedReasonText(call), style = CSFont.Small, color = CSColor.TextSecondary)
+                            Text(fmtDateTime(call.at), style = CSFont.Small, color = CSColor.TextSecondary)
                         }
-                        Text(blockedReasonText(call), style = CSFont.Small, color = CSColor.TextSecondary)
-                        Text(fmtDateTime(call.at), style = CSFont.Small, color = CSColor.TextSecondary)
+                        // Chặn nhầm thì gỡ ngay tại đây: số vào danh sách luôn cho gọi, qua được mọi quy tắc.
+                        if (call.number.isNotBlank()) {
+                            if (CallMatcher.toE164(call.number, BlockStore.country) in data.allowList) {
+                                Text(L("Luôn cho gọi"), style = CSFont.Small, color = CSColor.Green)
+                            } else {
+                                SmallButton(L("Cho số này gọi"), onClick = { BlockStore.allow(call.number) }, tone = Tone.BlueText)
+                            }
+                        }
                     }
                     if (i < calls.lastIndex) LineDivider()
                 }

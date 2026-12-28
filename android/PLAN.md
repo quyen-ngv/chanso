@@ -113,7 +113,7 @@ Vì sao: máy chủ chỉ tin huy hiệu "máy xác thực" và "quét từ ản
 
 ## Đợt 4 · Phát hành Google Play
 
-1. Play Console: tạo app `buzz.livyatan.chanso`, sản phẩm mua một lần `buzz.livyatan.chanso.full` giá 130.000₫, thêm tài khoản thử mua.
+1. Play Console: tạo app `com.onion.chanso`, sản phẩm mua một lần `com.onion.chanso.full` giá 130.000₫, thêm tài khoản thử mua.
 2. Khoá ký phát hành: tạo keystore, đọc từ `keystore.properties` (không commit). Bỏ dòng ký bản release bằng khoá debug trong `app/build.gradle.kts`.
 3. `.\gradlew.bat bundleRelease` ra AAB; Play tự tách theo kiến trúc máy.
 4. Khai báo: Data safety (không thu thập gì; bản gửi cộng đồng chỉ gồm dãy số và mã nước), đối tượng, ảnh cửa hàng.

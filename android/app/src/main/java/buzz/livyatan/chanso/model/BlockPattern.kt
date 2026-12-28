@@ -119,6 +119,15 @@ data class BlockData(
     val blockHidden: Boolean = false,
     /** Số không có trong danh bạ và không nằm trong danh sách chặn: vẫn nhận cuộc gọi nhưng không đổ chuông. */
     val silenceUnknown: Boolean = false,
+    /** Số luôn cho gọi (dạng quốc tế không dấu +): qua được mọi quy tắc chặn và tắt chuông. */
+    val allowList: List<String> = emptyList(),
+    /** Giờ yên tĩnh: trong khung giờ này số lạ không đổ chuông. Giờ tính bằng phút từ 0 giờ; qua đêm thì bắt đầu lớn hơn kết thúc. */
+    val quietHours: Boolean = false,
+    val quietStart: Int = 21 * 60,
+    val quietEnd: Int = 7 * 60,
+    /** Số lạ vừa bị tắt chuông mà gọi lại trong `repeatMinutes` phút thì cho đổ chuông (việc gấp thường gọi lại ngay). */
+    val repeatRings: Boolean = true,
+    val repeatMinutes: Int = 5,
 ) {
     /** Mọi mục có hiệu lực: của người dùng cộng các danh sách cộng đồng. */
     val allPatterns: List<BlockPattern>

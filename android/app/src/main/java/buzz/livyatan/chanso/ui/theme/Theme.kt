@@ -27,23 +27,23 @@ object CSColor {
     val Chevron = Color(0xFF8E8E93)
 }
 
-/** Chữ theo DESIGN.md mục 2: 7 cỡ. Số điện thoại dùng chữ số đều ("tnum"). */
+/** Chữ theo DESIGN.md mục 2: 7 cỡ, bản Android nhỏ hơn bảng gốc khoảng 15% (Roboto rộng hơn SF Pro). Số điện thoại dùng chữ số đều ("tnum"). */
 object CSFont {
     fun size(points: Int, weight: FontWeight = FontWeight.Normal) =
         TextStyle(fontSize = points.sp, fontWeight = weight, lineHeight = (points * 1.25f).sp)
 
-    val Display = size(48, FontWeight.ExtraBold)
-    val Title = size(34, FontWeight.ExtraBold)
-    val Heading = size(26, FontWeight.ExtraBold)
-    val Subheading = size(22, FontWeight.Bold)
-    val LargeButton = size(22, FontWeight.SemiBold)
-    val Body = size(20)
-    val BodyMedium = size(20, FontWeight.Medium)
-    val BodySemibold = size(20, FontWeight.SemiBold)
-    val Secondary = size(17)
-    val SecondarySemibold = size(17, FontWeight.SemiBold)
-    val Small = size(15, FontWeight.SemiBold)
-    val SmallBold = size(15, FontWeight.Bold)
+    val Display = size(40, FontWeight.ExtraBold)
+    val Title = size(28, FontWeight.ExtraBold)
+    val Heading = size(22, FontWeight.ExtraBold)
+    val Subheading = size(19, FontWeight.Bold)
+    val LargeButton = size(18, FontWeight.SemiBold)
+    val Body = size(17)
+    val BodyMedium = size(17, FontWeight.Medium)
+    val BodySemibold = size(17, FontWeight.SemiBold)
+    val Secondary = size(15)
+    val SecondarySemibold = size(15, FontWeight.SemiBold)
+    val Small = size(13, FontWeight.SemiBold)
+    val SmallBold = size(13, FontWeight.Bold)
 }
 
 fun TextStyle.digits() = copy(fontFeatureSettings = "tnum")

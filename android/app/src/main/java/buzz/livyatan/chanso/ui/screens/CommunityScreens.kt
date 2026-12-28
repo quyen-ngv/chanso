@@ -143,7 +143,7 @@ fun CommunityScreen() {
     ScreenScaffold(footer = {
         LargeButton(L("Chia sẻ danh sách của tôi"), onClick = { Router.push(Route.Share) }, tone = Tone.Outline, icon = Icons.Filled.IosShare)
     }) {
-        BackLink(L("Trang chính")) { Router.pop() }
+        BackLink(L("Trang chủ")) { Router.pop() }
         ScreenTitle(L("Danh sách cộng đồng"))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(L("Người dùng khác chia sẻ."), style = CSFont.Body, color = CSColor.TextSecondary, modifier = Modifier.weight(1f))

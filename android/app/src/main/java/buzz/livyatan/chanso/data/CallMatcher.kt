@@ -76,12 +76,26 @@ object CallMatcher {
         data: BlockData,
         country: Country,
         index: List<Pair<String, BlockPattern>>,
+        minuteOfDay: Int = 0,
+        silencedRecently: (e164: String) -> Boolean = { false },
     ): BlockReason? {
-        val fallback = if (data.silenceUnknown) BlockReason.Unknown else null
+        val silence = data.silenceUnknown || (data.quietHours && inQuietHours(minuteOfDay, data.quietStart, data.quietEnd))
+        val fallback = if (silence) BlockReason.Unknown else null
         if (hidden || number.isNullOrBlank()) return if (data.blockHidden) BlockReason.Hidden else fallback
+        val e164 = toE164(number, country)
+        if (e164 != null && e164 in data.allowList) return null
         if (data.blockInternational && isInternational(number, country)) return BlockReason.International
-        val e164 = toE164(number, country) ?: return fallback
-        return index.firstOrNull { BlockPattern.matchesE164(it.first, e164) }?.let { BlockReason.Pattern(it.second) } ?: fallback
+        if (e164 == null) return fallback
+        index.firstOrNull { BlockPattern.matchesE164(it.first, e164) }?.let { return BlockReason.Pattern(it.second) }
+        // Số lạ vừa bị tắt chuông mà gọi lại ngay: cho đổ chuông.
+        return if (fallback != null && data.repeatRings && silencedRecently(e164)) null else fallback
+    }
+
+    /** `minuteOfDay` có nằm trong khung [start, end) không; khung qua đêm khi start lớn hơn end. */
+    fun inQuietHours(minuteOfDay: Int, start: Int, end: Int): Boolean = when {
+        start == end -> false
+        start < end -> minuteOfDay in start until end
+        else -> minuteOfDay >= start || minuteOfDay < end
     }
 
     /** Số để hiện cho người dùng: số trong nước theo cách tách nhóm của nước đó, số nước ngoài dạng +mã nước. */

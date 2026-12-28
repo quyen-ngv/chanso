@@ -13,7 +13,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "buzz.livyatan.chanso"
+        applicationId = "com.onion.chanso"
         // RoleManager.ROLE_CALL_SCREENING có từ Android 10.
         minSdk = 29
         targetSdk = 36

@@ -27,7 +27,7 @@ import kotlin.coroutines.resume
  * Mã sản phẩm giống bản iOS; phải tạo sản phẩm này trong Play Console thì mới mua được.
  */
 object Billing {
-    const val PRODUCT_ID = "buzz.livyatan.chanso.full"
+    const val PRODUCT_ID = "com.onion.chanso.full"
 
     enum class Action { PURCHASE, RESTORE }
 
@@ -107,13 +107,13 @@ object Billing {
     /** Hỏi Google Play các giao dịch hiện có; trả về true nếu tìm thấy bản đầy đủ. */
     suspend fun refreshEntitlements(): Boolean {
         if (!connect()) return _isPurchased.value
-        val purchases: List<Purchase> = suspendCancellableCoroutine { cont ->
+        val purchases: List<Purchase> = suspendCancellableCoroutine<List<Purchase>?> { cont ->
             client.queryPurchasesAsync(
                 QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
             ) { result, list ->
-                if (cont.isActive) cont.resume(if (result.responseCode == BillingClient.BillingResponseCode.OK) list else emptyList())
+                if (cont.isActive) cont.resume(if (result.responseCode == BillingClient.BillingResponseCode.OK) list else null)
             }
-        }
+        } ?: return _isPurchased.value // Hỏi Google Play bị lỗi: giữ trạng thái cũ, không khoá nhầm người đã mua.
         val owned = purchases.filter { PRODUCT_ID in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED }
         owned.forEach { handle(it, fresh = false) }
         setPurchased(owned.isNotEmpty())
