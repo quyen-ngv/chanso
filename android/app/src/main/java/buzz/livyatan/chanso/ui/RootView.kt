@@ -125,7 +125,8 @@ private fun MainTabs() {
     val tab = Router.tab
     val top = Router.stack(tab).lastOrNull()
     key(tab, Router.stack(tab).size) {
-        when (top) {
+        if (PinLock.locked && PinLock.isProtected(tab, top)) PinUnlockScreen(onBack = { Router.go(Tab.HOME) })
+        else when (top) {
             null -> when (tab) {
                 Tab.HOME -> HomeScreen()
                 Tab.LIST -> BlockListScreen()
@@ -142,6 +143,7 @@ private fun MainTabs() {
             Route.CountryPicker -> CountryPickerScreen()
             Route.LanguagePicker -> LanguagePickerScreen()
             Route.BlockedCalls -> BlockedCallsScreen()
+            Route.SetPin -> SetPinScreen()
         }
     }
 }

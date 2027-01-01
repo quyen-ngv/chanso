@@ -13,6 +13,7 @@ import java.util.Calendar
 import android.text.format.DateFormat
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -71,6 +72,7 @@ import buzz.livyatan.chanso.model.Country
 import buzz.livyatan.chanso.reminders.Reminders
 import buzz.livyatan.chanso.screening.CallBlocking
 import buzz.livyatan.chanso.ui.AppState
+import buzz.livyatan.chanso.ui.PinLock
 import buzz.livyatan.chanso.ui.Route
 import buzz.livyatan.chanso.ui.Router
 import buzz.livyatan.chanso.ui.TabScreen
@@ -93,6 +95,8 @@ import buzz.livyatan.chanso.ui.theme.CSFont
 import buzz.livyatan.chanso.ui.theme.CSRadius
 import kotlinx.coroutines.launch
 
+private const val PRIVACY_URL = "https://chanso.livyatan.buzz/privacy"
+
 @Composable
 fun SettingsScreen() {
     val enabled by CallBlocking.enabled.collectAsState()
@@ -103,6 +107,7 @@ fun SettingsScreen() {
     val data by BlockStore.data.collectAsState()
     @Suppress("UNUSED_VARIABLE") val tick = AppState.tick
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val enable = rememberEnableCallBlocking()
     val displayPrice = price ?: Billing.displayPrice
     val country = Country.byCode(data.countryCode) ?: Country.VIETNAM
@@ -177,10 +182,34 @@ fun SettingsScreen() {
 
         ExtraBlockingCard(data, country.dialCode)
 
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L("Khoá cài đặt"))
+            Column(Modifier.csCard(padding = 0.dp)) {
+                SettingRow(
+                    if (PinLock.isSet) L("Đổi mã PIN") else L("Đặt mã PIN"),
+                    L("Cần mã PIN để đổi cài đặt và danh sách chặn."),
+                    onClick = { Router.push(Route.SetPin) },
+                ) { ChevronIcon() }
+                if (PinLock.isSet) {
+                    LineDivider()
+                    SettingRow(L("Tắt mã PIN"), null, onClick = { PinLock.clear() })
+                }
+            }
+        }
+
         if (!purchased) ReminderSettingsCard()
 
+        // Google Play bắt buộc có đường dẫn chính sách ngay trong app.
+        Column(Modifier.csCard(padding = 0.dp)) {
+            SettingRow(L("Chính sách quyền riêng tư"), null, onClick = {
+                val url = PRIVACY_URL + if (Lang.current == AppLanguage.VIETNAMESE) "#vi" else "#en"
+                // Máy không có trình duyệt thì bỏ qua, không làm app văng.
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            }) { ChevronIcon() }
+        }
+
         Text(
-            L("Chanso %s · Mọi dữ liệu ở trên máy bạn.", BuildConfig.VERSION_NAME),
+            "Chanso ${BuildConfig.VERSION_NAME}",
             style = CSFont.Small, color = CSColor.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
         )
     }

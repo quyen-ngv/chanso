@@ -29,6 +29,8 @@ import buzz.livyatan.chanso.data.CallMatcher
 import buzz.livyatan.chanso.i18n.L
 import buzz.livyatan.chanso.i18n.fmtDateTime
 import buzz.livyatan.chanso.model.Country
+import buzz.livyatan.chanso.ui.PinLock
+import buzz.livyatan.chanso.ui.PinUnlockScreen
 import buzz.livyatan.chanso.ui.Router
 import buzz.livyatan.chanso.ui.components.BackLink
 import buzz.livyatan.chanso.ui.components.ConfirmDialog
@@ -66,6 +68,12 @@ fun BlockedCallsScreen() {
     val data by BlockStore.data.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
     val week = BlockLog.countSince(calls, System.currentTimeMillis() - BlockLog.WEEK)
+    // Cho một số gọi là nới lỏng việc chặn: đang khoá thì hỏi mã PIN trước.
+    var allowAfterPin by remember { mutableStateOf<String?>(null) }
+    allowAfterPin?.let { number ->
+        PinUnlockScreen(onBack = { allowAfterPin = null }) { BlockStore.allow(number); allowAfterPin = null }
+        return
+    }
 
     ScreenScaffold {
         BackLink(L("Trang chủ")) { Router.pop() }
@@ -101,7 +109,7 @@ fun BlockedCallsScreen() {
                             if (CallMatcher.toE164(call.number, BlockStore.country) in data.allowList) {
                                 Text(L("Luôn cho gọi"), style = CSFont.Small, color = CSColor.Green)
                             } else {
-                                SmallButton(L("Cho số này gọi"), onClick = { BlockStore.allow(call.number) }, tone = Tone.BlueText)
+                                SmallButton(L("Cho số này gọi"), onClick = { if (PinLock.locked) allowAfterPin = call.number else BlockStore.allow(call.number) }, tone = Tone.BlueText)
                             }
                         }
                     }

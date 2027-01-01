@@ -12,6 +12,9 @@ import buzz.livyatan.chanso.model.BlockData
 import buzz.livyatan.chanso.model.BlockPattern
 import buzz.livyatan.chanso.model.Country
 import buzz.livyatan.chanso.model.InstalledCommunityList
+import buzz.livyatan.chanso.ui.PinLock
+import buzz.livyatan.chanso.ui.Route
+import buzz.livyatan.chanso.ui.Tab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -178,5 +181,24 @@ class Batch1Test {
         assertEquals(AppLanguage.INDONESIAN, pick("id-ID"))
         // Ngôn ngữ app chưa có: tiếng Anh.
         assertEquals(AppLanguage.ENGLISH, pick("sv-SE"))
+    }
+
+    @Test
+    fun pinProtectsScreensThatCanWeakenBlocking() {
+        assertFalse(PinLock.isProtected(Tab.HOME, null))
+        assertFalse(PinLock.isProtected(Tab.HOME, Route.BlockedCalls))
+        assertFalse(PinLock.isProtected(Tab.HOME, Route.AddBlock))
+        assertTrue(PinLock.isProtected(Tab.HOME, Route.Community))
+        assertTrue(PinLock.isProtected(Tab.HOME, Route.AddAllowed))
+        assertTrue(PinLock.isProtected(Tab.LIST, null))
+        assertTrue(PinLock.isProtected(Tab.SETTINGS, null))
+        assertTrue(PinLock.isProtected(Tab.SETTINGS, Route.SetPin))
+    }
+
+    @Test
+    fun pinHashDependsOnSaltAndPin() {
+        assertEquals(PinLock.hash("ab", "1234"), PinLock.hash("ab", "1234"))
+        assertFalse(PinLock.hash("ab", "1234") == PinLock.hash("ab", "1235"))
+        assertFalse(PinLock.hash("ab", "1234") == PinLock.hash("cd", "1234"))
     }
 }

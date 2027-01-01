@@ -17,6 +17,7 @@ import buzz.livyatan.chanso.reminders.Reminders
 import buzz.livyatan.chanso.screening.CallBlocking
 import buzz.livyatan.chanso.ui.AppState
 import buzz.livyatan.chanso.ui.ChansoRoot
+import buzz.livyatan.chanso.ui.PinLock
 import buzz.livyatan.chanso.ui.Router
 import buzz.livyatan.chanso.ui.theme.CSColor
 import androidx.compose.ui.graphics.toArgb
@@ -61,6 +62,12 @@ class MainActivity : ComponentActivity() {
             // Sau Billing.load(): cần biết đã mua chưa để quyết định có nhận cập nhật cộng đồng không.
             CommunityUpdater.refreshIfDue(this@MainActivity)
         }
+    }
+
+    /** Rời app thì khoá lại: lần sau vào Danh sách hay Cài đặt phải nhập mã. */
+    override fun onStop() {
+        super.onStop()
+        PinLock.lock()
     }
 
     /** Bấm vào lời nhắc hết dùng thử: mở màn mua. */

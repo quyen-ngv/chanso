@@ -9,6 +9,7 @@ import buzz.livyatan.chanso.i18n.Lang
 import buzz.livyatan.chanso.reminders.ProtectionCheck
 import buzz.livyatan.chanso.screening.CallBlocking
 import buzz.livyatan.chanso.ui.AppState
+import buzz.livyatan.chanso.ui.PinLock
 
 /** Khởi tạo một lần cho cả app, dịch vụ chặn cuộc gọi và các bộ nhận lời nhắc (cùng tiến trình). */
 class ChansoApp : Application() {
@@ -20,6 +21,7 @@ class ChansoApp : Application() {
         TrialManager.init(this)
         Billing.init(this)
         AppState.init(this)
+        PinLock.init(this)
         CallBlocking.refresh(this)
         ProtectionCheck.schedule(this)
     }

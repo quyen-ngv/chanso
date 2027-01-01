@@ -173,7 +173,7 @@ private fun Paywall(canClose: Boolean) {
             Benefit(L("Chặn không giới hạn số và dãy số làm phiền"))
             Benefit(L("Tìm số làm phiền từ ảnh không giới hạn"))
             Benefit(L("Dùng trên mọi máy Android cùng tài khoản Google"))
-            Benefit(L("Không quảng cáo, không gửi dữ liệu đi đâu"))
+            Benefit(L("Không quảng cáo, không cần tài khoản"))
         }
         Text(
             if (trialActive) L("Hết dùng thử mà chưa mua thì chặn số sẽ tạm ngưng. Danh sách của bạn vẫn được giữ.")

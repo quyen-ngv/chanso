@@ -17,8 +17,8 @@ android {
         // RoleManager.ROLE_CALL_SCREENING có từ Android 10.
         minSdk = 29
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.4"
+        versionCode = 25
+        versionName = "1.5"
         // x86 32-bit chỉ có ở máy ảo cũ; bỏ để APK nhẹ hơn (thư viện OCR 11 MB mỗi kiến trúc).
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }

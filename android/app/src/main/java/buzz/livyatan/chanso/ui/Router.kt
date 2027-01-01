@@ -26,6 +26,7 @@ sealed interface Route {
     data object CountryPicker : Route
     data object LanguagePicker : Route
     data object BlockedCalls : Route
+    data object SetPin : Route
 }
 
 /** Điều hướng: 3 tab, mỗi tab một chồng màn riêng như NavigationStack của bản iOS. */

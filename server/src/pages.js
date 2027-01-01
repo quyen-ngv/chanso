@@ -9,7 +9,7 @@ import { MAX_NUMBERS_PER_LIST, MAX_WILDCARDS } from './patterns.js';
 import { PER_VIEWER_CACHE, prefersEnglish, shell, toEnglish } from './site.js';
 
 export const CONTACT_EMAIL = 'ngquangdat13@gmail.com';
-const UPDATED = '2026-11-07';
+const UPDATED = '2027-01-01';
 const MAX_VI = MAX_NUMBERS_PER_LIST.toLocaleString('vi-VN');
 const MAX_EN = MAX_NUMBERS_PER_LIST.toLocaleString('en-US');
 
@@ -49,7 +49,7 @@ export function privacyPage({ adminWeb = false } = {}) {
         <h2>Tóm tắt</h2>
         <ul>
           <li>Không có tài khoản, không quảng cáo, không công cụ phân tích hay theo dõi.</li>
-          <li>Danh sách số bạn chặn chỉ lưu trên iPhone của bạn.</li>
+          <li>Danh sách số bạn chặn chỉ lưu trên máy của bạn, trừ khi bạn tự chọn chia sẻ.</li>
           <li>Ảnh chụp màn hình được đọc ngay trên máy, không tải lên đâu cả.</li>
           <li>Chỉ khi bạn dùng tính năng cộng đồng, app mới kết nối máy chủ Chanso.</li>
         </ul>
@@ -68,6 +68,31 @@ export function privacyPage({ adminWeb = false } = {}) {
           Mua app và ngày bắt đầu dùng thử do Apple xử lý: giao dịch qua App Store; ngày dùng thử lưu trong Keychain và
           iCloud của bạn (nếu bật) để không bị đặt lại. Chanso không nhận thông tin thanh toán của bạn.
         </p>
+
+        <h2>Bản Android</h2>
+        <p>Trên Android, các điểm sau khác với bản iPhone; phần Thông báo và App Attest bên dưới chỉ áp dụng cho iPhone.</p>
+        <ul>
+          <li>
+            Khi có cuộc gọi từ số ngoài danh bạ, Android đưa số gọi đến cho Chanso để quyết định chặn hay không. Việc này
+            làm ngay trên máy. Nhật ký cuộc gọi đã chặn chỉ lưu trên máy, không gửi đi và không được sao lưu.
+          </li>
+          <li>
+            Chanso không xin quyền đọc danh bạ hay nhật ký cuộc gọi. Lời nhắc hết dùng thử và cảnh báo mất quyền chặn do
+            app tự hẹn trên máy.
+          </li>
+          <li>
+            Chữ trong ảnh chụp được đọc trên máy bằng thư viện Google ML Kit; ảnh không được tải lên. Thư viện này có thể
+            gửi cho Google thông tin chẩn đoán và sử dụng (kiểu máy, phiên bản app, mã theo lần cài, hiệu năng, mã lỗi),
+            được mã hoá khi truyền. Xem
+            <a href="https://developers.google.com/ml-kit/android-data-disclosure">công bố dữ liệu của ML Kit</a>.
+          </li>
+          <li>Thanh toán do Google Play xử lý. Chanso không nhận thông tin thanh toán của bạn.</li>
+          <li>
+            Nếu bạn bật sao lưu Android, danh sách chặn, cài đặt và ngày bắt đầu dùng thử được sao lưu vào tài khoản Google
+            của bạn.
+          </li>
+          <li>App tự kiểm tra bản mới của các danh sách cộng đồng bạn đang dùng, tối đa mỗi 24 giờ một lần.</li>
+        </ul>
 
         <h2>Thông báo</h2>
         <p>
@@ -144,7 +169,7 @@ export function privacyPage({ adminWeb = false } = {}) {
         <h2>Summary</h2>
         <ul>
           <li>No accounts, no ads, no analytics or tracking.</li>
-          <li>The numbers you block are stored only on your iPhone.</li>
+          <li>The numbers you block are stored only on your device, unless you choose to share them.</li>
           <li>Screenshots are read on your device and never uploaded.</li>
           <li>The app contacts the Chanso server only when you use the community feature.</li>
         </ul>
@@ -163,6 +188,30 @@ export function privacyPage({ adminWeb = false } = {}) {
           Purchases and the trial start date are handled by Apple: payment goes through the App Store; the trial date is
           kept in your Keychain and iCloud (if enabled) so it is not reset. Chanso never receives your payment details.
         </p>
+
+        <h2>Android version</h2>
+        <p>On Android the following differs from iPhone; the Notifications and App Attest parts below apply to iPhone only.</p>
+        <ul>
+          <li>
+            When a number outside your contacts calls, Android passes the calling number to Chanso to decide whether to
+            block it. This happens on your device. The blocked-call log stays on your device; it is not sent or backed up.
+          </li>
+          <li>
+            Chanso does not ask for permission to read your contacts or call log. Trial reminders and the warning that
+            call blocking is off are scheduled by the app on your device.
+          </li>
+          <li>
+            Text in screenshots is read on your device with the Google ML Kit library; the image is not uploaded. The
+            library may send Google diagnostic and usage information (device model, app version, a per-installation
+            identifier, performance, error codes), encrypted in transit. See the
+            <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure</a>.
+          </li>
+          <li>Google Play handles payments. Chanso never receives your payment details.</li>
+          <li>
+            If Android backup is on, your block list, settings and trial start date are backed up to your Google account.
+          </li>
+          <li>The app checks for new versions of the community lists you use, at most once every 24 hours.</li>
+        </ul>
 
         <h2>Notifications</h2>
         <p>
